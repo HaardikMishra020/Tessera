@@ -19,7 +19,12 @@
     },
     "archetype": {
       "type": "string",
-      "enum": ["party", "item", "transaction", "document"]
+      "enum": [
+        "party",
+        "item",
+        "transaction",
+        "document"
+      ]
     },
     "fields": {
       "minItems": 1,
@@ -103,7 +108,11 @@
             }
           }
         },
-        "required": ["key", "name", "type"]
+        "required": [
+          "key",
+          "name",
+          "type"
+        ]
       }
     },
     "naturalKey": {
@@ -127,5 +136,10 @@
       "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
     }
   },
-  "required": ["key", "name", "fields", "naturalKey"]
+  "required": [
+    "key",
+    "name",
+    "fields",
+    "naturalKey"
+  ]
 }

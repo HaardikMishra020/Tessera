@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
+import { ConfigModule } from './config/config.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
 import { DatabaseModule } from './database/database.module';
 import { EntityTypesModule } from './entity-types/entity-types.module';
@@ -31,6 +32,7 @@ import { TenantsModule } from './tenants/tenants.module';
     UploadsModule,
     ParsersModule,
     SemanticModule,
+    ConfigModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

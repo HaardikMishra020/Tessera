@@ -26,7 +26,11 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["number", "money", "percent"]
+              "enum": [
+                "number",
+                "money",
+                "percent"
+              ]
             },
             "currency": {
               "type": "string",
@@ -38,10 +42,16 @@
               "maximum": 6
             }
           },
-          "required": ["kind"]
+          "required": [
+            "kind"
+          ]
         }
       },
-      "required": ["key", "name", "formula"]
+      "required": [
+        "key",
+        "name",
+        "formula"
+      ]
     },
     {
       "type": "object",
@@ -65,7 +75,14 @@
         },
         "aggregation": {
           "type": "string",
-          "enum": ["sum", "count", "count_distinct", "avg", "min", "max"]
+          "enum": [
+            "sum",
+            "count",
+            "count_distinct",
+            "avg",
+            "min",
+            "max"
+          ]
         },
         "field": {
           "type": "string",
@@ -102,7 +119,10 @@
               },
               "value": {}
             },
-            "required": ["ref", "op"]
+            "required": [
+              "ref",
+              "op"
+            ]
           }
         },
         "format": {
@@ -110,7 +130,11 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["number", "money", "percent"]
+              "enum": [
+                "number",
+                "money",
+                "percent"
+              ]
             },
             "currency": {
               "type": "string",
@@ -122,10 +146,17 @@
               "maximum": 6
             }
           },
-          "required": ["kind"]
+          "required": [
+            "kind"
+          ]
         }
       },
-      "required": ["key", "name", "entityType", "aggregation"]
+      "required": [
+        "key",
+        "name",
+        "entityType",
+        "aggregation"
+      ]
     }
   ]
 }

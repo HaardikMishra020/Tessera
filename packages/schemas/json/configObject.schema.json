@@ -37,7 +37,12 @@
               },
               "type": {
                 "type": "string",
-                "enum": ["in", "eq", "between", "date_range"]
+                "enum": [
+                  "in",
+                  "eq",
+                  "between",
+                  "date_range"
+                ]
               },
               "label": {
                 "type": "string",
@@ -46,7 +51,11 @@
               },
               "default": {}
             },
-            "required": ["dimension", "type", "label"]
+            "required": [
+              "dimension",
+              "type",
+              "label"
+            ]
           }
         },
         "layout": {
@@ -147,7 +156,10 @@
                         },
                         "value": {}
                       },
-                      "required": ["ref", "op"]
+                      "required": [
+                        "ref",
+                        "op"
+                      ]
                     }
                   },
                   "time": {
@@ -189,10 +201,19 @@
                       },
                       "grain": {
                         "type": "string",
-                        "enum": ["day", "week", "month", "quarter", "year"]
+                        "enum": [
+                          "day",
+                          "week",
+                          "month",
+                          "quarter",
+                          "year"
+                        ]
                       }
                     },
-                    "required": ["from", "to"]
+                    "required": [
+                      "from",
+                      "to"
+                    ]
                   },
                   "orderBy": {
                     "type": "array",
@@ -207,10 +228,16 @@
                         },
                         "dir": {
                           "type": "string",
-                          "enum": ["asc", "desc"]
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ]
                         }
                       },
-                      "required": ["ref", "dir"]
+                      "required": [
+                        "ref",
+                        "dir"
+                      ]
                     }
                   },
                   "limit": {
@@ -229,11 +256,22 @@
                 "additionalProperties": {}
               }
             },
-            "required": ["type", "x", "y", "w", "h"]
+            "required": [
+              "type",
+              "x",
+              "y",
+              "w",
+              "h"
+            ]
           }
         }
       },
-      "required": ["kind", "key", "permission", "widgets"]
+      "required": [
+        "kind",
+        "key",
+        "permission",
+        "widgets"
+      ]
     },
     {
       "type": "object",
@@ -256,7 +294,11 @@
           }
         }
       },
-      "required": ["kind", "key", "items"]
+      "required": [
+        "kind",
+        "key",
+        "items"
+      ]
     },
     {
       "type": "object",
@@ -290,7 +332,12 @@
               },
               "type": {
                 "type": "string",
-                "enum": ["in", "eq", "between", "date_range"]
+                "enum": [
+                  "in",
+                  "eq",
+                  "between",
+                  "date_range"
+                ]
               },
               "label": {
                 "type": "string",
@@ -299,11 +346,20 @@
               },
               "default": {}
             },
-            "required": ["dimension", "type", "label"]
+            "required": [
+              "dimension",
+              "type",
+              "label"
+            ]
           }
         }
       },
-      "required": ["kind", "key", "name", "filters"]
+      "required": [
+        "kind",
+        "key",
+        "name",
+        "filters"
+      ]
     }
   ],
   "$defs": {
@@ -337,7 +393,9 @@
           }
         }
       },
-      "required": ["label"]
+      "required": [
+        "label"
+      ]
     }
   }
 }

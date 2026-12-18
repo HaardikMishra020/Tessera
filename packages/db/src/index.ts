@@ -30,5 +30,12 @@ export {
   type SemanticDefinitionKind,
   type SemanticDefinitionRow,
 } from './repositories/semantic-definitions';
+export {
+  ConfigObjectRepository,
+  type ConfigObjectKind,
+  type ConfigObjectRow,
+  type ConfigObjectVersionRow,
+  type ConfigVersionState,
+} from './repositories/config-objects';
 export { executeCompiled } from './execute';
 export * as schema from './schema';

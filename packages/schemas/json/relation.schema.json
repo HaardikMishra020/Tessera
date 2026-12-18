@@ -21,5 +21,9 @@
       "pattern": "^[a-z][a-z0-9_]*$"
     }
   },
-  "required": ["fromEntity", "field", "toEntity"]
+  "required": [
+    "fromEntity",
+    "field",
+    "toEntity"
+  ]
 }

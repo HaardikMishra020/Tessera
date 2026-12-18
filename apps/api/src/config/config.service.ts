@@ -1,0 +1,457 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  ConflictError,
+  createEvent,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  type PermissionRegistry,
+  type TenantContext,
+} from '@tessera/core';
+import {
+  ConfigObjectRepository,
+  PgAuditWriter,
+  PgOutboxAppender,
+  tenantScope,
+  type ConfigObjectKind,
+  type ConfigObjectRow,
+  type ConfigObjectVersionRow,
+  type ConfigVersionState,
+  type DatabaseHandle,
+  type TenantTransaction,
+} from '@tessera/db';
+import {
+  filterSetSchema,
+  menuSchema,
+  pageSchema,
+  type ConfigObject,
+  type MenuItem,
+} from '@tessera/schemas';
+import { z } from 'zod';
+import { AuthService } from '../auth/auth.service';
+import { DATABASE } from '../database/database.module';
+import { visibleMenuItems } from './menu-visibility';
+import { WIDGET_OPTIONS_VALIDATOR, type WidgetOptionsValidator } from './widget-options-validator';
+
+export type ConfigState = 'draft' | 'published';
+
+/** One line of the list endpoint. */
+export interface ConfigObjectSummary {
+  kind: ConfigObjectKind;
+  key: string;
+  name: string;
+  draftVersion: number;
+  publishedVersion: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The document served to the portal or the preview. */
+export interface ConfigObjectView extends ConfigObjectSummary {
+  state: ConfigState;
+  version: number;
+  document: ConfigObject;
+}
+
+export interface ConfigVersionView {
+  version: number;
+  state: ConfigVersionState;
+  document: ConfigObject;
+  sourceVersion: number | null;
+  author: { type: ConfigObjectVersionRow['actorType']; id: string | null };
+  createdAt: string;
+}
+
+export interface GetOptions {
+  state: ConfigState;
+  /** Menus only: remove the items the caller may not see (R1.35). */
+  visible: boolean;
+}
+
+export const rollbackBodySchema = z.object({ version: z.number().int().min(1) });
+
+const SCHEMAS = {
+  page: pageSchema,
+  menu: menuSchema,
+  filter_set: filterSetSchema,
+} as const;
+
+type Issue = { path: string; message: string };
+
+function summary(row: ConfigObjectRow): ConfigObjectSummary {
+  return {
+    kind: row.kind,
+    key: row.key,
+    name: row.name,
+    draftVersion: row.draftVersion,
+    publishedVersion: row.publishedVersion,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function versionView(row: ConfigObjectVersionRow): ConfigVersionView {
+  return {
+    version: row.version,
+    state: row.state,
+    document: row.document,
+    sourceVersion: row.sourceVersion,
+    author: { type: row.actorType, id: row.actorId },
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** The display name copied out of the document for listings. */
+function nameOf(document: ConfigObject): string {
+  switch (document.kind) {
+    case 'page':
+      return document.title ?? document.key;
+    case 'menu':
+      return document.key;
+    case 'filter_set':
+      return document.name;
+  }
+}
+
+function collectMenuPermissions(items: MenuItem[], path: string, into: [string, string][]): void {
+  for (const [i, item] of items.entries()) {
+    if (item.permission) into.push([`${path}.${i}.permission`, item.permission]);
+    if (item.children) collectMenuPermissions(item.children, `${path}.${i}.children`, into);
+  }
+}
+
+/**
+ * Pages, menus and filter sets (R1.30, R1.32, R1.35). Every object has a draft that editors
+ * change and preview, and a published version that the portal renders. Publishing copies the
+ * draft; rolling back makes an older version the published one and the new draft. Each step
+ * writes a history row with its author, an audit row and an outbox event inside one transaction.
+ */
+@Injectable()
+export class ConfigService {
+  private readonly registry: PermissionRegistry;
+
+  constructor(
+    @Inject(DATABASE) private readonly database: DatabaseHandle,
+    @Inject(AuthService) auth: AuthService,
+    @Inject(WIDGET_OPTIONS_VALIDATOR)
+    private readonly validateWidgetOptions: WidgetOptionsValidator,
+  ) {
+    this.registry = auth.registry;
+  }
+
+  /** Published objects the caller may open; drafts too when the caller may preview or edit. */
+  async list(ctx: TenantContext, kind: ConfigObjectKind): Promise<ConfigObjectSummary[]> {
+    this.registry.require(ctx, 'pages.view');
+    const rows = await tenantScope(this.database.db, ctx, (tx) =>
+      new ConfigObjectRepository(tx, ctx.tenantId).list(kind),
+    );
+    const everything = this.canPreview(ctx);
+    return rows
+      .filter(
+        (row) =>
+          everything ||
+          (row.published !== null &&
+            (row.published.kind !== 'page' || this.holds(ctx, row.published.permission))),
+      )
+      .map(summary);
+  }
+
+  async get(
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+    options: GetOptions,
+  ): Promise<ConfigObjectView> {
+    this.registry.require(ctx, options.state === 'draft' ? 'pages.preview' : 'pages.view');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+      const row = await repo.byKey(kind, key);
+      const document = row && (options.state === 'draft' ? row.draft : row.published);
+      if (!row || !document) throw new NotFoundError(this.label(kind, options.state), key);
+      if (document.kind === 'page') this.requirePagePermission(ctx, document.permission);
+      const served =
+        options.visible && document.kind === 'menu'
+          ? await this.visibleMenu(ctx, repo, document)
+          : document;
+      return {
+        ...summary(row),
+        state: options.state,
+        version: options.state === 'draft' ? row.draftVersion : (row.publishedVersion ?? 0),
+        document: served,
+      };
+    });
+  }
+
+  /** Saves the draft, creating the object on first save. `expectedVersion` is the draft version edited. */
+  async save(
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+    body: unknown,
+    expectedVersion: number | null,
+  ): Promise<ConfigObjectView> {
+    this.registry.require(ctx, 'pages.edit');
+    const document = this.validate(kind, key, body);
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+      const current = await repo.byKey(kind, key);
+      const currentVersion = current?.draftVersion ?? 0;
+      if (expectedVersion !== null && expectedVersion !== currentVersion)
+        throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
+          currentVersion,
+        });
+      const name = nameOf(document);
+      const row = current
+        ? await repo.updateDraft(current.id, current.draftVersion, { name, draft: document })
+        : await repo.insert({ kind, key, name, draft: document });
+      if (!row)
+        throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
+          currentVersion,
+        });
+      await repo.appendVersion({
+        objectId: row.id,
+        version: row.draftVersion,
+        state: 'draft',
+        document,
+        actorType: ctx.actorType,
+        actorId: ctx.actorId,
+      });
+      await new PgAuditWriter(tx).write(ctx, {
+        action: 'config.save',
+        targetType: 'config_object',
+        targetId: row.id,
+        before: current?.draft ?? null,
+        after: document,
+      });
+      await new PgOutboxAppender(tx).append(
+        createEvent(ctx, 'config.changed', {
+          objectId: row.id,
+          kind,
+          key,
+          draftVersion: row.draftVersion,
+        }),
+      );
+      return { ...summary(row), state: 'draft', version: row.draftVersion, document };
+    });
+  }
+
+  /** Copies the draft into the published version. The draft is validated again so a stale one never goes live. */
+  async publish(
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+  ): Promise<ConfigObjectView> {
+    this.registry.require(ctx, 'pages.publish');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+      const current = await repo.byKey(kind, key);
+      if (!current) throw new NotFoundError(this.label(kind), key);
+      if (current.publishedVersion === current.draftVersion)
+        throw new ConflictError(`${this.label(kind)} ${key} has no unpublished changes`, {
+          publishedVersion: current.publishedVersion,
+        });
+      const document = this.validate(kind, key, current.draft);
+      const row = await repo.publish(current.id, current.draftVersion);
+      if (!row)
+        throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
+          currentVersion: current.draftVersion,
+        });
+      await repo.appendVersion({
+        objectId: row.id,
+        version: row.draftVersion,
+        state: 'published',
+        document,
+        actorType: ctx.actorType,
+        actorId: ctx.actorId,
+      });
+      await this.recordPublish(tx, ctx, 'config.publish', row, current.published);
+      return { ...summary(row), state: 'published', version: row.draftVersion, document };
+    });
+  }
+
+  /** Makes an older version's document the published one and the new draft, as a new version. */
+  async rollback(
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+    body: unknown,
+  ): Promise<ConfigObjectView> {
+    this.registry.require(ctx, 'pages.publish');
+    const parsed = rollbackBodySchema.safeParse(body);
+    if (!parsed.success)
+      throw new ValidationError('Invalid rollback request', issuesOf(parsed.error));
+    const { version } = parsed.data;
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+      const current = await repo.byKey(kind, key);
+      if (!current) throw new NotFoundError(this.label(kind), key);
+      const target = await repo.versionOf(current.id, version);
+      if (!target) throw new NotFoundError(`Version ${version} of ${this.label(kind)}`, key);
+      const document = this.validate(kind, key, target.document);
+      const row = await repo.replace(current.id, current.draftVersion, {
+        name: nameOf(document),
+        document,
+      });
+      if (!row)
+        throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
+          currentVersion: current.draftVersion,
+        });
+      await repo.appendVersion({
+        objectId: row.id,
+        version: row.draftVersion,
+        state: 'rolled_back',
+        document,
+        sourceVersion: version,
+        actorType: ctx.actorType,
+        actorId: ctx.actorId,
+      });
+      await this.recordPublish(tx, ctx, 'config.rollback', row, current.published);
+      return { ...summary(row), state: 'published', version: row.draftVersion, document };
+    });
+  }
+
+  async history(
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+  ): Promise<ConfigVersionView[]> {
+    if (!this.canPreview(ctx))
+      throw new ForbiddenError('Missing permission pages.preview', {
+        permission: 'pages.preview',
+        tenantId: ctx.tenantId,
+      });
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+      const row = await repo.byKey(kind, key);
+      if (!row) throw new NotFoundError(this.label(kind), key);
+      return (await repo.history(row.id)).map(versionView);
+    });
+  }
+
+  async remove(ctx: TenantContext, kind: ConfigObjectKind, key: string): Promise<void> {
+    this.registry.require(ctx, 'pages.edit');
+    await tenantScope(this.database.db, ctx, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+      const current = await repo.byKey(kind, key);
+      if (!current) throw new NotFoundError(this.label(kind), key);
+      await repo.delete(current.id);
+      await new PgAuditWriter(tx).write(ctx, {
+        action: 'config.delete',
+        targetType: 'config_object',
+        targetId: current.id,
+        before: { draft: current.draft, published: current.published },
+      });
+      await new PgOutboxAppender(tx).append(
+        createEvent(ctx, 'config.deleted', { objectId: current.id, kind, key }),
+      );
+    });
+  }
+
+  /** Schema, registered permission keys, and each widget's options (R1.31). */
+  private validate(kind: ConfigObjectKind, key: string, body: unknown): ConfigObject {
+    const parsed = SCHEMAS[kind].safeParse(body);
+    if (!parsed.success)
+      throw new ValidationError(
+        `Invalid ${this.label(kind).toLowerCase()}`,
+        issuesOf(parsed.error),
+      );
+    const document: ConfigObject = parsed.data;
+    if (document.key !== key)
+      throw new ValidationError(
+        `The key of a ${this.label(kind).toLowerCase()} must match the URL`,
+        [{ path: 'key', message: `expected ${key}` }],
+      );
+    const permissions: [string, string][] = [];
+    if (document.kind === 'page') permissions.push(['permission', document.permission]);
+    if (document.kind === 'menu') collectMenuPermissions(document.items, 'items', permissions);
+    const unknown = permissions
+      .filter(([, permission]) => !this.registry.isRegistered(permission))
+      .map(([path, permission]): Issue => ({ path, message: `${permission} is not registered` }));
+    if (unknown.length > 0) throw new ValidationError('Unknown permission', unknown);
+    if (document.kind === 'page') {
+      const widgetIssues = document.widgets.flatMap((widget, i) =>
+        this.validateWidgetOptions(widget.type, widget.options).map((issue): Issue => ({
+          path: issue.path ? `widgets.${i}.options.${issue.path}` : `widgets.${i}.options`,
+          message: issue.message,
+        })),
+      );
+      if (widgetIssues.length > 0)
+        throw new ValidationError('Invalid widget options', widgetIssues);
+    }
+    return document;
+  }
+
+  private async recordPublish(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    action: 'config.publish' | 'config.rollback',
+    row: ConfigObjectRow,
+    before: ConfigObject | null,
+  ): Promise<void> {
+    await new PgAuditWriter(tx).write(ctx, {
+      action,
+      targetType: 'config_object',
+      targetId: row.id,
+      before,
+      after: row.published,
+    });
+    const outbox = new PgOutboxAppender(tx);
+    const payload = {
+      objectId: row.id,
+      kind: row.kind,
+      key: row.key,
+      publishedVersion: row.publishedVersion,
+    };
+    if (action === 'config.rollback')
+      await outbox.append(
+        createEvent(ctx, 'config.changed', { ...payload, draftVersion: row.draftVersion }),
+      );
+    await outbox.append(createEvent(ctx, 'config.published', payload));
+  }
+
+  /** A page is served only to callers holding its own permission, whatever URL they use (R1.35). */
+  private requirePagePermission(ctx: TenantContext, permission: string): void {
+    if (!this.registry.isRegistered(permission))
+      throw new ForbiddenError(`Missing permission ${permission}`, {
+        permission,
+        tenantId: ctx.tenantId,
+      });
+    this.registry.require(ctx, permission);
+  }
+
+  private async visibleMenu(
+    ctx: TenantContext,
+    repo: ConfigObjectRepository,
+    menu: Extract<ConfigObject, { kind: 'menu' }>,
+  ): Promise<ConfigObject> {
+    const pages = new Map<string, string>();
+    for (const page of await repo.list('page')) {
+      if (page.published?.kind === 'page') pages.set(page.key, page.published.permission);
+    }
+    const items = visibleMenuItems(menu.items, {
+      holds: (permission) => this.holds(ctx, permission),
+      pageVisible: (pageKey) => {
+        const permission = pages.get(pageKey);
+        return permission !== undefined && this.holds(ctx, permission);
+      },
+    });
+    return { ...menu, items };
+  }
+
+  private canPreview(ctx: TenantContext): boolean {
+    return this.registry.has(ctx, 'pages.preview') || this.registry.has(ctx, 'pages.edit');
+  }
+
+  private holds(ctx: TenantContext, permission: string): boolean {
+    return this.registry.isRegistered(permission) && this.registry.has(ctx, permission);
+  }
+
+  private label(kind: ConfigObjectKind, state?: ConfigState): string {
+    const noun = { page: 'Page', menu: 'Menu', filter_set: 'Filter set' }[kind];
+    return state === 'published' ? `Published ${noun.toLowerCase()}` : noun;
+  }
+}
+
+function issuesOf(error: z.ZodError): Issue[] {
+  return error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+}

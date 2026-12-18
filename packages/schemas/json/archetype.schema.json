@@ -4,7 +4,12 @@
   "properties": {
     "key": {
       "type": "string",
-      "enum": ["party", "item", "transaction", "document"]
+      "enum": [
+        "party",
+        "item",
+        "transaction",
+        "document"
+      ]
     },
     "name": {
       "type": "string",
@@ -96,7 +101,11 @@
             }
           }
         },
-        "required": ["key", "name", "type"]
+        "required": [
+          "key",
+          "name",
+          "type"
+        ]
       }
     },
     "naturalKey": {
@@ -116,5 +125,11 @@
       "pattern": "^[a-z][a-z0-9_]*$"
     }
   },
-  "required": ["key", "name", "description", "fields", "naturalKey"]
+  "required": [
+    "key",
+    "name",
+    "description",
+    "fields",
+    "naturalKey"
+  ]
 }
