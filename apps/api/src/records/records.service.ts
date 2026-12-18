@@ -18,6 +18,7 @@ import { writeCandidates, type CandidateRecord, type WriteReport } from '@tesser
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
 import { DATABASE } from '../database/database.module';
+import { QUERY_CACHE, type QueryCache } from '../semantic/query-cache';
 
 const candidatesBody = z.object({
   records: z.array(z.record(z.string(), z.unknown())).min(1).max(5000),
@@ -46,6 +47,7 @@ export class RecordsService {
   constructor(
     @Inject(DATABASE) private readonly database: DatabaseHandle,
     @Inject(AuthService) auth: AuthService,
+    @Inject(QUERY_CACHE) private readonly cache: QueryCache,
   ) {
     this.registry = auth.registry;
   }
@@ -103,7 +105,7 @@ export class RecordsService {
         parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
       );
     }
-    return tenantScope(this.database.db, ctx, async (tx) => {
+    const { type, report } = await tenantScope(this.database.db, ctx, async (tx) => {
       const type = await new EntityTypeRepository(tx, ctx.tenantId).byKey(entityTypeKey);
       if (!type) throw new NotFoundError('Entity type', entityTypeKey);
       const candidates: CandidateRecord[] = parsed.data.records.map((data) => ({
@@ -128,7 +130,10 @@ export class RecordsService {
           }),
         );
       }
-      return report;
+      return { type, report };
     });
+    // After the commit, so a concurrent query cannot cache rows the transaction later rolls back.
+    if (report.created + report.merged > 0) await this.cache.bump(ctx.tenantId, type.id);
+    return report;
   }
 }

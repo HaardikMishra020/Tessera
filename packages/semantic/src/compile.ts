@@ -8,6 +8,11 @@ export interface CompiledQuery {
   params: unknown[];
   /** Output columns in result order, with the semantic type of each. */
   columns: ColumnMeta[];
+  /**
+   * Ids of every entity type the query reads: the root first, then each joined type once. A
+   * result cache keys on these so a write to any of them invalidates the entry (R1.29).
+   */
+  entityTypeIds: string[];
 }
 
 /**
@@ -22,5 +27,8 @@ export function compile(
 ): CompiledQuery {
   const plan = planQuery(query, model, options);
   const { sql, params } = dialect.compile(plan);
-  return { sql, params, columns: plan.columns };
+  const entityTypeIds = [
+    ...new Set([plan.root.entityType.id, ...plan.joins.map((j) => j.source.entityType.id)]),
+  ];
+  return { sql, params, columns: plan.columns, entityTypeIds };
 }

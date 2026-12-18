@@ -17,6 +17,7 @@
     "@tessera/db": "workspace:*",
     "@tessera/parser-sdk": "workspace:*",
     "@tessera/schemas": "workspace:*",
+    "@tessera/semantic": "workspace:*",
     "bullmq": "^6.7.15",
     "ioredis": "^6.2.0",
     "reflect-metadata": "^0.2.2",

@@ -21,17 +21,29 @@ import {
   type TenantTransaction,
 } from '@tessera/db';
 import {
+  buildModel,
   compile,
   postgresJsonbDialect,
   SemanticModelError,
   SemanticQueryError,
   type ColumnMeta,
+  type CompiledQuery,
   type SemanticModel,
+  type SemanticModelDefinition,
 } from '@tessera/semantic';
 import { dimensionSchema, metricSchema, semanticQuerySchema } from '@tessera/schemas';
+import type { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
 import { DATABASE } from '../database/database.module';
-import { modelDefinitionOf, modelOf } from './semantic-model';
+import {
+  cacheTtlSecondsFromEnv,
+  canonicalJson,
+  QUERY_CACHE,
+  resultKey,
+  sha256,
+  type QueryCache,
+} from './query-cache';
+import { modelDefinitionOf } from './semantic-model';
 
 export interface DefinitionView {
   kind: SemanticDefinitionKind;
@@ -44,6 +56,8 @@ export interface DefinitionView {
 export interface QueryResult {
   columns: ColumnMeta[];
   rows: Record<string, unknown>[];
+  /** Whether the rows came from the result cache; `bypass` when `explain` was asked (R1.29). */
+  cache: 'hit' | 'miss' | 'bypass';
   /** The SQL that ran, for the gate's evidence that widgets hold none (Spec 01 gate). */
   sql?: string;
 }
@@ -62,14 +76,21 @@ function view(row: SemanticDefinitionRow): DefinitionView {
  * Dimensions and metrics (R1.25) and the semantic query endpoint (R1.26 to R1.28). A definition
  * is saved only if the whole model still builds with it, so a metric can never name a field the
  * tenant does not have. Queries compile against the model and run inside the tenant scope.
+ *
+ * Results are cached (R1.29) under a key built from the tenant, the query, a hash of the model
+ * and the write version of every entity type the query reads, so a changed definition or a
+ * record write to any of those types makes the next query a miss. Refused and invalid queries
+ * never reach the cache, and `explain` bypasses it so the gate always sees the SQL that ran.
  */
 @Injectable()
 export class SemanticService {
   private readonly registry: PermissionRegistry;
+  private readonly cacheTtlSeconds = cacheTtlSecondsFromEnv();
 
   constructor(
     @Inject(DATABASE) private readonly database: DatabaseHandle,
     @Inject(AuthService) auth: AuthService,
+    @Inject(QUERY_CACHE) private readonly cache: QueryCache,
   ) {
     this.registry = auth.registry;
   }
@@ -134,7 +155,9 @@ export class SemanticService {
         createdAt: new Date(),
         updatedAt: new Date(),
       } satisfies SemanticDefinitionRow;
-      this.checkModel(entityTypes, [...definitions.filter((d) => d !== current), candidate]);
+      this.checkModel(
+        modelDefinitionOf(entityTypes, [...definitions.filter((d) => d !== current), candidate]),
+      );
       const row = current
         ? await repo.update(current.id, current.version, { entityTypeId, definition: parsed.data })
         : await repo.insert({ kind, key, entityTypeId, definition: parsed.data });
@@ -162,8 +185,10 @@ export class SemanticService {
       if (!current) throw new NotFoundError(kind, key);
       // A metric another formula depends on cannot go.
       this.checkModel(
-        entityTypes,
-        definitions.filter((d) => d !== current),
+        modelDefinitionOf(
+          entityTypes,
+          definitions.filter((d) => d !== current),
+        ),
       );
       await repo.delete(current.id);
       await new PgAuditWriter(tx).write(ctx, {
@@ -178,7 +203,7 @@ export class SemanticService {
     });
   }
 
-  /** R1.26 to R1.28: validate, compile and run one semantic query. */
+  /** R1.26 to R1.29: validate, compile and run one semantic query, through the result cache. */
   async query(
     ctx: TenantContext,
     body: unknown,
@@ -194,55 +219,75 @@ export class SemanticService {
     }
     return tenantScope(this.database.db, ctx, async (tx) => {
       const { entityTypes, definitions } = await this.load(tx, ctx);
-      const model = this.checkModel(entityTypes, definitions);
-      let compiled;
-      try {
-        const q = parsed.data;
-        compiled = compile(
-          {
-            metrics: q.metrics,
-            dimensions: q.dimensions,
-            filters: q.filters,
-            ...(q.time
-              ? {
-                  time: {
-                    from: q.time.from,
-                    to: q.time.to,
-                    ...(q.time.field ? { field: q.time.field } : {}),
-                    ...(q.time.grain ? { grain: q.time.grain } : {}),
-                  },
-                }
-              : {}),
-            ...(q.orderBy ? { orderBy: q.orderBy } : {}),
-            ...(q.limit !== undefined ? { limit: q.limit } : {}),
-          },
-          model,
-          postgresJsonbDialect,
-          {
-            canRead: (_key, type) =>
-              !type.readPermission ||
-              (this.registry.isRegistered(type.readPermission) &&
-                this.registry.has(ctx, type.readPermission)),
-          },
+      const definition = modelDefinitionOf(entityTypes, definitions);
+      const model = this.checkModel(definition);
+      const compiled = this.compileOrThrow(ctx, parsed.data, model);
+      if (options.explain) {
+        const rows = await executeCompiled<Record<string, unknown>>(
+          tx,
+          compiled.sql,
+          compiled.params,
         );
-      } catch (e) {
-        if (e instanceof SemanticQueryError) {
-          if (e.code === 'forbidden') throw new ForbiddenError(e.message, e.details);
-          throw new ValidationError(e.message, [{ path: e.code, message: e.message }]);
-        }
-        throw e;
+        return { columns: compiled.columns, rows, cache: 'bypass', sql: compiled.sql };
       }
+      const key = resultKey({
+        tenantId: ctx.tenantId,
+        query: parsed.data,
+        modelHash: sha256(canonicalJson(definition)),
+        versions: await this.cache.versions(ctx.tenantId, compiled.entityTypeIds),
+      });
+      const hit = await this.cache.get(key);
+      if (hit) return { columns: hit.columns, rows: hit.rows, cache: 'hit' };
       const rows = await executeCompiled<Record<string, unknown>>(
         tx,
         compiled.sql,
         compiled.params,
       );
-      return {
-        columns: compiled.columns,
-        rows,
-        ...(options.explain ? { sql: compiled.sql } : {}),
-      };
+      await this.cache.set(key, { columns: compiled.columns, rows }, this.cacheTtlSeconds);
+      return { columns: compiled.columns, rows, cache: 'miss' };
     });
+  }
+
+  private compileOrThrow(
+    ctx: TenantContext,
+    q: z.infer<typeof semanticQuerySchema>,
+    model: SemanticModel,
+  ): CompiledQuery {
+    try {
+      return compile(
+        {
+          metrics: q.metrics,
+          dimensions: q.dimensions,
+          filters: q.filters,
+          ...(q.time
+            ? {
+                time: {
+                  from: q.time.from,
+                  to: q.time.to,
+                  ...(q.time.field ? { field: q.time.field } : {}),
+                  ...(q.time.grain ? { grain: q.time.grain } : {}),
+                },
+              }
+            : {}),
+          ...(q.orderBy ? { orderBy: q.orderBy } : {}),
+          ...(q.limit !== undefined ? { limit: q.limit } : {}),
+        },
+        model,
+        postgresJsonbDialect,
+        {
+          canRead: (_key, type) =>
+            !type.readPermission ||
+            (this.registry.isRegistered(type.readPermission) &&
+              this.registry.has(ctx, type.readPermission)),
+        },
+      );
+    } catch (e) {
+      if (e instanceof SemanticQueryError) {
+        if (e.code === 'forbidden') throw new ForbiddenError(e.message, e.details);
+        throw new ValidationError(e.message, [{ path: e.code, message: e.message }]);
+      }
+      throw e;
+    }
   }
 
   private async load(
@@ -257,12 +302,10 @@ export class SemanticService {
     return { entityTypes, definitions };
   }
 
-  private checkModel(
-    entityTypes: Awaited<ReturnType<EntityTypeRepository['list']>>,
-    definitions: readonly SemanticDefinitionRow[],
-  ): SemanticModel {
+  /** Build the model or turn its error into a 400, so a bad definition is never saved or queried. */
+  private checkModel(definition: SemanticModelDefinition): SemanticModel {
     try {
-      return modelOf(entityTypes, definitions);
+      return buildModel(definition);
     } catch (e) {
       if (e instanceof SemanticModelError)
         throw new ValidationError(e.message, [{ path: e.code, message: e.message }]);

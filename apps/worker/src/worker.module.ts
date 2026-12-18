@@ -7,7 +7,9 @@ import {
 } from '@nestjs/common';
 import { createDatabase, type DatabaseHandle } from '@tessera/db';
 import { Queue, Worker, type Job } from 'bullmq';
+import { Redis } from 'ioredis';
 import { createEventBus, drainOutbox } from './processors/outbox-drain';
+import { bumpRecordVersions } from './processors/result-cache';
 import {
   markRunFailed,
   ParseJobError,
@@ -31,6 +33,7 @@ const log = (line: string): void => console.log(`[@tessera/worker] ${line}`);
 export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
   private workers: Worker[] = [];
   private maintenance: Queue | null = null;
+  private redis: Redis | null = null;
   private readonly factory: ParserFactory = parserFactory;
 
   constructor(@Inject(DATABASE) private readonly database: DatabaseHandle) {}
@@ -41,6 +44,8 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
     const connection = { url };
     const db = this.database.db;
     const bus = createEventBus(db, log);
+    const redis = new Redis(url, { maxRetriesPerRequest: 2 });
+    this.redis = redis;
 
     this.workers.push(
       new Worker(
@@ -48,6 +53,7 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
         async (job: Job<ParseJob>) => {
           try {
             const result = await processParseJob(job.data, { db, parserFactory: this.factory });
+            await bumpRecordVersions(redis, job.data.tenantId, result.writtenEntityTypeIds);
             log(
               `${job.name} run=${job.data.runId} raw=${result.rawRecords} created=${result.created} merged=${result.merged} rejected=${result.rejected}`,
             );
@@ -93,6 +99,7 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
   async onModuleDestroy(): Promise<void> {
     await Promise.all(this.workers.map((w) => w.close()));
     await this.maintenance?.close();
+    await this.redis?.quit();
     await this.database.close();
   }
 }

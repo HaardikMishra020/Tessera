@@ -1,6 +1,7 @@
-import { systemContext } from '@tessera/core';
+import { createEvent, systemContext } from '@tessera/core';
 import {
   IngestionRepository,
+  PgOutboxAppender,
   PgRecordStore,
   tenantScope,
   type Database,
@@ -28,6 +29,8 @@ export interface ParseJob {
 export interface ParseJobResult extends Omit<WriteReport, 'rejections'> {
   rawRecords: number;
   parserId: string | null;
+  /** Entity types that gained or changed records; the caller invalidates their cached results. */
+  writtenEntityTypeIds: string[];
   skipped?: 'no_parser';
 }
 
@@ -66,6 +69,7 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
         merged: 0,
         rejected: 0,
         parserId: null,
+        writtenEntityTypeIds: [],
         skipped: 'no_parser',
       };
     }
@@ -93,6 +97,22 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
         parserId: parserRow.id,
         runId: run.id,
       });
+      // Same event the API's direct write publishes, inside the same transaction as the records.
+      const writtenEntityTypeIds =
+        report.created + report.merged > 0
+          ? [...new Set(candidates.map((c) => c.entityTypeId))]
+          : [];
+      const outbox = new PgOutboxAppender(tx);
+      for (const entityTypeId of writtenEntityTypeIds) {
+        await outbox.append(
+          createEvent(ctx, 'records.written', {
+            entityTypeId,
+            created: report.created,
+            merged: report.merged,
+            runId: run.id,
+          }),
+        );
+      }
       await ingestion.updateRun(run.id, {
         status: 'succeeded',
         finishedAt: new Date(),
@@ -113,6 +133,7 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
         merged: report.merged,
         rejected: report.rejected,
         parserId: parserRow.id,
+        writtenEntityTypeIds,
       };
     } catch (e) {
       // Mark the failure in a way that survives the rollback of this transaction: rethrow after
