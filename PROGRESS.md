@@ -4,12 +4,12 @@ This file is the single place that says where the work stands. Agents read it fi
 
 ## Now
 
-|                  |                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------ |
-| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                              |
-| Next task        | T1.14 portal renderer and T1.15 admin console in progress (parallel agents); then T1.16 gate run |
-| Blocked          | Nothing                                                                                          |
-| Last updated     | 2026-12-18                                                                                       |
+|                  |                                                               |
+| ---------------- | ------------------------------------------------------------- |
+| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)           |
+| Next task        | T1.16 Gate run script and evidence in docs/specs/evidence/01/ |
+| Blocked          | Nothing                                                       |
+| Last updated     | 2026-12-18                                                    |
 
 How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
 
@@ -19,7 +19,7 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 
 | #   | Increment                                     | Spec                             | Status                       | Gate |
 | --- | --------------------------------------------- | -------------------------------- | ---------------------------- | ---- |
-| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (14 of 16 tasks) | [ ]  |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (15 of 16 tasks) | [ ]  |
 | 2   | Structured ingestion                          | not written                      | Pending                      | [ ]  |
 | 3   | Unstructured ingestion and APIs               | not written                      | Pending                      | [ ]  |
 | 4   | Dashboard and report builder                  | not written                      | Pending                      | [ ]  |
@@ -45,7 +45,7 @@ Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic quer
 - [x] T1.11 Semantic query API, result metadata, Redis cache
 - [x] T1.12 Configuration objects with draft and published versions; pages, menus, filter sets
 - [x] T1.13 Widget registry and six core widgets; `modules/platform-bi` manifest
-- [ ] T1.14 Portal page renderer with filters and permission-aware menu
+- [x] T1.14 Portal page renderer with filters and permission-aware menu
 - [x] T1.15 Minimum admin console for the gate
 - [ ] T1.16 Gate run script and evidence
 - [ ] **Gate 1 passed** (ticked by a person; evidence in `docs/specs/evidence/01/`)
@@ -110,6 +110,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 
 | Date       | Entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-18 | T1.14 done: portal renders a published page per key from configuration (draft with `?preview=1` and banner), widgets on the 12-column grid bound to `POST /semantic/query`, one filter state from page filters and filter_bar widgets re-querying without reload and mirrored in the URL (`f.<dim>=a,b`, `d.<dim>=from..to`), menu filtered by the API, 403 shown as the API's refusal, dev-only `/widgets-gallery`. Fixed `executeCompiled` array binding that broke every `in` filter through the API. `e2e/portal.spec.ts` 7 passed in the agent's worktree; unit 355 there.                                                                                                                                                                                          |
 | 2026-12-18 | T1.15 done: minimum admin console in `apps/web/app/admin` (platform sign-in, tenant list and creation, act-as selector; per-tenant sections for entity types, uploads with mapping preview and replay, semantic definitions, pages and menus with publish and rollback, users and roles, audit log) as JSON forms backed by `jsonSchemaOf` from `@tessera/schemas`; API routes `GET/POST /platform/tenants`, `GET/POST /users`, `PUT /users/:id/roles`, `GET /roles`, `GET /audit`; `provisionTenant` in `@tessera/db` shared by seed and API (migration 0008 makes `app.ensure_records_partition` SECURITY DEFINER); BullMQ job ids fixed (`:` rejected by BullMQ, found by e2e); `e2e/admin.spec.ts` walkthrough. 15 new tests; e2e 16 passed in the agent's worktree. |
 | 2026-12-18 | T1.13 done: `@tessera/widgets` registry with six core widget types (kpi_card, table, bar_chart, line_chart, filter_bar, text_block), options schemas, query specs, examples, `WidgetGallery` and `formatValue`; React-free `@tessera/widgets/schemas` subpath wired into the config API as `WIDGET_OPTIONS_VALIDATOR` (options schema plus query spec per widget, R1.31); `ModuleManifest` in `@tessera/core`; `@tessera/platform-bi` manifest with four archetypes, six widget types and the default Viewer page. 94 widget and module tests plus 3 config API cases.                                                                                                                                                                                                   |
 | 2026-12-18 | T1.12 done: `config_objects` and `config_object_versions` (migration 0007, RLS, composite tenant FK), `ConfigObjectRepository`, API module `config` with list/get/preview/save/publish/rollback/history/delete for pages, menus and filter sets, page permission gate and recursive menu visibility (R1.35), `WIDGET_OPTIONS_VALIDATOR` seam for T1.13; 18 new tests, 248 total passing.                                                                                                                                                                                                                                                                                                                                                                                 |
