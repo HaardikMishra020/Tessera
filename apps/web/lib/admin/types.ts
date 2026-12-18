@@ -15,7 +15,11 @@ export interface TenantView {
 export interface EntityTypeView {
   id: string;
   key: string;
-  definition: { key: string; name: string; fields: { key: string; name: string; type: string }[] };
+  definition: {
+    key: string;
+    name: string;
+    fields: { key: string; name: string; type: string; required?: boolean }[];
+  };
   version: number;
   status: 'active' | 'archived';
   createdAt: string;

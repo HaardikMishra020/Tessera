@@ -26,8 +26,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   if (session.kind === 'platform-anonymous') {
     return (
-      <main className={styles.narrow}>
+      <main className="tessera-sign-in">
         <h1>Tessera platform</h1>
+        <p>Platform administrators sign in here, then act on a tenant.</p>
         <SignInForm endpoint="/api/v1/auth/platform/sign-in" next="/admin" />
         <HydrationMarker />
       </main>
@@ -50,17 +51,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div className={styles.shell}>
       <header className={styles.header}>
         <Link href="/admin" className={styles.brand}>
-          Tessera admin
+          Tessera <span className={styles.brandSuffix}>admin</span>
         </Link>
-        <span className={styles.meta} data-testid="signed-in-as">
-          {session.kind === 'platform'
-            ? `Platform administrator ${session.admin.email}`
-            : `${session.user.email}`}
-        </span>
         <span className={styles.meta} data-testid="acting-tenant">
           {tenant ? `Tenant: ${tenant.name} (${tenant.slug})` : 'No tenant chosen'}
         </span>
-        <AdminSignOutButton />
+        <span className={styles.user}>
+          <span className={styles.meta} data-testid="signed-in-as">
+            {session.kind === 'platform'
+              ? `Platform administrator ${session.admin.email}`
+              : `${session.user.email}`}
+          </span>
+          <AdminSignOutButton />
+        </span>
       </header>
       <div className={styles.body}>
         <nav className={styles.nav} aria-label="Admin sections">

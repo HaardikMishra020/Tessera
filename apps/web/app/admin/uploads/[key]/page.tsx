@@ -3,37 +3,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActionButton } from '@/components/admin/action-button';
 import styles from '@/components/admin/admin.module.css';
-import { MappingEditor } from '@/components/admin/mapping-editor';
 import { SchemaOutline } from '@/components/admin/schema-outline';
 import { tenantGate } from '@/components/admin/tenant-gate';
 import { UploadForm } from '@/components/admin/upload-form';
+import { UploadMappingEditor } from '@/components/admin/upload-mapping-editor';
 import { adminGet, adminGetOptional } from '@/lib/admin/api';
+import { starterDocument, type MappingTargetField } from '@/lib/admin/mapping-table';
 import { adminSession, hasPermission } from '@/lib/admin/session';
 import type { EntityTypeView, ParserView, UploadRunView } from '@/lib/admin/types';
-
-/**
- * A starting mapping: every field of the type, fed by the upload column with the same name when
- * one exists (case-insensitive), with a date or number transform where the field type calls for it.
- */
-function starterMapping(type: EntityTypeView, columns: string[]): unknown {
-  const byLower = new Map(columns.map((c) => [c.toLowerCase(), c]));
-  return {
-    kind: 'mapping',
-    entityType: type.key,
-    skipRows: 0,
-    columns: type.definition.fields.map((f) => {
-      const source = byLower.get(f.key.toLowerCase()) ?? byLower.get(f.name.toLowerCase()) ?? null;
-      const transforms =
-        f.type === 'date' || f.type === 'timestamp'
-          ? [{ op: 'parse_date', format: 'dd/MM/yyyy' }]
-          : ['money', 'quantity', 'integer', 'decimal'].includes(f.type)
-            ? [{ op: 'parse_number', decimal: '.' }]
-            : [{ op: 'trim' }];
-      return { source, target: f.key, transforms };
-    }),
-    locale: { decimal: '.', dateFormat: 'dd/MM/yyyy', timezone: 'Europe/London', currency: 'GBP' },
-  };
-}
 
 export default async function UploadPage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
@@ -50,6 +27,12 @@ export default async function UploadPage({ params }: { params: Promise<{ key: st
   ]);
   const latestColumns = runs.find((r) => Array.isArray(r.metadata['columns']))?.metadata['columns'];
   const columns = Array.isArray(latestColumns) ? latestColumns.map(String) : [];
+  const fields: MappingTargetField[] = type.definition.fields.map((f) => ({
+    key: f.key,
+    name: f.name,
+    type: f.type,
+    required: f.required ?? false,
+  }));
 
   return (
     <>
@@ -116,17 +99,25 @@ export default async function UploadPage({ params }: { params: Promise<{ key: st
         <>
           <h2>Mapping</h2>
           <p>
-            Maps upload columns to the fields of {type.key}. Preview runs the mapping over the first
-            50 rows of the latest upload without writing; saving answers with the same preview. An
-            upload made before a mapping existed is parsed by Replay.
+            Maps upload columns to the fields of {type.key}: pick a source column per field and the
+            transforms it needs, or edit the document as JSON. Preview runs the mapping over the
+            first 50 rows of the latest upload without writing; saving answers with the same
+            preview. An upload made before a mapping existed is parsed by Replay.
           </p>
-          <MappingEditor
+          <UploadMappingEditor
             entityTypeKey={type.key}
+            entityTypeFields={fields}
+            sampleColumns={columns}
             parser={parserBody?.parser ?? null}
-            starter={starterMapping(type, columns)}
+            starter={starterDocument(type.key, fields, columns, {
+              decimal: '.',
+              dateFormat: 'dd/MM/yyyy',
+              timezone: 'Europe/London',
+              currency: 'GBP',
+            })}
           >
             <SchemaOutline schema={jsonSchemaOf('mappingParser')} title="Mapping schema" />
-          </MappingEditor>
+          </UploadMappingEditor>
         </>
       ) : null}
     </>

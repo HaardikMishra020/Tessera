@@ -372,6 +372,7 @@ async function uploadAndParse(
   // The preview reads the latest upload, which may be an empty re-upload on a repeated run.
   const latestUpload = runs.find((r) => r.trigger === 'upload');
   const expectedPreview = Math.min(previewRows, latestUpload?.fetched ?? 0);
+  await page.getByTestId('mapping-view-json').click();
   await fillJson(page, 'mapping-text', mapping);
   await page.getByTestId('mapping-preview').click();
   await expect(page.getByTestId('mapping-preview-summary')).toContainText(
