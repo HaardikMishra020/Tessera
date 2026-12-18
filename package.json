@@ -27,6 +27,7 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@tessera/connector-sdk": "workspace:*",
+    "@tessera/core": "workspace:*",
     "@tessera/db": "workspace:*",
     "@tessera/demo-server": "workspace:*",
     "@tessera/lint": "workspace:*",

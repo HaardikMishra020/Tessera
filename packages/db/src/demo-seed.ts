@@ -4,9 +4,18 @@ import {
   canonicalJson,
   fetchedRecord,
   parseTabular,
+  type ConnectorRegistry,
   type ObjectStorage,
 } from '@tessera/connector-sdk';
-import { createEvent, hashPassword, systemContext, type TenantContext } from '@tessera/core';
+import {
+  createEvent,
+  encryptFields,
+  hashPassword,
+  maskFields,
+  systemContext,
+  type SecretBox,
+  type TenantContext,
+} from '@tessera/core';
 import {
   dimensionSchema,
   mappingParserSchema,
@@ -15,7 +24,10 @@ import {
   pageSchema,
   type ConfigObject,
   type EntityType,
+  type MappingParserInput,
+  type Schedule,
   type SemanticQueryInput,
+  type SourceHealth,
 } from '@tessera/schemas';
 import type { Sql } from 'postgres';
 import { PgAuditWriter } from './audit-writer';
@@ -32,12 +44,18 @@ import {
   type DemoUpload,
 } from './demo/documents';
 import { ensureDemoSource, type DemoSourceOutcome, type DemoSourceRow } from './demo/demo-source';
+import { demoLiveSources, type DemoLiveSource, type DemoSourceEnv } from './demo/sources';
 import { PgOutboxAppender } from './outbox-store';
 import { ConfigObjectRepository, type ConfigObjectKind } from './repositories/config-objects';
 import { EntityTypeRepository, type EntityTypeRow } from './repositories/entity-types';
-import { IngestionRepository, type ConnectorRunRow } from './repositories/ingestion';
+import {
+  IngestionRepository,
+  type ConnectorRunRow,
+  type DataSourceRow,
+} from './repositories/ingestion';
 import { PgRecordStore } from './repositories/records';
 import { SemanticDefinitionRepository } from './repositories/semantic-definitions';
+import { DataSourceRepository } from './repositories/sources';
 import { tenantScope, type TenantTransaction } from './tenant-scope';
 import { provisionTenant } from './tenants';
 
@@ -50,6 +68,34 @@ export {
   DEMO_METRICS,
 } from './demo/documents';
 export { DEMO_SOURCE_SCHEMA_SQL } from './demo/demo-source';
+export {
+  DEMO_SOURCE_NAMES,
+  demoLiveSources,
+  type DemoLiveSource,
+  type DemoSourceEnv,
+} from './demo/sources';
+
+/** One live source run now, synchronously: the worker's `processConnectorRun` behind a callback. */
+export interface ConnectorRunRequest {
+  tenantId: string;
+  sourceId: string;
+  trigger: 'manual';
+}
+
+export interface ConnectorRunReport {
+  runId: string | null;
+  /** `failed` is reported by the callback after it recorded the failure, as the worker does. */
+  status: 'succeeded' | 'skipped' | 'failed';
+  fetched: number;
+  newRawRecords: number;
+  created: number;
+  merged: number;
+  rejected: number;
+  health: SourceHealth;
+  error?: string;
+}
+
+export type ConnectorRunner = (job: ConnectorRunRequest) => Promise<ConnectorRunReport>;
 
 /** A parse of one upload run, synchronously: the worker's `processParseJob` behind a callback. */
 export interface ParseRunRequest {
@@ -90,7 +136,36 @@ export interface DemoSeedOptions {
   validateWidget?: WidgetValidator;
   /** The `demo_source` stand-in: rows added on every rerun so new records appear (R2.20). */
   demoSource?: { newRowsOnRerun?: number };
+  /**
+   * The connectors the live sources use (`rest_api`, `postgres`, `google_sheets` when a sheet is
+   * configured). Each configuration is validated by the connector's own schema and its secret
+   * fields are encrypted with `secretBox` before the row is written, as `POST /sources` does.
+   * Hosts hand over the registry `loadConnectorRegistry` built from `TESSERA_MODULES`.
+   */
+  connectors: ConnectorRegistry;
+  secretBox: SecretBox;
+  /** Where the stand-ins are (R2.20) and the optional Google Sheet (R2.19). */
+  sources: DemoSourceEnv;
+  /**
+   * Runs one live source now, so the demo starts with records from every source instead of
+   * waiting for the scheduler. The worker owns the run (`processConnectorRun`), so the caller
+   * passes it in like `parseRun`. Omitted: the sources are created and wait for "Run now".
+   */
+  runConnector?: ConnectorRunner;
   log?: (line: string) => void;
+}
+
+export interface DemoLiveSourceOutcome {
+  sourceId: string;
+  name: string;
+  connector: string;
+  schedule: Schedule;
+  entityType: string;
+  /** False when a source of this name and connector already existed and was left as it was. */
+  created: boolean;
+  /** Null when the source was not run by this seed; `notRunBecause` says why. */
+  run: ConnectorRunReport | null;
+  notRunBecause?: 'no_runner' | 'already_succeeded';
 }
 
 export interface DemoUploadOutcome {
@@ -116,6 +191,8 @@ export interface DemoSeedResult {
   /** Published page keys. */
   pages: string[];
   demoSource: DemoSourceOutcome;
+  /** The live sources, in run order. */
+  sources: DemoLiveSourceOutcome[];
 }
 
 const DEFAULT_NEW_ROWS_ON_RERUN = 5;
@@ -200,6 +277,42 @@ export async function seedDemo(
   );
   log(`demo_source.movements: ${demoSource.rows} rows (${demoSource.added} added this run)`);
 
+  // 5. The live sources with their mapping parsers and schedules, after the stand-in exists.
+  const liveSources = await tenantScope(app, ctx, (tx) =>
+    seedDemoSources(tx, ctx, pending.types, options, log),
+  );
+
+  // 6. Run each live source once, outside the seed's transaction, as the worker would (R2.19).
+  const sources: DemoLiveSourceOutcome[] = [];
+  for (const { source, row, created, hasSucceededRun } of liveSources) {
+    const outcome: DemoLiveSourceOutcome = {
+      sourceId: row.id,
+      name: row.name,
+      connector: row.connectorType,
+      schedule: source.schedule,
+      entityType: source.entityType,
+      created,
+      run: null,
+    };
+    if (!options.runConnector) {
+      outcome.notRunBecause = 'no_runner';
+    } else if (hasSucceededRun && !source.runOnRerun) {
+      outcome.notRunBecause = 'already_succeeded';
+      log(`source ${row.name}: already ran, skipped`);
+    } else {
+      const report = await options.runConnector({
+        tenantId: tenant.id,
+        sourceId: row.id,
+        trigger: 'manual',
+      });
+      outcome.run = report;
+      log(
+        `source ${row.name}: ${report.status}, fetched ${report.fetched}, new raw ${report.newRawRecords}, created ${report.created}, merged ${report.merged}, rejected ${report.rejected}, health ${report.health}${report.error ? ` (${report.error})` : ''}`,
+      );
+    }
+    sources.push(outcome);
+  }
+
   const records = await tenantScope(app, ctx, async (tx) => {
     const store = new PgRecordStore(tx, tenant.id);
     const counts: Record<string, number> = {};
@@ -215,18 +328,113 @@ export async function seedDemo(
     definitions,
     pages,
     demoSource,
+    sources,
   };
 }
 
-/** Live sources (Google Sheets, REST stand-in, Postgres stand-in) with mappings and schedules. */
-export async function seedDemoSources(
+interface LiveSourceRow {
+  source: DemoLiveSource;
+  row: DataSourceRow;
+  created: boolean;
+  /** Whether a run of the source already succeeded, so a rerun of the seed need not run it again. */
+  hasSucceededRun: boolean;
+}
+
+/**
+ * The live sources (R2.19): one row per `demoLiveSources` entry, found by name and connector or
+ * created as `POST /sources` would create it: configuration validated by the connector's schema,
+ * secret fields encrypted, audit row `sources.create` and event `sources.changed` in the same
+ * transaction. The mapping parser is saved on the source like the uploads' parsers. An existing
+ * source is left as it is, so a schedule changed during a rehearsal survives a reseed; the seed
+ * never writes a checkpoint or a health: those come from the runs.
+ */
+async function seedDemoSources(
+  tx: TenantTransaction,
   ctx: TenantContext,
+  types: ReadonlyMap<string, EntityTypeRow>,
+  options: DemoSeedOptions,
   log: (line: string) => void,
-): Promise<void> {
-  // TODO(T2.10 part 2): create the three data sources through the sources service once T2.3
-  // (data sources API and schedules) and T2.4 (`connector.run`) land, then run each once so the
-  // records and run history are in place when the demo starts.
-  log(`sources for tenant ${ctx.tenantId} arrive with T2.3 (T2.10 part 2)`);
+): Promise<LiveSourceRow[]> {
+  const repo = new DataSourceRepository(tx, ctx.tenantId);
+  const ingestion = new IngestionRepository(tx, ctx.tenantId);
+  const audit = new PgAuditWriter(tx);
+  const outbox = new PgOutboxAppender(tx);
+  const existing = await repo.list();
+  const result: LiveSourceRow[] = [];
+  for (const source of demoLiveSources(options.sources)) {
+    const type = types.get(source.entityType);
+    if (!type) throw new Error(`seedDemo: entity type ${source.entityType} missing`);
+    if (!options.connectors.has(source.connector))
+      throw new Error(
+        `seedDemo: connector "${source.connector}" is not registered; add its module to TESSERA_MODULES`,
+      );
+    const def = options.connectors.get(source.connector);
+
+    let row = existing.find((s) => s.name === source.name && s.connectorType === source.connector);
+    const created = !row;
+    if (!row) {
+      const parsed = def.configSchema.safeParse(source.config);
+      if (!parsed.success)
+        throw new Error(
+          `seedDemo: configuration of ${source.name} is invalid for connector ${def.key}: ${parsed.error.issues
+            .map((i) => `${i.path.join('.')}: ${i.message}`)
+            .join('; ')}`,
+        );
+      row = await repo.insert({
+        connectorType: def.key,
+        name: source.name,
+        stream: source.stream,
+        config: encryptFields(parsed.data, def.secretFields, options.secretBox),
+        schedule: source.schedule,
+      });
+      // The audit row holds the masked document, never a secret (mirrors SourcesService.auditable).
+      await audit.write(ctx, {
+        action: 'sources.create',
+        targetType: 'data_source',
+        targetId: row.id,
+        after: {
+          name: row.name,
+          connector: row.connectorType,
+          stream: row.stream,
+          config: maskFields(row.config, def.secretFields),
+          schedule: source.schedule,
+          status: row.status,
+        },
+      });
+      await outbox.append(
+        createEvent(ctx, 'sources.changed', {
+          sourceId: row.id,
+          connector: row.connectorType,
+          change: 'created',
+          schedule: source.schedule,
+          status: row.status,
+        }),
+      );
+      log(
+        `source ${source.name} (${def.key}) created, schedule ${describeSchedule(source.schedule)}`,
+      );
+    }
+    await ensureMappingParser(tx, ctx, type, row.id, source.mapping, source.name, log);
+    const runs = await ingestion.listRuns(row.id, 100);
+    result.push({
+      source,
+      row,
+      created,
+      hasSucceededRun: runs.some((r) => r.status === 'succeeded'),
+    });
+  }
+  return result;
+}
+
+function describeSchedule(schedule: Schedule): string {
+  switch (schedule.kind) {
+    case 'manual':
+      return 'manual';
+    case 'interval':
+      return `every ${schedule.everyMinutes} minutes`;
+    case 'cron':
+      return `cron ${schedule.expression} (${schedule.timezone})`;
+  }
 }
 
 async function ensureEntityTypes(
@@ -295,55 +503,7 @@ async function ensureUpload(
   const audit = new PgAuditWriter(tx);
   const outbox = new PgOutboxAppender(tx);
   const source = await ingestion.uploadSourceFor(type.id, type.key);
-
-  const definition = mappingParserSchema.parse(upload.mapping);
-  assertMappingFits(
-    type.definition,
-    definition.columns.map((c) => c.target),
-  );
-  const parser = await ingestion.activeParserFor(source.id);
-  if (!parser) {
-    const row = await ingestion.insertParser({
-      kind: 'mapping',
-      entityTypeId: type.id,
-      sourceId: source.id,
-      definition,
-    });
-    await audit.write(ctx, {
-      action: 'parsers.create',
-      targetType: 'parser',
-      targetId: row.id,
-      after: definition,
-    });
-    await outbox.append(
-      createEvent(ctx, 'parsers.changed', {
-        parserId: row.id,
-        sourceId: source.id,
-        entityTypeId: type.id,
-        version: row.version,
-      }),
-    );
-    log(`parser for ${type.key} uploads created`);
-  } else if (!same(parser.definition, definition)) {
-    const row = await ingestion.updateParser(parser.id, parser.version, definition);
-    if (!row) throw new Error(`seedDemo: parser of ${type.key} changed concurrently`);
-    await audit.write(ctx, {
-      action: 'parsers.update',
-      targetType: 'parser',
-      targetId: row.id,
-      before: parser.definition,
-      after: definition,
-    });
-    await outbox.append(
-      createEvent(ctx, 'parsers.changed', {
-        parserId: row.id,
-        sourceId: source.id,
-        entityTypeId: type.id,
-        version: row.version,
-      }),
-    );
-    log(`parser for ${type.key} uploads updated`);
-  }
+  await ensureMappingParser(tx, ctx, type, source.id, upload.mapping, `${type.key} uploads`, log);
 
   const runs = await ingestion.listRuns(source.id, 100);
   const existing = runs.find(
@@ -399,6 +559,56 @@ async function ensureUpload(
     `upload ${upload.file}: ${table.rows.length} rows, ${created} raw records (${items.length - created} duplicates)`,
   );
   return { upload, run, skipped: false };
+}
+
+/**
+ * The active mapping parser of a source, created or brought to the demo definition the way
+ * `PUT /sources/:id/parser` saves it, with its audit row and `parsers.changed` event.
+ */
+async function ensureMappingParser(
+  tx: TenantTransaction,
+  ctx: TenantContext,
+  type: EntityTypeRow,
+  sourceId: string,
+  mapping: MappingParserInput,
+  label: string,
+  log: (line: string) => void,
+): Promise<void> {
+  const ingestion = new IngestionRepository(tx, ctx.tenantId);
+  const audit = new PgAuditWriter(tx);
+  const outbox = new PgOutboxAppender(tx);
+  const definition = mappingParserSchema.parse(mapping);
+  assertMappingFits(
+    type.definition,
+    definition.columns.map((c) => c.target),
+  );
+  const parser = await ingestion.activeParserFor(sourceId);
+  if (parser && same(parser.definition, definition)) return;
+  const row = parser
+    ? await ingestion.updateParser(parser.id, parser.version, definition)
+    : await ingestion.insertParser({
+        kind: 'mapping',
+        entityTypeId: type.id,
+        sourceId,
+        definition,
+      });
+  if (!row) throw new Error(`seedDemo: parser of ${label} changed concurrently`);
+  await audit.write(ctx, {
+    action: parser ? 'parsers.update' : 'parsers.create',
+    targetType: 'parser',
+    targetId: row.id,
+    before: parser?.definition ?? null,
+    after: definition,
+  });
+  await outbox.append(
+    createEvent(ctx, 'parsers.changed', {
+      parserId: row.id,
+      sourceId,
+      entityTypeId: type.id,
+      version: row.version,
+    }),
+  );
+  log(`parser for ${label} ${parser ? 'updated' : 'created'}`);
 }
 
 function metadataOf(run: ConnectorRunRow): Record<string, unknown> {

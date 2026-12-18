@@ -17,6 +17,9 @@ importers:
       '@tessera/connector-sdk':
         specifier: workspace:*
         version: link:packages/connector-sdk
+      '@tessera/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@tessera/db':
         specifier: workspace:*
         version: link:packages/db
