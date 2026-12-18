@@ -10,6 +10,7 @@ import {
   fieldSchema,
   type Dimension,
   type EntityType,
+  type FxRates,
   type MappingParserInput,
   type Menu,
   type Metric,
@@ -17,6 +18,53 @@ import {
 } from '@tessera/schemas';
 
 export const DEMO_TENANT = { slug: 'demo', name: 'Demo organisation' } as const;
+
+/** The demo tenant reports in pounds (R2.22): every money metric converts into GBP. */
+export const DEMO_REPORTING_CURRENCY = 'GBP';
+
+/**
+ * Monthly EUR rates in pounds from January 2025 to December 2026, published as the demo's rate
+ * table. The fixtures run from December 2025 and the stand-in adds rows dated on the day of each
+ * seed, so every amount has a rate on or before its date and no total carries a warning.
+ */
+const EUR_PER_MONTH = [
+  '0.8352',
+  '0.8297',
+  '0.8361',
+  '0.8509',
+  '0.8434',
+  '0.8478',
+  '0.8561',
+  '0.8619',
+  '0.8583',
+  '0.8645',
+  '0.8702',
+  '0.8667',
+  '0.8598',
+  '0.8541',
+  '0.8612',
+  '0.8689',
+  '0.8724',
+  '0.8655',
+  '0.8590',
+  '0.8633',
+  '0.8701',
+  '0.8748',
+  '0.8716',
+  '0.8682',
+] as const;
+
+export const DEMO_FX_RATES: FxRates = {
+  kind: 'fx_rates',
+  key: 'reporting_rates',
+  name: 'Reporting rates',
+  baseCurrency: DEMO_REPORTING_CURRENCY,
+  rates: EUR_PER_MONTH.map((rate, i) => ({
+    currency: 'EUR',
+    validFrom: `${2025 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-01`,
+    rate,
+  })),
+};
 
 export const DEMO_USERS = [
   { email: 'admin@demo.local', roleName: 'Tenant Admin' },

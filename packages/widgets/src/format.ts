@@ -1,7 +1,8 @@
 /**
  * The one place a widget turns a result value into text. Everything comes from the column
  * metadata the semantic query API returns alongside the rows (R1.28): money carries its currency,
- * metrics carry their format, the time column is formatted by the query's grain.
+ * metrics carry their format, the time column is formatted by the query's grain. A money column split
+ * by currency (R2.22) names the column holding each row's currency, so its cells format per row.
  *
  * Numeric aggregates arrive from Postgres as numeric strings; they are parsed here, never upstream.
  * Dates are rendered in UTC so the same result formats identically on every client.
@@ -91,13 +92,30 @@ function timestamp(value: Date, locale: string): string {
 }
 
 /**
+ * The ISO code a money cell is in: the row's own currency for a split column, otherwise the
+ * metric format's or the column's. Undefined when none is known.
+ */
+export function currencyOf(
+  column: ColumnMeta,
+  row?: Readonly<Record<string, unknown>>,
+): string | undefined {
+  if (column.currencyColumn) {
+    const code = row?.[column.currencyColumn];
+    return typeof code === 'string' && /^[A-Z]{3}$/.test(code) ? code : undefined;
+  }
+  return column.format?.currency ?? column.currency;
+}
+
+/**
  * Formats one cell. Falls back to `String(value)` when the value does not match its column type,
- * so a surprising value is shown rather than hidden.
+ * so a surprising value is shown rather than hidden. `row` is the cell's result row; a money
+ * column split by currency needs it to find the cell's currency.
  */
 export function formatValue(
   value: unknown,
   column: ColumnMeta,
   context: FormatContext = {},
+  row?: Readonly<Record<string, unknown>>,
 ): string {
   if (value === null || value === undefined || value === '') return EMPTY_VALUE;
   const locale = context.locale ?? DEFAULT_LOCALE;
@@ -115,7 +133,7 @@ export function formatValue(
   if (format?.kind === 'money' || column.type === 'money') {
     const n = toNumber(value);
     if (n === null) return String(value);
-    return money(n, locale, format?.currency ?? column.currency, format?.decimals ?? 2);
+    return money(n, locale, currencyOf(column, row), format?.decimals ?? 2);
   }
 
   switch (column.type) {

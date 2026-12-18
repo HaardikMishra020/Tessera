@@ -11,6 +11,7 @@ import type { FieldDef, FilterOp, SemanticFieldType } from '../model';
 import type {
   Dialect,
   PlanAggregateMetric,
+  PlanCurrency,
   PlanFieldFilter,
   PlanFieldRef,
   PlanMetricFilter,
@@ -74,6 +75,65 @@ function refExpression(ref: PlanFieldRef): string {
   return fieldExpression(ref.source.alias, ref.field);
 }
 
+/** The ISO code stored with a money value (`{ amount, currency }`, see the parser-sdk normaliser). */
+export function currencyExpression(alias: string, field: FieldDef): string {
+  return `${quoteIdentifier(alias)}."data"->${quoteLiteral(field.key)}->>'currency'`;
+}
+
+/** Name of the rate table CTE a converting query starts with. */
+const FX_TABLE = 'fx';
+
+/**
+ * Everything a converting query needs to look rates up: the CTE holding the rate table, the
+ * record date each amount converts at and the reporting currency's placeholder. The rate table is
+ * passed as three text array parameters, with the base currency at 1 from the beginning of time.
+ */
+interface Conversion {
+  cte: string;
+  date: string;
+  /** Placeholder of the reporting currency, or null when it is the base and converts at 1. */
+  reporting: string | null;
+}
+
+function conversionOf(
+  currency: Extract<PlanCurrency, { mode: 'convert' }>,
+  params: ParamSink,
+): Conversion {
+  const { rates, reportingCurrency } = currency;
+  const all = [
+    { currency: rates.baseCurrency, validFrom: '-infinity', rate: '1' },
+    ...rates.rates.filter((r) => r.currency !== rates.baseCurrency),
+  ];
+  const codes = params.add(all.map((r) => r.currency));
+  const from = params.add(all.map((r) => r.validFrom));
+  const values = params.add(all.map((r) => r.rate));
+  const reporting = reportingCurrency === rates.baseCurrency ? null : params.add(reportingCurrency);
+  // Text arrays, cast per element: the driver serialises text[] but not date[] or numeric[].
+  const cte = `WITH ${quoteIdentifier(FX_TABLE)} ("currency", "valid_from", "rate") AS (SELECT "t"."c", "t"."d"::date, "t"."r"::numeric FROM unnest(${codes}::text[], ${from}::text[], ${values}::text[]) AS "t" ("c", "d", "r"))`;
+  let date = 'CURRENT_DATE';
+  if (currency.date) {
+    const expr = refExpression(currency.date);
+    date = currency.date.field.type === 'date' ? expr : `(${expr} AT TIME ZONE 'UTC')::date`;
+  }
+  return { cte, date, reporting };
+}
+
+/** The rate of `code` on `date`: the latest one valid on or before it, NULL when there is none. */
+function rateExpression(code: string, date: string): string {
+  const fx = quoteIdentifier(FX_TABLE);
+  return `(SELECT ${fx}."rate" FROM ${fx} WHERE ${fx}."currency" = ${code} AND ${fx}."valid_from" <= ${date} ORDER BY ${fx}."valid_from" DESC LIMIT 1)`;
+}
+
+/** An amount in the reporting currency; NULL (left out of every aggregate) when a rate is missing. */
+function convertedAmount(ref: PlanFieldRef, conversion: Conversion): string {
+  const amount = refExpression(ref);
+  const code = currencyExpression(ref.source.alias, ref.field);
+  const toBase = `${amount} * ${rateExpression(code, conversion.date)}`;
+  return conversion.reporting === null
+    ? `(${toBase})`
+    : `(${toBase} / ${rateExpression(conversion.reporting, conversion.date)})`;
+}
+
 /** Escape LIKE metacharacters so a contains filter matches them literally. */
 export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
@@ -135,9 +195,17 @@ function fieldFilter(filter: PlanFieldFilter, params: ParamSink): string {
   );
 }
 
-function aggregateExpression(metric: PlanAggregateMetric, params: ParamSink): string {
+function aggregateExpression(
+  metric: PlanAggregateMetric,
+  params: ParamSink,
+  conversion: Conversion | undefined,
+): string {
   const { aggregation } = metric.metric.def;
-  const operand = metric.ref ? refExpression(metric.ref) : '*';
+  const operand = !metric.ref
+    ? '*'
+    : metric.money && conversion
+      ? convertedAmount(metric.ref, conversion)
+      : refExpression(metric.ref);
   let expr: string;
   switch (aggregation) {
     case 'sum':
@@ -189,18 +257,44 @@ function metricFilter(filter: PlanMetricFilter, expr: string, params: ParamSink)
 
 const INNER_ALIAS = 'q';
 
+/** FROM with its joins, and the WHERE conditions every query of a plan shares. */
+function scopeOf(plan: QueryPlan, params: ParamSink): { from: string[]; where: string[] } {
+  const from = [`FROM ${quoteIdentifier(RECORDS_TABLE)} ${quoteIdentifier(plan.root.alias)}`];
+  const where: string[] = [
+    `${quoteIdentifier(plan.root.alias)}."entity_type_id" = ${params.add(plan.root.entityType.id)}`,
+  ];
+  for (const join of plan.joins) {
+    const alias = quoteIdentifier(join.source.alias);
+    from.push(
+      `LEFT JOIN ${quoteIdentifier(RECORDS_TABLE)} ${alias} ON ${alias}."id" = ${refExpression({
+        source: plan.root,
+        field: join.viaField,
+      })} AND ${alias}."entity_type_id" = ${params.add(join.source.entityType.id)}`,
+    );
+  }
+  if (plan.time) {
+    const expr = refExpression(plan.time.ref);
+    where.push(`${expr} >= ${params.add(plan.time.from)}`, `${expr} < ${params.add(plan.time.to)}`);
+  }
+  for (const filter of plan.where) where.push(fieldFilter(filter, params));
+  return { from, where };
+}
+
 /**
  * Compile a plan to one SELECT. With formula metrics the aggregation becomes a subquery and the
- * formulas, their filters, ordering and limit sit in the outer query.
+ * formulas, their filters, ordering and limit sit in the outer query. A plan that converts money
+ * starts with the rate table as a CTE; one that splits money groups by the amounts' currency.
  */
 export class PostgresJsonbDialect implements Dialect {
   compile(plan: QueryPlan): { sql: string; params: unknown[] } {
     const params = new ParamSink();
+    const conversion =
+      plan.currency?.mode === 'convert' ? conversionOf(plan.currency, params) : undefined;
     const aggregates = plan.metrics.filter((m): m is PlanAggregateMetric => m.kind === 'aggregate');
     const formulas = plan.metrics.filter((m) => m.kind === 'formula');
     const aggregateByKey = new Map(aggregates.map((m) => [m.key, m]));
 
-    // Inner select list: dimensions, time bucket, aggregates (requested or needed by a formula).
+    // Inner select list: dimensions, time bucket, currency, aggregates (requested or needed by a formula).
     const selectList: string[] = [];
     const groupBy: string[] = [];
     for (const dimension of plan.dimensions) {
@@ -213,33 +307,20 @@ export class PostgresJsonbDialect implements Dialect {
       );
       groupBy.push(String(selectList.length));
     }
+    if (plan.currency?.mode === 'split') {
+      const { ref, key } = plan.currency;
+      selectList.push(
+        `${currencyExpression(ref.source.alias, ref.field)} AS ${quoteIdentifier(key)}`,
+      );
+      groupBy.push(String(selectList.length));
+    }
 
-    const fromParts = [
-      `FROM ${quoteIdentifier(RECORDS_TABLE)} ${quoteIdentifier(plan.root.alias)}`,
-    ];
-    const where: string[] = [
-      `${quoteIdentifier(plan.root.alias)}."entity_type_id" = ${params.add(plan.root.entityType.id)}`,
-    ];
-    for (const join of plan.joins) {
-      const alias = quoteIdentifier(join.source.alias);
-      fromParts.push(
-        `LEFT JOIN ${quoteIdentifier(RECORDS_TABLE)} ${alias} ON ${alias}."id" = ${refExpression({
-          source: plan.root,
-          field: join.viaField,
-        })} AND ${alias}."entity_type_id" = ${params.add(join.source.entityType.id)}`,
-      );
-    }
-    if (plan.time) {
-      const expr = refExpression(plan.time.ref);
-      where.push(
-        `${expr} >= ${params.add(plan.time.from)}`,
-        `${expr} < ${params.add(plan.time.to)}`,
-      );
-    }
-    for (const filter of plan.where) where.push(fieldFilter(filter, params));
+    const { from, where } = scopeOf(plan, params);
 
     for (const metric of aggregates) {
-      selectList.push(`${aggregateExpression(metric, params)} AS ${quoteIdentifier(metric.key)}`);
+      selectList.push(
+        `${aggregateExpression(metric, params, conversion)} AS ${quoteIdentifier(metric.key)}`,
+      );
     }
 
     const having: string[] = [];
@@ -247,7 +328,9 @@ export class PostgresJsonbDialect implements Dialect {
     for (const filter of plan.having) {
       const aggregate = aggregateByKey.get(filter.metricKey);
       if (aggregate) {
-        having.push(metricFilter(filter, aggregateExpression(aggregate, params), params));
+        having.push(
+          metricFilter(filter, aggregateExpression(aggregate, params, conversion), params),
+        );
       } else {
         const formula = formulas.find((m) => m.key === filter.metricKey);
         if (formula)
@@ -257,7 +340,7 @@ export class PostgresJsonbDialect implements Dialect {
       }
     }
 
-    const lines = [`SELECT ${selectList.join(', ')}`, ...fromParts, `WHERE ${where.join(' AND ')}`];
+    const lines = [`SELECT ${selectList.join(', ')}`, ...from, `WHERE ${where.join(' AND ')}`];
     if (groupBy.length > 0) lines.push(`GROUP BY ${groupBy.join(', ')}`);
     if (having.length > 0) lines.push(`HAVING ${having.join(' AND ')}`);
 
@@ -266,9 +349,10 @@ export class PostgresJsonbDialect implements Dialect {
       ...(orderBy.length > 0 ? [`ORDER BY ${orderBy.join(', ')}`] : []),
       `LIMIT ${plan.limit}`,
     ];
+    const head = conversion ? [conversion.cte] : [];
 
     if (formulas.length === 0) {
-      return { sql: [...lines, ...tail].join('\n'), params: params.values };
+      return { sql: [...head, ...lines, ...tail].join('\n'), params: params.values };
     }
 
     // Outer query: project the requested columns, compute formulas, filter on them, order, limit.
@@ -284,6 +368,7 @@ export class PostgresJsonbDialect implements Dialect {
       }
     }
     const outer = [
+      ...head,
       `SELECT ${outerSelect.join(', ')}`,
       `FROM (`,
       ...lines.map((l) => `  ${l}`),
@@ -291,6 +376,68 @@ export class PostgresJsonbDialect implements Dialect {
     ];
     if (outerWhere.length > 0) outer.push(`WHERE ${outerWhere.join(' AND ')}`);
     return { sql: [...outer, ...tail].join('\n'), params: params.values };
+  }
+
+  /**
+   * R2.23: for each currency, the earliest record date in the plan's scope (time range, filters,
+   * each money metric's own filters) whose amount has no rate, or whose date has no rate for the
+   * reporting currency. One branch per money field, or per filtered metric when no metric reads the
+   * field unfiltered; an unfiltered branch already covers every filtered metric on its field.
+   */
+  compileCurrencyCheck(plan: QueryPlan): { sql: string; params: unknown[] } | undefined {
+    if (plan.currency?.mode !== 'convert') return undefined;
+    const money = plan.metrics.filter(
+      (m): m is PlanAggregateMetric & { ref: PlanFieldRef } =>
+        m.kind === 'aggregate' && m.money && m.ref !== undefined,
+    );
+    if (money.length === 0) return undefined;
+    const params = new ParamSink();
+    const conversion = conversionOf(plan.currency, params);
+    const { from, where } = scopeOf(plan, params);
+
+    const byField = new Map<string, (PlanAggregateMetric & { ref: PlanFieldRef })[]>();
+    for (const m of money)
+      byField.set(m.ref.field.key, [...(byField.get(m.ref.field.key) ?? []), m]);
+    const branches: string[] = [];
+    for (const metrics of byField.values()) {
+      const unfiltered = metrics.find((m) => m.filters.length === 0);
+      for (const metric of unfiltered ? [unfiltered] : metrics) {
+        const { ref } = metric;
+        const code = currencyExpression(ref.source.alias, ref.field);
+        const own = rateExpression(code, conversion.date);
+        const missing =
+          conversion.reporting === null
+            ? `${own} IS NULL`
+            : `(${own} IS NULL OR ${rateExpression(conversion.reporting, conversion.date)} IS NULL)`;
+        const currency =
+          conversion.reporting === null
+            ? code
+            : `CASE WHEN ${own} IS NULL THEN ${code} ELSE ${conversion.reporting} END`;
+        const conditions = [
+          ...where,
+          `${refExpression(ref)} IS NOT NULL`,
+          missing,
+          ...metric.filters.map((f) => fieldFilter(f, params)),
+        ];
+        branches.push(
+          [
+            `  SELECT ${currency} AS "currency", ${conversion.date} AS "on"`,
+            ...from.map((l) => `  ${l}`),
+            `  WHERE ${conditions.join(' AND ')}`,
+          ].join('\n'),
+        );
+      }
+    }
+    const sql = [
+      conversion.cte,
+      `SELECT "m"."currency", to_char(MIN("m"."on"), 'YYYY-MM-DD') AS "missing_from"`,
+      `FROM (`,
+      branches.join('\n  UNION ALL\n'),
+      `) "m"`,
+      `GROUP BY 1`,
+      `ORDER BY 1`,
+    ].join('\n');
+    return { sql, params: params.values };
   }
 }
 

@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { WidgetData } from '../types';
 
 /**
- * Shared chrome for every core widget: title, loading, error and empty states. Class names carry
+ * Shared chrome for every core widget: title, loading, error and empty states, and the result's
+ * warnings (amounts left out for want of a rate, R2.23) under the body. Class names carry
  * the `tessera-widget` prefix so the portal stylesheet can restyle them; the inline styles keep a
  * widget readable without one.
  */
@@ -44,6 +45,13 @@ const stateStyle: CSSProperties = {
   justifyContent: 'center',
   fontSize: 13,
   color: 'var(--tessera-text-muted, #5b6472)',
+};
+
+const warningStyle: CSSProperties = {
+  margin: '8px 0 0',
+  fontSize: 12,
+  lineHeight: '16px',
+  color: 'var(--tessera-warning, #8a5300)',
 };
 
 export function WidgetFrame({
@@ -89,6 +97,11 @@ export function WidgetFrame({
         </h3>
       ) : null}
       {body}
+      {!error && data?.warnings && data.warnings.length > 0 ? (
+        <p className="tessera-widget__warning" role="note" style={warningStyle}>
+          {data.warnings.map((w) => w.message).join(' ')}
+        </p>
+      ) : null}
     </section>
   );
 }

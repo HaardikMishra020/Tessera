@@ -6,6 +6,7 @@ import {
   NON_SCALAR_FIELD_TYPES,
   ORDERED_FIELD_TYPES,
   type EntityTypeDef,
+  type FieldDef,
   type Filter,
   type FilterOp,
   type ResolvedAggregateMetric,
@@ -15,7 +16,9 @@ import {
 } from './model';
 import type {
   ColumnMeta,
+  CurrencyOptions,
   PlanAggregateMetric,
+  PlanCurrency,
   PlanDimension,
   PlanFieldFilter,
   PlanFieldRef,
@@ -70,6 +73,7 @@ export type SemanticQueryErrorCode =
   | 'invalid_filter_value'
   | 'invalid_order_by'
   | 'invalid_limit'
+  | 'ambiguous_currency'
   | 'forbidden';
 
 export class SemanticQueryError extends Error {
@@ -89,6 +93,21 @@ export interface PlanOptions {
    * entity type's key and definition, whose `readPermission` names the key to require.
    */
   canRead?: (entityKey: string, entityType: EntityTypeDef) => boolean;
+  /**
+   * The tenant's reporting currency and published rate table (R2.22). With both, money metrics
+   * are converted into the reporting currency; otherwise they are split by currency.
+   */
+  currency?: CurrencyOptions;
+}
+
+/** Key of the implicit currency dimension of a split result, unless a requested column has it. */
+export const CURRENCY_COLUMN_KEY = 'currency';
+
+/** Aggregations whose result is an amount in the field's currency; count and count_distinct are not. */
+const MONEY_AGGREGATIONS: ReadonlySet<string> = new Set(['sum', 'avg', 'min', 'max']);
+
+function isMoneyAggregate(metric: ResolvedAggregateMetric): boolean {
+  return MONEY_AGGREGATIONS.has(metric.def.aggregation) && metric.field?.type === 'money';
 }
 
 const ROOT_ALIAS = 'r';
@@ -364,6 +383,7 @@ export function planQuery(
       return fieldFilter(f, dimension, `metric "${key}" filter "${f.ref}"`);
     }),
     selected: entry.selected,
+    money: false,
   });
   for (const [key, entry] of aggregateByKey) metrics.push(planAggregate(key, entry));
   for (const { key, formula } of formulas)
@@ -414,7 +434,7 @@ export function planQuery(
     }
   }
 
-  // Output columns: dimensions, time bucket, requested metrics.
+  // Output columns: dimensions, time bucket, the implicit currency of a split, requested metrics.
   const columns: ColumnMeta[] = planDimensions.map((d) => {
     const column: ColumnMeta = { key: d.key, kind: 'dimension', type: d.ref.field.type };
     if (d.ref.field.currency) column.currency = d.ref.field.currency;
@@ -422,6 +442,12 @@ export function planQuery(
     return column;
   });
   if (time?.grain) columns.push({ key: TIME_COLUMN_KEY, kind: 'time', type: 'timestamp' });
+  const takenKeys = new Set([...columns.map((c) => c.key), ...metricOrder]);
+  const currency = planCurrency(root, metrics, options.currency, takenKeys);
+  if (currency?.mode === 'split') {
+    columns.push({ key: currency.key, kind: 'dimension', type: 'category', role: 'currency' });
+  }
+  const metricStart = columns.length;
   for (const key of metricOrder) {
     const resolved = model.metricsByKey.get(key);
     if (!resolved) continue;
@@ -434,6 +460,24 @@ export function planQuery(
       columns.push(
         metricColumn(key, type, base?.kind === 'aggregate' ? base : undefined, resolved.def.format),
       );
+    }
+  }
+
+  if (currency) {
+    for (const column of columns.slice(metricStart)) {
+      if (column.type !== 'money' && column.format?.kind !== 'money') continue;
+      // A fixed currency on the metric's format or field no longer describes the values.
+      if (column.format?.currency) {
+        const format = { ...column.format };
+        delete format.currency;
+        column.format = format;
+      }
+      if (currency.mode === 'convert') {
+        column.currency = currency.reportingCurrency;
+      } else {
+        delete column.currency;
+        column.currencyColumn = currency.key;
+      }
     }
   }
 
@@ -462,7 +506,63 @@ export function planQuery(
     orderBy,
     limit,
     columns,
+    currency,
   };
+}
+
+/**
+ * Decide how the plan's money metrics avoid adding different currencies (R2.22) and mark them.
+ * Nothing to do when no metric aggregates money, or when every money field it aggregates has the
+ * same fixed currency and that is the reporting currency (or there is nothing to convert into).
+ */
+function planCurrency(
+  root: PlanSource,
+  metrics: PlanMetric[],
+  options: CurrencyOptions | undefined,
+  takenKeys: ReadonlySet<string>,
+): PlanCurrency | undefined {
+  const money = metrics.filter(
+    (m): m is PlanAggregateMetric => m.kind === 'aggregate' && isMoneyAggregate(m.metric),
+  );
+  const fields = new Map<string, FieldDef>();
+  for (const m of money) if (m.ref) fields.set(m.ref.field.key, m.ref.field);
+  if (fields.size === 0) return undefined;
+  const fixed = new Set([...fields.values()].map((f) => f.currency ?? null));
+  const single = fixed.size === 1 ? [...fixed][0] : null;
+
+  let plan: PlanCurrency | undefined;
+  const reporting = options?.reportingCurrency;
+  if (reporting && options.rates) {
+    if (single === reporting) return undefined;
+    const timeField = root.entityType.timeField
+      ? root.entityType.fields.find(
+          (f) =>
+            f.key === root.entityType.timeField && (f.type === 'date' || f.type === 'timestamp'),
+        )
+      : undefined;
+    plan = {
+      mode: 'convert',
+      reportingCurrency: reporting,
+      rates: options.rates,
+      date: timeField ? { source: root, field: timeField } : undefined,
+    };
+  } else {
+    if (single) return undefined;
+    if (fields.size > 1) {
+      fail(
+        'ambiguous_currency',
+        `metrics sum money fields ${[...fields.keys()].map((k) => `"${k}"`).join(' and ')}, whose currencies may differ; without a reporting currency and a rate table the result can only be split by one field's currency`,
+        { fields: [...fields.keys()] },
+      );
+    }
+    const [field] = fields.values();
+    if (!field) return undefined;
+    let key = CURRENCY_COLUMN_KEY;
+    for (let i = 2; takenKeys.has(key); i++) key = `${CURRENCY_COLUMN_KEY}_${i}`;
+    plan = { mode: 'split', ref: { source: root, field }, key };
+  }
+  for (const m of money) m.money = true;
+  return plan;
 }
 
 /** Validate without keeping the plan. Same errors as {@link planQuery}. */

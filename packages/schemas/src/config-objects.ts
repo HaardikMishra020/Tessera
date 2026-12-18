@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dimensionKeySchema, displayNameSchema, keySchema, permissionKeySchema } from './common';
+import { fxRatesSchema } from './money';
 import { semanticQuerySchema } from './semantic';
 
 /** A widget names a registered widget type; its options are validated by that type's own schema. */
@@ -81,7 +82,7 @@ export const filterSetSchema = z.object({
 });
 export type FilterSet = z.infer<typeof filterSetSchema>;
 
-export const CONFIG_KINDS = ['page', 'menu', 'filter_set'] as const;
+export const CONFIG_KINDS = ['page', 'menu', 'filter_set', 'fx_rates'] as const;
 export const configKindSchema = z.enum(CONFIG_KINDS);
 
 /** The body of a config object version (R1.30), discriminated by kind. */
@@ -89,5 +90,6 @@ export const configObjectSchema = z.discriminatedUnion('kind', [
   pageSchema,
   menuSchema,
   filterSetSchema,
+  fxRatesSchema,
 ]);
 export type ConfigObject = z.infer<typeof configObjectSchema>;

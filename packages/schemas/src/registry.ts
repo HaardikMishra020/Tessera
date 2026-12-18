@@ -3,6 +3,7 @@ import { archetypeSchema, entityTypeSchema } from './entity-type';
 import { fieldSchema, semanticFieldTypeSchema } from './field';
 import { configObjectSchema, menuSchema, pageSchema, widgetSchema } from './config-objects';
 import { mappingParserSchema } from './mapping-parser';
+import { fxRatesSchema, tenantSettingsSchema } from './money';
 import { dimensionSchema, metricSchema, relationSchema, semanticQuerySchema } from './semantic';
 import { dataSourceInputSchema, scheduleSchema, sourceHealthSchema } from './source';
 
@@ -21,6 +22,8 @@ export const SCHEMA_REGISTRY = {
   widget: widgetSchema,
   menu: menuSchema,
   configObject: configObjectSchema,
+  fxRates: fxRatesSchema,
+  tenantSettings: tenantSettingsSchema,
   schedule: scheduleSchema,
   sourceHealth: sourceHealthSchema,
   dataSourceInput: dataSourceInputSchema,

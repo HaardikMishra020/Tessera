@@ -12,8 +12,10 @@ import {
 import type { LineChartOptions } from '../../schemas/options';
 import type { WidgetProps } from '../../types';
 import {
+  axisColumn,
   CHART_LABEL_KEY,
   compactTick,
+  pivotCurrencies,
   seriesFormatter,
   toChartRows,
   toSeries,
@@ -23,11 +25,13 @@ import { WidgetFrame, seriesColour } from '../frame';
 
 export function LineChartWidget({
   options,
-  data,
+  data: result,
   loading,
   error,
   query,
 }: WidgetProps<LineChartOptions>) {
+  // One series per currency when the result is split by currency (R2.22).
+  const data = useMemo(() => (result ? pivotCurrencies(result) : null), [result]);
   const context = useMemo(() => ({ grain: query?.time?.grain }), [query?.time?.grain]);
   const time = data ? timeColumn(data) : undefined;
   const series = useMemo(() => (data ? toSeries(metricColumns(data)) : []), [data]);
@@ -39,7 +43,7 @@ export function LineChartWidget({
     data && !time
       ? 'the result has no time column; the query needs a time range with a grain'
       : null;
-  const valueTick = compactTick(series[0]?.column, context);
+  const valueTick = compactTick(axisColumn(series), context);
   const formatter = seriesFormatter(series, context);
 
   return (

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Global, Module } from '@nestjs/common';
-import { semanticCacheKeys, type ColumnMeta } from '@tessera/semantic';
+import { semanticCacheKeys, type ColumnMeta, type QueryWarning } from '@tessera/semantic';
 import { Redis } from 'ioredis';
 
 export const QUERY_CACHE = Symbol('QUERY_CACHE');
@@ -11,6 +11,8 @@ export const DEFAULT_CACHE_TTL_SECONDS = 600;
 export interface CachedQueryResult {
   columns: ColumnMeta[];
   rows: Record<string, unknown>[];
+  /** Missing-rate warnings of a converted result (R2.23); absent in entries written before T2.18. */
+  warnings?: QueryWarning[];
 }
 
 /**

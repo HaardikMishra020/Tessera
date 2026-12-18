@@ -522,8 +522,12 @@ test.describe('Spec 02 gate', () => {
 
     const kpis = page.locator('[data-widget-type="kpi_card"] .tessera-kpi__value');
     await expect(kpis).toHaveCount(3);
-    await expect(kpis.nth(0)).toHaveText(/£[\d,]+\.\d{2}/);
+    // The demo reports in GBP and converts EUR through its rate table (R2.22): one pound total,
+    // no per-currency split, and every amount has a rate, so no missing-rate warning (R2.23).
+    await expect(kpis.nth(0)).toHaveText(/^£[\d,]+\.\d{2}$/);
     await expect(kpis.nth(1)).toHaveText(/^[\d,]+$/);
+    await expect(kpis.nth(2)).toHaveText(/^£[\d,]+\.\d{2}$/);
+    await expect(page.locator('.tessera-widget__warning')).toHaveCount(0);
     const line = page.locator('[data-widget-type="line_chart"]');
     await expect(line.locator('svg.recharts-surface')).toBeVisible();
     await expect.poll(() => line.locator('.recharts-line-curve').count()).toBeGreaterThan(0);
@@ -542,6 +546,7 @@ test.describe('Spec 02 gate', () => {
     await recordStep(page, '06-portal-overview.png', 'Viewer opens overview on demo.localhost', [
       `Signed in as ${DEMO_VIEWER} on ${DEMO_ORIGIN}. KPI total ${totalBefore}, records ${countBefore}, average ${await kpis.nth(2).textContent()}; line chart by month; ${await bars.count()} bars by category; ${rowsBefore} table rows by counterparty; no widget in an error state.`,
       'Every widget request went to `POST /api/v1/semantic/query` (captured below).',
+      'Money totals are in GBP, the demo reporting currency: EUR amounts are converted at the latest published rate on or before each record date (T2.18).',
     ]);
 
     // A category from the filter bar: every widget re-queries in place, the document is not reloaded.

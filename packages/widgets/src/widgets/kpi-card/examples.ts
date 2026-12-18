@@ -11,6 +11,37 @@ export const kpiCardExamples: readonly WidgetExample<KpiCardOptions>[] = [
     },
   },
   {
+    name: 'Split by currency',
+    options: { title: 'Total amount', caption: 'No rate table: one total per currency' },
+    data: {
+      columns: [
+        { key: 'currency', kind: 'dimension', type: 'category', role: 'currency' },
+        { key: 'total_amount', kind: 'metric', type: 'money', currencyColumn: 'currency' },
+      ],
+      rows: [
+        { currency: 'GBP', total_amount: '1102300.10' },
+        { currency: 'EUR', total_amount: '182200.40' },
+      ],
+    },
+  },
+  {
+    name: 'Converted, with a missing rate',
+    options: { title: 'Total amount', caption: 'In the reporting currency' },
+    data: {
+      columns: [{ key: 'total_amount', kind: 'metric', type: 'money', currency: 'GBP' }],
+      rows: [{ total_amount: '1258400.75' }],
+      warnings: [
+        {
+          code: 'fx_rate_missing',
+          currency: 'USD',
+          missingFrom: '2026-01-05',
+          message:
+            'No USD rate on or before 2026-01-05: those amounts are left out of the converted total.',
+        },
+      ],
+    },
+  },
+  {
     name: 'Count',
     options: { title: 'Activities', metric: 'activity_count' },
     data: {

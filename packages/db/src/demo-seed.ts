@@ -18,6 +18,7 @@ import {
 } from '@tessera/core';
 import {
   dimensionSchema,
+  fxRatesSchema,
   mappingParserSchema,
   menuSchema,
   metricSchema,
@@ -34,9 +35,11 @@ import { PgAuditWriter } from './audit-writer';
 import type { Database } from './client';
 import {
   DEMO_DIMENSIONS,
+  DEMO_FX_RATES,
   DEMO_MENU,
   DEMO_METRICS,
   DEMO_PAGES,
+  DEMO_REPORTING_CURRENCY,
   DEMO_TENANT,
   DEMO_UPLOADS,
   DEMO_USERS,
@@ -56,10 +59,13 @@ import {
 import { PgRecordStore } from './repositories/records';
 import { SemanticDefinitionRepository } from './repositories/semantic-definitions';
 import { DataSourceRepository } from './repositories/sources';
+import { TenantSettingsRepository } from './repositories/tenant-settings';
 import { tenantScope, type TenantTransaction } from './tenant-scope';
 import { provisionTenant } from './tenants';
 
 export {
+  DEMO_FX_RATES,
+  DEMO_REPORTING_CURRENCY,
   DEMO_TENANT,
   DEMO_USERS,
   DEMO_PAGES,
@@ -262,10 +268,11 @@ export async function seedDemo(
     );
   }
 
-  // 3. Semantic definitions, pages and the menu, all published.
+  // 3. Semantic definitions, pages, the menu and the rate table, all published; the reporting currency.
   const { definitions, pages } = await tenantScope(app, ctx, async (tx) => ({
     definitions: await ensureDefinitions(tx, ctx, pending.types, log),
     pages: await ensurePublishedConfig(tx, ctx, options.validateWidget, log),
+    currency: await ensureReportingCurrency(tx, ctx, log),
   }));
 
   // 4. The stand-in external database, through the maintenance connection.
@@ -703,6 +710,42 @@ async function ensurePublishedConfig(
   const menu = menuSchema.parse(DEMO_MENU);
   await publishConfig(tx, ctx, repo, 'menu', menu.key, menu.key, menu, log);
   return published;
+}
+
+/**
+ * R2.22: the demo reports in GBP and converts EUR through a published rate table. The setting is
+ * written with an audit row and only when it differs, so a rerun changes nothing.
+ */
+async function ensureReportingCurrency(
+  tx: TenantTransaction,
+  ctx: TenantContext,
+  log: (line: string) => void,
+): Promise<string> {
+  const rates = fxRatesSchema.parse(DEMO_FX_RATES);
+  await publishConfig(
+    tx,
+    ctx,
+    new ConfigObjectRepository(tx, ctx.tenantId),
+    'fx_rates',
+    rates.key,
+    rates.name,
+    rates,
+    log,
+  );
+  const settings = new TenantSettingsRepository(tx, ctx.tenantId);
+  const before = await settings.get();
+  if (before.reportingCurrency !== DEMO_REPORTING_CURRENCY) {
+    const after = await settings.update({ reportingCurrency: DEMO_REPORTING_CURRENCY });
+    await new PgAuditWriter(tx).write(ctx, {
+      action: 'tenant.settings.update',
+      targetType: 'tenant',
+      targetId: ctx.tenantId,
+      before,
+      after,
+    });
+    log(`reporting currency set to ${DEMO_REPORTING_CURRENCY}`);
+  }
+  return DEMO_REPORTING_CURRENCY;
 }
 
 /** Save and publish one document the way `ConfigService.save` then `publish` do; no-op when already live. */
