@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { decodeProposalWire, PROPOSAL_KIND_OBJECTS, proposalWireSchema } from '../src/index';
+import {
+  checkProposal,
+  decodeProposalWire,
+  PROPOSAL_KIND_OBJECTS,
+  proposalWireSchema,
+} from '../src/index';
 
 const SOURCE = '00000000-0000-4000-8000-000000000001';
 
@@ -179,5 +184,81 @@ describe('decodeProposalWire (Spec 06, R6.11, R6.12)', () => {
       'kind',
       'metric',
     ]);
+  });
+});
+
+describe('checkProposal (Spec 06, R6.15)', () => {
+  const page = {
+    kind: 'page',
+    key: 'p',
+    permission: 'pages.view',
+    widgets: [
+      { type: 'kpi_card', x: 0, y: 0, w: 4, h: 2, query: { metrics: ['total'] }, options: {} },
+    ],
+  };
+  const mapping = {
+    kind: 'mapping',
+    entityType: 'movement',
+    columns: [{ source: 'amount', target: 'amount' }],
+  };
+
+  it('accepts an edited proposal in the stored form and keeps the platform source', () => {
+    const result = checkProposal(
+      {
+        explanation: 'Edited.',
+        objects: [{ kind: 'mapping', document: mapping }],
+      },
+      { allowedKinds: PROPOSAL_KIND_OBJECTS.mapping, sourceId: SOURCE },
+    );
+    expect(result.issues).toEqual([]);
+    expect(result.proposal?.objects[0]).toMatchObject({ kind: 'mapping', sourceId: SOURCE });
+    const page2 = checkProposal(
+      { explanation: 'A page.', objects: [{ kind: 'page', document: page }] },
+      { allowedKinds: PROPOSAL_KIND_OBJECTS.page },
+    );
+    expect(page2.issues).toEqual([]);
+  });
+
+  it('runs the schemas, the allowed kinds and the refusals again', () => {
+    const result = checkProposal(
+      {
+        explanation: 'Edited.',
+        objects: [
+          { kind: 'page', document: { ...page, widgets: 'none' } },
+          { kind: 'metric', document: { key: 'x' } },
+          { kind: 'permission', document: { key: 'finance.view' } },
+          { kind: 'mapping', sourceId: SOURCE, document: mapping },
+        ],
+      },
+      { allowedKinds: PROPOSAL_KIND_OBJECTS.page },
+    );
+    expect(result.proposal).toBeNull();
+    const paths = result.issues.map((i) => i.path);
+    expect(paths).toContain('objects.0.document.widgets');
+    expect(paths).toContain('objects.1.kind');
+    expect(paths).toContain('objects.3.kind');
+    expect(result.issues.find((i) => i.path === 'objects.2.kind')?.message).toMatch(
+      /never creates or changes permission/,
+    );
+    expect(result.decoded.objects).toHaveLength(4);
+  });
+
+  it('refuses a changed source and forbidden properties', () => {
+    const result = checkProposal(
+      {
+        explanation: 'Edited.',
+        objects: [
+          {
+            kind: 'mapping',
+            sourceId: '00000000-0000-4000-8000-000000000002',
+            document: { ...mapping, schedule: '0 * * * *' },
+          },
+        ],
+      },
+      { allowedKinds: PROPOSAL_KIND_OBJECTS.mapping, sourceId: SOURCE },
+    );
+    expect(result.issues.map((i) => i.path)).toEqual(
+      expect.arrayContaining(['objects.0.sourceId', 'objects.0.document.schedule']),
+    );
   });
 });

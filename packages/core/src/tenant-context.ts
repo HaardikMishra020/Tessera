@@ -10,7 +10,10 @@ export type ActorType = 'user' | 'platform_admin' | 'system' | 'ai';
 export interface TenantContext {
   readonly tenantId: string;
   readonly actorType: ActorType;
-  /** The user or platform admin id; null for system and AI actors. */
+  /**
+   * The user or platform admin id; null for system actors. An AI actor carries the id of the user
+   * who approved its output (Spec 06, R6.16), or null when no one has.
+   */
   readonly actorId: string | null;
   readonly permissions: ReadonlySet<string>;
   readonly correlationId: string;

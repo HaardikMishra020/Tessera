@@ -136,4 +136,41 @@ describe('config object isolation', () => {
     >`SELECT count(*)::int AS n FROM config_object_versions WHERE object_id = ${objectA}`;
     expect(left[0]?.n).toBe(0);
   });
+
+  it('an AI version names its proposal; other versions cannot (migration 0015)', async () => {
+    const generationId = '00000000-0000-4000-8000-0000000000aa';
+    const { objectId, row } = await tenantScope(tdb.app.db, { tenantId: tenantA }, async (tx) => {
+      const repo = new ConfigObjectRepository(tx, tenantA);
+      const object = await repo.insert({ kind: 'menu', key: 'ai', name: 'ai', draft: menu });
+      const version = await repo.appendVersion({
+        objectId: object.id,
+        version: 1,
+        state: 'draft',
+        document: menu,
+        actorType: 'ai',
+        actorId: null,
+        generationId,
+      });
+      return { objectId: object.id, row: version };
+    });
+    expect(row).toMatchObject({ actorType: 'ai', generationId });
+    const history = await tenantScope(tdb.app.db, { tenantId: tenantB }, (tx) =>
+      new ConfigObjectRepository(tx, tenantB).history(objectId),
+    );
+    expect(history).toEqual([]);
+    await expectDbError(
+      tenantScope(tdb.app.db, { tenantId: tenantA }, (tx) =>
+        new ConfigObjectRepository(tx, tenantA).appendVersion({
+          objectId,
+          version: 2,
+          state: 'draft',
+          document: menu,
+          actorType: 'user',
+          actorId: generationId,
+          generationId,
+        }),
+      ),
+      /config_object_versions_generation_ai_check/,
+    );
+  });
 });
