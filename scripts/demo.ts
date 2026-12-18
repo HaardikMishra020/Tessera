@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
  * starts the web app, the API, the worker and the stand-in REST server (`@tessera/demo-server`
  * has a `dev` script, so the Turborepo `dev` task includes it). The stand-in mutates on each
  * first-page request unless DEMO_SERVER_MUTATE is set otherwise, so scheduled runs find new rows.
+ * An existing .env is never overwritten, and variables already set in the shell win over it.
  */
 const root = resolve(import.meta.dirname, '..');
 const envFile = resolve(root, '.env');
@@ -46,7 +47,9 @@ console.log(
   ].join('\n'),
 );
 
-const dev = spawn('pnpm', ['exec', 'turbo', 'run', 'dev'], {
+// Loose env mode: Turborepo's default strict mode hands a task only the variables turbo.json
+// declares, which would drop ports and URLs exported in the shell before `pnpm demo`.
+const dev = spawn('pnpm', ['exec', 'turbo', 'run', 'dev', '--env-mode=loose'], {
   cwd: root,
   stdio: 'inherit',
   shell: process.platform === 'win32',
