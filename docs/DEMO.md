@@ -89,6 +89,26 @@ The two stand-ins change on demand, so a run has something to pick up:
 
 Expect the Overview KPI "Records" to rise by the rows added, the bar by category and the table by counterparty to move, and the new rows to sit in the current month of the line chart.
 
+## 4d. Onboarding a new tenant
+
+The eight onboarding steps of the product vision, done by configuration from one checklist (Spec 05). Allow ten minutes. The REST stand-in from section 2 must be running; the CSV is `fixtures/parties.csv`. Everything happens in the console as the platform administrator; nothing is seeded for the new tenant.
+
+1. **Create the tenant** — on `http://admin.localhost:3000`, under "Create a tenant", enter slug `acme`, name `Acme`, a first administrator email and password, and press "Create tenant". Press "Open its onboarding": the console acts on `acme` and shows the Onboarding page at **1 of 8**, with the portal URL `http://acme.localhost:3000/`. Say: the tenant, its subdomain, its default roles and its first administrator exist; every other step is still to do, and each will turn done by itself when its state appears. Nothing on this page is a stored tick box except "not needed".
+2. **Entity type from an archetype** — Entity types → "Create an entity type", archetype `party`, "Create from archetype": name, type, identifier (the natural key), email, phone, address. Say: a template of fields, now plain configuration of this tenant.
+3. **Configure sources** — Uploads → Party, choose `parties.csv`, "Upload": six rows stored as raw records, waiting for a mapping. Step 2 turns done (**2 of 8**). Then Sources → "New source" → REST API, name `Parties API`, URL `http://localhost:4500/api/parties`, id field `identifier`, "Test connection" (HTTP 200), "Next: schedule", keep Manual, "Save source", then "Run now": eight records fetched, the run marked "awaiting a mapping".
+4. **Map both** — on the upload page switch the mapping to JSON (or pick columns in the table): `Identifier`, `Name`, `Type` to `identifier`, `name`, `party_type`; Preview, Save. On `Parties API` choose target `party`, map `identifier` and `name`, Preview, Save. Step 3 turns done once every source with runs is mapped (**3 of 8**). Say: one mapping editor for a file and an API.
+5. **Run them** — press Replay on the upload run and on the first `Parties API` run. The upload writes six parties; the API run writes two more and merges six by the natural key. Step 4 turns done (**4 of 8**). Open Records → party to show the eight typed records with their lineage.
+6. **Configure a dashboard** — Semantic → metrics → new: `{ "key": "party_count", "name": "Parties", "entityType": "party", "aggregation": "count" }`. Pages → "New page from blank" (the builder): key `onboarding_overview`, title `Parties overview`; add a KPI card on `party_count` (the live preview shows 8), Save, Publish, "Add to menu". Steps 5 and 8 turn done (**6 of 8**): a published page, and a published menu on an active, routed tenant.
+7. **Modules** — on the Onboarding page, "Mark not needed" shows the alternative for a customer without one (**7 of 8**, who and when shown). Then Modules → `demo-insights` → Enable: its pages and menus arrive as drafts for review, and step 6 is done for real. Say: customer-specific behaviour arrives as a module the tenant switches on, never as a fork.
+8. **Users and permissions** — Roles → "Create a role": name `Analyst`, tick `pages.view` and `semantic.query` from the registry (grouped by owner, each with its description), "Create role". System roles (Tenant Admin, Editor, Viewer) open read-only. Users and roles → create `analyst@acme.local` with only `Analyst`. Step 7 turns done: **8 of 8**, and the platform tenant list shows the same.
+9. **Give access** — on step 8 press "Open the portal". In a private window sign in as the analyst on `acme.localhost`: the menu lists `Parties overview`, which renders 8. Open `/admin`: the console offers only Records (opened by `semantic.query`); Users, Roles, Sources, Pages, Modules and Onboarding each say which permission they need.
+
+Talking points:
+
+- **Custom roles are data.** A role is a name and a set of registered permission keys, core or contributed by modules. An administrator cannot grant a permission they do not hold, unknown keys are refused by name, system roles are read-only, a role in use cannot be deleted, and every change writes an audit row with the permissions before and after. A change applies on the role holders' next request, without signing them out.
+- **The checklist reads state.** Each status is computed from the tenant's own rows inside its tenant scope on every read. The only stored part is the "not needed" mark on step 6, with who and when, and it is audited.
+- **Isolation holds for the new tenant at once.** Signed in on `demo.localhost`, none of `acme`'s sources, pages, roles or users exist; `acme`'s analyst cannot sign in there.
+
 ## 5. Talking points
 
 - **No domain nouns in the core.** "Transaction", "party", "region", "total amount" are rows in `entity_types`, `semantic_definitions` and `config_objects`. A lint rule refuses business nouns in `apps/` and `packages/`. A new customer is configuration or a module, never a fork.
@@ -115,6 +135,10 @@ Expect the Overview KPI "Records" to rise by the rows added, the bar by category
 ## 7. Gate 2 evidence
 
 `pnpm gate:02` (`e2e/gate-02.run.ts`) replays sections 4 and 4a of this script against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed`, starts the REST stand-in with `--mutate`, then runs `e2e/gate-02.spec.ts` on one worker and writes screenshots, counts, the scheduler check, the cross-tenant checks and the compiled SQL of every widget query into `docs/specs/evidence/02/` (`README.md`, `query-log.md`). A person reviews that folder and ticks Gate 2 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the committed evidence.
+
+## 7d. Gate 5 evidence
+
+`pnpm gate:05` (`e2e/gate-05.run.ts`) replays section 4d against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed` (tenant `demo` is the isolation counterpart), makes sure the REST stand-in answers on `DEMO_SERVER_PORT`, then runs `e2e/gate-05.spec.ts` on one worker. The spec onboards `acme` (or `acme-<suffix>` when `acme` exists, so re-runs onboard a tenant of their own) through the console screens only, reads the checklist after every action and checks the Onboarding page shows the same, and writes into `docs/specs/evidence/05/`: a screenshot per step, `README.md` with the progress after each action (1 of 8 to 8 of 8), the runs and record totals, the custom-role user's checks, the audit rows of the role, user, module and not-needed actions, and the isolation checks from tenant `demo`, plus `onboarding-progress.json`. A person reviews that folder and ticks Gate 5 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the evidence.
 
 ## 8. What is not in the demo yet
 
