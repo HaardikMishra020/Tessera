@@ -1,28 +1,28 @@
 import { Global, Inject, Module, type OnModuleInit } from '@nestjs/common';
 import { ConnectorRegistry, isConnectorDefinition } from '@tessera/connector-sdk';
-import { loadModules, moduleNamesFromEnv, SecretBox } from '@tessera/core';
+import { SecretBox, type LoadedModule } from '@tessera/core';
+import { LOADED_MODULES } from '../tenant-modules/module-registry.module';
 
 export const CONNECTOR_REGISTRY = Symbol('CONNECTOR_REGISTRY');
 export const SECRET_BOX = Symbol('SECRET_BOX');
 
 /**
- * Load the modules named in `TESSERA_MODULES` (ADR 0009) and register their connectors. An empty
- * list is allowed, with a warning: tests and a bare host run with no connectors rather than fail.
- * Returns the connector keys registered, for the startup log.
+ * Register the connectors of the modules this process loaded from `TESSERA_MODULES` (ADR 0009,
+ * loaded once by ModuleRegistryModule). An empty list is allowed, with a warning: tests and a bare
+ * host run with no connectors rather than fail. Returns the connector keys registered, for the
+ * startup log. Which tenant may use which connector is decided per request (Spec 06, R6.2).
  */
-export async function registerConnectorsFromEnv(
+export function registerConnectors(
   registry: ConnectorRegistry,
-  env: NodeJS.ProcessEnv = process.env,
+  loaded: readonly LoadedModule[],
   log: (line: string) => void = (line) => console.warn(`[@tessera/api] ${line}`),
-): Promise<string[]> {
-  const names = moduleNamesFromEnv(env['TESSERA_MODULES']);
-  if (names.length === 0) {
+): string[] {
+  if (loaded.length === 0) {
     log('TESSERA_MODULES is empty: no connector modules loaded');
     return [];
   }
   const registered: string[] = [];
-  // The importer lives in the host so package names resolve from the host's dependencies (ADR 0009).
-  for (const { manifest } of await loadModules(names, (name) => import(name))) {
+  for (const { manifest } of loaded) {
     for (const contribution of manifest.connectors ?? []) {
       if (!isConnectorDefinition(contribution))
         throw new Error(
@@ -48,10 +48,13 @@ export async function registerConnectorsFromEnv(
   exports: [CONNECTOR_REGISTRY, SECRET_BOX],
 })
 export class ConnectorsModule implements OnModuleInit {
-  constructor(@Inject(CONNECTOR_REGISTRY) private readonly registry: ConnectorRegistry) {}
+  constructor(
+    @Inject(CONNECTOR_REGISTRY) private readonly registry: ConnectorRegistry,
+    @Inject(LOADED_MODULES) private readonly loaded: LoadedModule[],
+  ) {}
 
-  async onModuleInit(): Promise<void> {
-    const keys = await registerConnectorsFromEnv(this.registry);
+  onModuleInit(): void {
+    const keys = registerConnectors(this.registry, this.loaded);
     if (keys.length > 0) console.log(`[@tessera/api] connectors: ${keys.join(', ')}`);
   }
 }

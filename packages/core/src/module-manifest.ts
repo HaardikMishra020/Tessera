@@ -9,9 +9,10 @@ import type { PermissionDefinition } from './permissions';
  * @tessera/schemas. Keeping the shapes out of this package keeps @tessera/core free of React and
  * of the schema package, so the API and the worker can load manifests without either.
  *
- * Contribution kinds the architecture lists but Spec 01 does not need (parsers, connectors,
- * menus, routes, jobs, migrations, event handlers) are added here when the first module ships
- * one; adding an optional field never breaks an existing manifest.
+ * Contribution kinds the architecture lists but no module ships yet (parsers, routes, jobs,
+ * migrations, event handlers) are added here when the first module ships one; adding an optional
+ * field never breaks an existing manifest. Which contributions a tenant may use is decided by
+ * `TenantModuleRegistry` (modules.ts) from the tenant's enabled modules.
  */
 export interface ModuleContribution {
   key: string;
@@ -27,10 +28,17 @@ export interface ModuleManifest<
   TArchetype extends ModuleContribution = ModuleContribution,
   TPage extends ModuleContribution = ModuleContribution,
   TConnector extends ModuleContribution = ModuleContribution,
+  TMenu extends ModuleContribution = ModuleContribution,
 > {
   key: string;
   name: string;
   version: string;
+  /**
+   * A platform module (the core BI module and the connector modules) is enabled for every tenant
+   * and cannot be disabled (Spec 06, R6.1). Customer modules leave this unset and are enabled per
+   * tenant through `tenant_modules`.
+   */
+  platform?: boolean;
   /** Archetypes a tenant can adopt; seeded into tenant configuration on enable. */
   archetypes?: readonly TArchetype[];
   /** Widget types available in the page builder once the module is enabled. */
@@ -39,6 +47,8 @@ export interface ModuleManifest<
   connectors?: readonly TConnector[];
   /** Default page documents, seeded as drafts on enable. */
   pages?: readonly TPage[];
+  /** Default menu documents, seeded as drafts on enable; typed fully in @tessera/schemas. */
+  menus?: readonly TMenu[];
   /** Permissions the module checks; the registry records the module key as owner. */
   permissions?: readonly Omit<PermissionDefinition, 'owner'>[];
 }
@@ -75,6 +85,7 @@ export function validateModuleManifest(manifest: ModuleManifest): ManifestIssue[
     ...duplicateKeys(manifest.widgetTypes, 'widgetTypes'),
     ...duplicateKeys(manifest.connectors, 'connectors'),
     ...duplicateKeys(manifest.pages, 'pages'),
+    ...duplicateKeys(manifest.menus, 'menus'),
     ...duplicateKeys(manifest.permissions, 'permissions'),
   );
   return issues;

@@ -42,6 +42,8 @@ export const manifest: RestManifest = {
   key: 'connector_rest',
   name: 'REST API connector',
   version: '0.1.0',
+  // Platform module: enabled for every tenant, never disabled (Spec 06, R6.1).
+  platform: true,
   connectors: [restConnector],
 };
 

@@ -7,6 +7,8 @@ import { DomainErrorFilter } from './common/domain-error.filter';
 import { DatabaseModule } from './database/database.module';
 import { EntityTypesModule } from './entity-types/entity-types.module';
 import { HealthModule } from './health/health.module';
+import { ModuleRegistryModule } from './tenant-modules/module-registry.module';
+import { ModulesModule } from './tenant-modules/modules.module';
 import { ParsersModule } from './parsers/parsers.module';
 import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
@@ -20,8 +22,9 @@ import { TenantsModule } from './tenants/tenants.module';
 import { UsersModule } from './users/users.module';
 
 /**
- * Root module. Feature modules are added by the tasks of each spec. ConnectorsModule loads the
- * connector modules named in TESSERA_MODULES at init (ADR 0009). Controllers are active only in
+ * Root module. Feature modules are added by the tasks of each spec. ModuleRegistryModule loads the
+ * modules named in TESSERA_MODULES (ADR 0009); ConnectorsModule registers their connectors and
+ * ModulesModule their permissions, and enables them per tenant (Spec 06). Controllers are active only in
  * this process; queue processors only in apps/worker.
  */
 @Module({
@@ -30,6 +33,7 @@ import { UsersModule } from './users/users.module';
     QueueModule,
     StorageModule,
     QueryCacheModule,
+    ModuleRegistryModule,
     ConnectorsModule,
     TenantsModule,
     AuthModule,
@@ -42,6 +46,7 @@ import { UsersModule } from './users/users.module';
     ConfigModule,
     UsersModule,
     AuditModule,
+    ModulesModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

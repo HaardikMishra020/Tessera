@@ -47,6 +47,8 @@ export const manifest: GoogleSheetsManifest = {
   key: 'connector_google_sheets',
   name: 'Google Sheets connector',
   version: '0.1.0',
+  // Platform module: enabled for every tenant, never disabled (Spec 06, R6.1).
+  platform: true,
   connectors: [googleSheetsConnector],
 };
 

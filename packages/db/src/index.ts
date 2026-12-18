@@ -61,6 +61,7 @@ export {
   type ConfigObjectVersionRow,
   type ConfigVersionState,
 } from './repositories/config-objects';
+export { TenantModuleRepository, type TenantModuleRow } from './repositories/tenant-modules';
 export { executeCompiled } from './execute';
 export * as schema from './schema';
 export {

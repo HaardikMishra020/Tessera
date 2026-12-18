@@ -29,6 +29,8 @@ export const manifest: PostgresConnectorManifest = {
   key: 'connector_postgres',
   name: 'PostgreSQL connector',
   version: '0.1.0',
+  // Platform module: enabled for every tenant, never disabled (Spec 06, R6.1).
+  platform: true,
   connectors: [postgresConnector],
   // Sources are managed under the core permission `sources.manage`; nothing to add.
   permissions: [],
