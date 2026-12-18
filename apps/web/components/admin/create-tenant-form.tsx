@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import styles from './admin.module.css';
+import { ActionButton } from './action-button';
 import { ApiErrorNotice } from './api-error';
 import { callJson, type ApiFailure } from './client-api';
 
@@ -71,6 +72,18 @@ export function CreateTenantForm() {
         <p role="status" className={styles.status} data-testid="create-tenant-status">
           Created {created.name} ({created.slug}) with administrator {created.adminUser.email}.
         </p>
+      ) : null}
+      {created ? (
+        // R5.4: the new tenant's Onboarding page, through the same act-as call as the tenant list.
+        <ActionButton
+          label="Open its onboarding"
+          method="POST"
+          path="/auth/platform/act-as"
+          body={{ tenantSlug: created.slug }}
+          testId="create-tenant-onboarding"
+          nextHref="/admin/onboarding"
+          successText="Opening onboarding"
+        />
       ) : null}
       <div className={styles.actions}>
         <button type="submit" className={styles.button} disabled={busy}>
