@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from '@/components/admin/admin.module.css';
 import { CreateUserForm } from '@/components/admin/create-user-form';
 import { tenantGate } from '@/components/admin/tenant-gate';
@@ -54,6 +55,12 @@ export default async function UsersPage() {
         </>
       ) : null}
       <h2>Roles</h2>
+      {hasPermission(session, 'roles.manage') ? (
+        <p>
+          <Link href="/admin/roles">Create and edit roles</Link>; custom roles can be assigned here
+          like the system roles.
+        </p>
+      ) : null}
       <table className={styles.table} data-testid="role-list">
         <thead>
           <tr>

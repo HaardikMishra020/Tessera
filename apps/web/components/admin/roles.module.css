@@ -1,0 +1,78 @@
+/* Roles screens (T5.2): badges, permission groups and inline field errors. */
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  font-size: 0.75rem;
+  color: var(--tessera-text-muted);
+  vertical-align: middle;
+}
+
+.group {
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  padding: 0.5rem 0.75rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.group legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.selectAll {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.permissions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.permission {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+
+.permission label {
+  font-family: var(--tessera-font-mono, monospace);
+  font-size: 0.8125rem;
+}
+
+.description {
+  grid-column: 2;
+  font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
+}
+
+.flagged {
+  outline: 2px solid var(--tessera-danger);
+  outline-offset: 2px;
+  border-radius: var(--tessera-radius-small);
+}
+
+.fieldError {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--tessera-danger);
+}
+
+.readOnly {
+  border: 1px solid var(--tessera-border-strong);
+  border-left-width: 4px;
+  border-radius: var(--tessera-radius-small);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
