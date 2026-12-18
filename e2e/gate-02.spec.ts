@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execSync, spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -269,8 +269,45 @@ function addStandInRows(count: number): void {
   );
 }
 
-const DEMO_SERVER_URL = `http://localhost:${process.env['DEMO_SERVER_PORT'] ?? '4500'}`;
+const DEMO_SERVER_PORT = process.env['DEMO_SERVER_PORT'] ?? '4500';
+const DEMO_SERVER_URL = `http://localhost:${DEMO_SERVER_PORT}`;
 const MUTATE_BY = 3;
+
+async function standInAnswers(): Promise<boolean> {
+  try {
+    return (await fetch(`${DEMO_SERVER_URL}/healthz`)).ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `pnpm gate:02` starts the REST stand-in itself; a plain `pnpm test:e2e` has none, so the spec
+ * starts one on the configured port (the seeded sources point at it) and stops it afterwards.
+ */
+async function ensureStandIn(): Promise<ChildProcess | null> {
+  if (await standInAnswers()) return null;
+  const child = spawn(
+    process.execPath,
+    ['--import', 'tsx', resolve(ROOT, 'tooling/demo-server/src/main.ts'), '--mutate'],
+    { cwd: ROOT, env: { ...process.env, DEMO_SERVER_PORT }, stdio: 'ignore' },
+  );
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    if (await standInAnswers()) return child;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  child.kill();
+  throw new Error(`the REST stand-in did not start on port ${DEMO_SERVER_PORT}`);
+}
+
+/** The gate runs on the seeded demo tenant; without `pnpm demo:seed` it is skipped, not failed. */
+async function demoTenantSeeded(api: APIRequestContext): Promise<boolean> {
+  const res = await api.post(`${DEMO_ORIGIN}/api/v1/auth/sign-in`, {
+    data: { email: DEMO_ADMIN, password: TENANT_PASSWORD },
+  });
+  return res.ok();
+}
 
 /** Movements the REST stand-in holds now. Page 2 is read because page 1 is what triggers a mutation. */
 async function standInTotal(): Promise<number> {
@@ -325,8 +362,14 @@ test.describe.configure({ mode: 'serial' });
 test.describe('Spec 02 gate', () => {
   test.setTimeout(420_000);
   let admin: Page;
+  let standIn: ChildProcess | null = null;
 
-  test.beforeAll(async ({ browser }) => {
+  test.beforeAll(async ({ browser, request }) => {
+    test.skip(
+      !(await demoTenantSeeded(request)),
+      'tenant demo is not seeded: run pnpm demo:seed or pnpm gate:02',
+    );
+    standIn = await ensureStandIn();
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
     const context = await browser.newContext({ viewport: VIEWPORT });
     admin = await context.newPage();
@@ -338,7 +381,8 @@ test.describe('Spec 02 gate', () => {
   });
 
   test.afterAll(async () => {
-    await admin.context().close();
+    standIn?.kill();
+    await admin?.context().close();
     if (WRITE_EVIDENCE) writeEvidence();
   });
 
@@ -371,17 +415,26 @@ test.describe('Spec 02 gate', () => {
     evidence.sources = all;
     await open(admin, DEMO_ORIGIN, '/admin/sources');
     await expect(admin.getByTestId('sources-table')).toBeVisible();
+    const healthSeen: string[] = [];
     for (const expected of SOURCES) {
       const source = sourceNamed(expected.name);
       expect(source.connector, expected.name).toBe(expected.connector);
       const row = admin.getByTestId(`source-row-${source.id}`);
       await expect(row).toContainText(expected.name);
       await expect(row.getByTestId('source-schedule-summary')).toHaveText(expected.schedule);
-      await expect(row.getByTestId('source-health')).toHaveText('Healthy');
+      const health = row.getByTestId('source-health');
+      // `pnpm gate:02` reseeds, so every live source is Healthy from the seed's initial runs. On a
+      // database that has been running, health reflects the last run (a scheduled run that fired
+      // while no stand-in listened leaves Failing); step 3 asserts Healthy after "Run now" either way.
+      if (WRITE_EVIDENCE) await expect(health).toHaveText('Healthy');
+      else await expect(health).toHaveText(/^(Healthy|Warning|Failing|Unknown)$/);
+      healthSeen.push(
+        `${expected.name} ${expected.schedule}, ${(await health.textContent()) ?? ''}`,
+      );
     }
     await recordStep(admin, '02-sources-list.png', 'Sources of the demo tenant', [
       `Signed in as ${DEMO_ADMIN} on ${DEMO_ORIGIN}. ${all.length} sources: ${all.map((s) => `${s.name} (${s.connector})`).join(', ')}.`,
-      `Live sources after the seed's initial runs: ${SOURCES.map((s) => `${s.name} ${s.schedule}, Healthy`).join('; ')}.`,
+      `Live sources after the seed's initial runs: ${healthSeen.join('; ')}.`,
     ]);
   });
 

@@ -163,12 +163,29 @@ test.describe.serial('sources: REST stand-in end to end', () => {
     await expect(
       page.getByTestId('source-header').getByTestId('source-schedule-summary'),
     ).toHaveText('Every 15 min');
+    // Unknown until a run lands; creating a job scheduler makes BullMQ fire one run at once, and
+    // under load the worker can finish it against the stand-in before this page renders.
     await expect(page.getByTestId('source-header').getByTestId('source-health')).toHaveText(
-      'Unknown',
+      /^(Unknown|Healthy)$/,
     );
   });
 
   test('runs the source now and the worker lands a succeeded run with fetched records', async () => {
+    // Saving the schedule makes BullMQ fire one run at once; a "Run now" that overlaps it is
+    // correctly skipped as already running, so wait for that run to finish first.
+    await expect
+      .poll(
+        async () => {
+          const res = await page.request.get(`${ORIGIN}/api/v1/sources/${sourceId}/runs?limit=10`);
+          if (!res.ok()) return 'unreadable';
+          const runs = (await res.json()) as { status: string }[];
+          if (runs.length === 0) return 'none yet';
+          return runs.some((r) => r.status === 'running') ? 'running' : 'settled';
+        },
+        { timeout: 90_000 },
+      )
+      .toBe('settled');
+    await open(page, `/admin/sources/${sourceId}`);
     await page.getByTestId('source-run-now').click();
     await expect(page.getByTestId('source-run-now-status')).toContainText('Run queued');
     const firstRow = page.getByTestId('source-runs-table').locator('tbody tr').first();
