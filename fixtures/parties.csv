@@ -1,7 +1,7 @@
-Identifier,Name,Type
-Alpha Ltd,Alpha Ltd,organisation
-Beta GmbH,Beta GmbH,organisation
-Gamma SA,Gamma SA,organisation
-Delta Inc,Delta Inc,organisation
-Epsilon BV,Epsilon BV,organisation
-Zeta AB,Zeta AB,organisation
+Identifier,Name,Type,Region
+Alpha Ltd,Alpha Ltd,organisation,north
+Beta GmbH,Beta GmbH,organisation,east
+Gamma SA,Gamma SA,organisation,south
+Delta Inc,Delta Inc,organisation,west
+Epsilon BV,Epsilon BV,organisation,east
+Zeta AB,Zeta AB,organisation,north

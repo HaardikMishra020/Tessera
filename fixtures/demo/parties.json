@@ -1,0 +1,42 @@
+[
+  {
+    "identifier": "Alpha Ltd",
+    "name": "Alpha Ltd",
+    "region": "north"
+  },
+  {
+    "identifier": "Beta GmbH",
+    "name": "Beta GmbH",
+    "region": "east"
+  },
+  {
+    "identifier": "Gamma SA",
+    "name": "Gamma SA",
+    "region": "south"
+  },
+  {
+    "identifier": "Delta Inc",
+    "name": "Delta Inc",
+    "region": "west"
+  },
+  {
+    "identifier": "Epsilon BV",
+    "name": "Epsilon BV",
+    "region": "east"
+  },
+  {
+    "identifier": "Zeta AB",
+    "name": "Zeta AB",
+    "region": "north"
+  },
+  {
+    "identifier": "Eta Oy",
+    "name": "Eta Oy",
+    "region": "north"
+  },
+  {
+    "identifier": "Theta SpA",
+    "name": "Theta SpA",
+    "region": "south"
+  }
+]

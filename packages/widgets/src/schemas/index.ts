@@ -4,3 +4,4 @@
  */
 export * from './options';
 export * from './query-spec';
+export * from './validate';
