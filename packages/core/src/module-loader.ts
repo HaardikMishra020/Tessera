@@ -22,7 +22,11 @@ export interface LoadedModule {
   manifest: ModuleManifest;
 }
 
-/** Load and validate the named modules in order. A missing or invalid module fails loudly. */
+/**
+ * Load and validate the named modules in order. A missing or invalid module fails loudly.
+ * Hosts pass their own importer (`(name) => import(name)`) so that package names resolve from the
+ * host's dependencies rather than from this package, which depends on no module.
+ */
 export async function loadModules(
   names: readonly string[],
   importer: ModuleImporter = defaultImporter,

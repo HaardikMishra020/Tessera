@@ -16,7 +16,8 @@ export async function loadConnectorRegistry(
     log('TESSERA_MODULES is empty: no connector modules loaded');
     return registry;
   }
-  for (const { manifest } of await loadModules(names)) {
+  // The importer lives in the host so package names resolve from the host's dependencies (ADR 0009).
+  for (const { manifest } of await loadModules(names, (name) => import(name))) {
     for (const contribution of manifest.connectors ?? []) {
       if (!isConnectorDefinition(contribution))
         throw new Error(

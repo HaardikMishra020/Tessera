@@ -33,6 +33,9 @@ export const platformBiManifest: PlatformBiManifest = {
   permissions: [],
 };
 
+/** The loader contract (ADR 0009): every module exports `manifest`. */
+export const manifest: PlatformBiManifest = platformBiManifest;
+
 export interface ModuleRegistries {
   widgets: WidgetRegistry;
   permissions?: PermissionRegistry | undefined;
