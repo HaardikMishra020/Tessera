@@ -1,8 +1,10 @@
 import { resolve } from 'node:path';
+import { createAiGatewayFromEnv, providerFromEnv } from '@tessera/ai';
 import { S3ObjectStorage, s3OptionsFromEnv } from '@tessera/connector-sdk';
 import { SecretBox } from '@tessera/core';
 import {
   createDatabase,
+  PgAiUsageStore,
   seedDemo,
   type ConnectorRunner,
   type DemoSeedResult,
@@ -32,6 +34,12 @@ import { processParseJob } from '../apps/worker/src/processors/upload-parse';
  * nothing listens on DEMO_SERVER_PORT (the usual case under `pnpm demo`, which seeds before it
  * starts the apps), the script serves the fixtures itself for the duration of the seed, without
  * mutation, and stops again.
+ *
+ * The PDF source (Spec 03, R3.26) is parsed with the provider `AI_PROVIDER` names, through the
+ * same gateway the worker builds (usage rows included): `fake` answers from the recorded fixtures,
+ * `anthropic` and `groq` call the model. A provider that cannot run (Groq without
+ * `GROQ_API_KEY`, or a failed call such as Anthropic without credentials) skips only the parse,
+ * with a message; the rest of the demo is seeded and the next seed retries the parse.
  */
 const root = resolve(import.meta.dirname, '..');
 const log = (line: string): void => console.log(`[demo:seed] ${line}`);
@@ -52,10 +60,34 @@ const maintenance = createDatabase(required('DATABASE_MAINTENANCE_URL'), { max: 
 const app = createDatabase(required('DATABASE_URL'), { max: 2 });
 const redisUrl = process.env['REDIS_URL'];
 const redis = redisUrl ? new Redis(redisUrl, { maxRetriesPerRequest: 2, lazyConnect: true }) : null;
+const storage = new S3ObjectStorage(s3OptionsFromEnv());
+const aiProvider = process.env['AI_PROVIDER']?.trim() || 'anthropic';
+
+/**
+ * Why the configured AI provider cannot run, before any call; undefined when it may. Anthropic
+ * credentials can also come from an `ant auth login` profile, so a missing `ANTHROPIC_API_KEY` is
+ * left to the first call, whose failure the seed reports the same way.
+ */
+function aiUnavailable(env: NodeJS.ProcessEnv): string | undefined {
+  if (aiProvider === 'groq' && !env['GROQ_API_KEY']?.trim())
+    return 'AI_PROVIDER is groq but GROQ_API_KEY is not set';
+  try {
+    providerFromEnv(env);
+    return undefined;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
+const skipAi = aiUnavailable(process.env);
+/** The gateway the worker builds, writing usage rows; absent when the provider cannot run. */
+const ai = skipAi
+  ? undefined
+  : { gateway: createAiGatewayFromEnv(new PgAiUsageStore(app.db)), documents: storage };
 
 /** The worker's parse step, followed by the same result-cache invalidation the worker performs. */
 const parseRun: ParseRunner = async (job) => {
-  const result = await processParseJob(job, { db: app.db, parserFactory });
+  const result = await processParseJob(job, { db: app.db, parserFactory, ...(ai ? { ai } : {}) });
   if (redis) await bumpRecordVersions(redis, job.tenantId, result.writtenEntityTypeIds);
   return result;
 };
@@ -84,6 +116,15 @@ async function ensureStandIn(): Promise<DemoServer | null> {
   });
   log(`REST stand-in not running; serving fixtures on ${server.url} for the seed`);
   return server;
+}
+
+function documentsLine(d: DemoSeedResult['documents']): string {
+  const head = `  source ${d.name} (pdf, AI parser, ${aiProvider} provider) → transaction:`;
+  if (d.parse)
+    return `${head} ${d.uploaded} statements stored, created ${d.parse.created}, merged ${d.parse.merged}, queued for review ${d.parse.queued}, rejected ${d.parse.rejected}; ${d.pendingReview} pending review`;
+  if (d.notParsedBecause === 'already_parsed')
+    return `${head} already parsed; ${d.pendingReview} pending review`;
+  return `${head} NOT PARSED (${d.message ?? d.notParsedBecause ?? 'unknown'}); ${d.pendingReview} pending review`;
 }
 
 function printSummary(result: DemoSeedResult): void {
@@ -115,6 +156,7 @@ function printSummary(result: DemoSeedResult): void {
       (s) =>
         `  source ${s.name} (${s.connector}, ${scheduleText(s.schedule)}) → ${s.entityType}: ${runText(s)}${s.created ? '' : ' (already present)'}`,
     ),
+    documentsLine(result.documents),
     `  typed records: ${Object.entries(result.records)
       .map(([k, n]) => `${k} ${n}`)
       .join(', ')}`,
@@ -166,8 +208,9 @@ try {
   const result = await seedDemo(maintenance.sql, app.db, {
     tenantUserPassword: required('SEED_TENANT_USER_PASSWORD'),
     fixturesDir: resolve(root, 'fixtures'),
-    storage: new S3ObjectStorage(s3OptionsFromEnv()),
+    storage,
     parseRun,
+    ...(skipAi ? { aiUnavailable: skipAi } : {}),
     validateWidget,
     connectors: registry,
     secretBox,

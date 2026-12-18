@@ -59,6 +59,8 @@ Allow a minute on first start for Next.js to compile the pages you open.
 
   A rerun of the seed leaves existing sources untouched (a schedule changed during a rehearsal survives) and runs only `Movements database` again, which picks up the five rows the rerun added through its `updated_at` cursor. The other sources ran once and wait for the scheduler or "Run now". After the first `pnpm demo:seed`: 8 parties and 1,212 transactions (512 CSV + 400 REST + 300 database); each rerun adds 5.
 
+- A PDF source `Statements` (connector `pdf`, manual) with an AI parser on `transaction`: the instruction and field hints of `fixtures/demo/pdf/ai-parser.json`, threshold raised from 0.8 to 0.95 so the scanned statement waits for review (Spec 03, R3.26; `packages/db/src/demo/pdf-source.ts`). The seed uploads the three statements of `fixtures/demo/pdf/` exactly as the file drop does (checked by the connector, stored in object storage under their content hash, one raw record each) and parses them through the worker's own parse step with the provider `AI_PROVIDER` names. With `fake`, the recorded outputs give 48 transactions written (the printed statements' rows, confidence 0.97) and 6 items in the review queue (the scanned statement's rows at 0.9, `ST-904` at 0.55), so the first seed ends with 1,260 transactions. With `anthropic` or `groq` the model decides the split. A rerun uploads nothing and calls no model. When the provider cannot run (Groq without `GROQ_API_KEY`, or a failed call such as missing Anthropic credentials) the seed still finishes everything else, stores the statements, marks their run failed with the reason and prints `NOT PARSED (...)`; the next `pnpm demo:seed` with credentials parses that run.
+
 ## 4. Storyline
 
 Keep the browser at a comfortable zoom; every screen is a plain list or form, nothing is hidden behind test ids.
@@ -88,6 +90,25 @@ The two stand-ins change on demand, so a run has something to pick up:
   or, without Docker's shell, `psql "$DATABASE_MAINTENANCE_URL" -c "SELECT demo_source.add_movements(5)"`. Running `pnpm demo:seed` again does the same (five rows) and also runs the database source immediately, so the records show without waiting.
 
 Expect the Overview KPI "Records" to rise by the rows added, the bar by category and the table by counterparty to move, and the new rows to sit in the current month of the line chart.
+
+### 4b. PDF documents and the review queue
+
+Sign in as `admin@demo.local` on `http://demo.localhost:3000` and open Sources, then `Statements`.
+
+1. **The source** — the header says how many items wait for review. Under Files, the three statements the seed uploaded: one raw record per file, kept in object storage under its content hash. Drop the same three files on the file drop and press Upload: every file comes back "Already held", nothing is stored twice. Under Runs, the seed's upload run: fetched 3, written and queued counts side by side (48 and 6 with the recorded outputs). Say: a PDF is a source like a sheet or an API; the file is the raw record and is never edited.
+2. **The AI parser** — target entity type `transaction`, a plain-language instruction, a hint per field, and a confidence threshold. Pick `statement-2026-09-scanned.pdf` (1 page) and press Preview: the candidates with their confidence and the quoted evidence per field, and whether each would be written or held. Nothing is written by a preview. Say: the parser is configuration, versioned and replayable like a mapping; the model's output is validated by the same schema as any other record.
+3. **The review queue** — follow the header link. Every held candidate with its reason (below the threshold, failed validation, unreadable page), confidence and document. Open `ST-904`: the scanned page sits beside the form at the page the evidence cites, the smudged amount visible. Correct the amount and press "Approve with corrections": the record is written with confidence 1, an audit row holds before and after, and the next pending item opens. Approve another as extracted (it keeps the model's confidence); reject a third with a reason.
+4. **Lineage** — open Records, `transaction`: the approved records are at the top. Open the lineage of `ST-904`: the statement it came from with a download link, the run, the AI parser version, confidence 100%.
+5. **Dashboards** — as the Viewer, Overview's record count and totals include the PDF records the moment they are written or approved (the result cache is invalidated by every write).
+6. **AI usage** — open AI usage: every model call of the month by purpose, with input and output tokens, cost where the model is priced, and the tenant's monthly token limit.
+
+Talking points:
+
+- **Provider choice.** Every model call goes through one gateway (ADR 0010) with per-tenant limits and a usage row per call. Claude (`AI_PROVIDER=anthropic`, the production default) reads the PDF natively, scanned pages included. Groq (`AI_PROVIDER=groq`, for testing) gets the text extracted page by page; a scanned page has no text layer, so every candidate of such a document goes to review rather than being trusted (R3.8b). `fake` answers from recorded outputs and is for tests and rehearsals without a key.
+- **Confidence, not blind trust.** Low-confidence or invalid candidates never reach dashboards on their own; a person decides, with the source document in view, and every decision is audited.
+- **One pipeline.** Approved values pass the same validation, normalisation, reference resolution and deduplication as rows from a CSV or an API, so the PDF records aggregate with them in the same semantic layer.
+
+Fallbacks: if the seed printed `NOT PARSED`, the run on `Statements` shows the reason (no credentials, limit, provider error); set the key in `.env` and run `pnpm demo:seed` again, or set `AI_PROVIDER=fake` for a rehearsal with the recorded outputs. If the queue is empty after a rehearsal, `docker compose down -v` and `pnpm demo` give a fresh one (decisions are never undone).
 
 ### 4c. Building a page
 
@@ -181,6 +202,10 @@ After `pnpm gate:06` the module has already been enabled once and is left disabl
 ## 7. Gate 2 evidence
 
 `pnpm gate:02` (`e2e/gate-02.run.ts`) replays sections 4 and 4a of this script against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed`, starts the REST stand-in with `--mutate`, then runs `e2e/gate-02.spec.ts` on one worker and writes screenshots, counts, the scheduler check, the cross-tenant checks and the compiled SQL of every widget query into `docs/specs/evidence/02/` (`README.md`, `query-log.md`). A person reviews that folder and ticks Gate 2 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the committed evidence.
+
+## 7b. Gate 3 evidence
+
+`pnpm gate:03` (`e2e/gate-03.run.ts`) replays section 4b against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed` (which uploads and parses the statements), then runs `e2e/gate-03.spec.ts` on one worker and writes screenshots, the counts (written, queued, corrected, approved, rejected), the record lineage, the AI usage and the isolation checks of tenants A and B into `docs/specs/evidence/03/README.md`. The provider is `.env`'s `AI_PROVIDER` (`fake` when unset): the runner passes it to the seed and, as `E2E_AI_PROVIDER`, to the API and worker Playwright starts (stop servers already running so they pick it up). The README states the provider and model that ran. With `fake` the counts are exact (48 written, 6 queued); with a real provider the gate asserts at least one record written and at least two items queued. A person reviews the folder and ticks Gate 3 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec on a seeded demo tenant without rewriting the evidence.
 
 ## 7c. Gate 4 evidence
 
