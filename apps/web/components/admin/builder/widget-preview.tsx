@@ -1,8 +1,9 @@
 'use client';
 
+import { useMemo } from 'react';
 import type { Widget } from '@tessera/schemas';
 import type { WidgetRegistry, WidgetTypeDefinition } from '@tessera/widgets';
-import { useWidgetQuery } from '@/components/portal/use-widget-query';
+import { useWidgetQueries, useWidgetQuery } from '@/components/portal/use-widget-query';
 import styles from './builder.module.css';
 
 /** What a canvas cell shows when the widget cannot render data yet. */
@@ -25,6 +26,12 @@ function LiveWidget({
   widget: Widget;
 }) {
   const result = useWidgetQuery(widget.query);
+  const companions = useWidgetQueries(
+    useMemo(
+      () => (widget.query ? definition.companionQueries?.(widget.query, options) : undefined),
+      [definition, options, widget.query],
+    ),
+  );
   const Component = definition.component;
   return (
     <Component
@@ -34,6 +41,7 @@ function LiveWidget({
       error={result.error}
       query={widget.query}
       filters={[]}
+      companions={companions}
     />
   );
 }

@@ -21,6 +21,7 @@
     "@tessera/connector-sdk": "workspace:*",
     "@tessera/core": "workspace:*",
     "@tessera/db": "workspace:*",
+    "@tessera/demo-insights": "workspace:*",
     "@tessera/parser-sdk": "workspace:*",
     "@tessera/platform-bi": "workspace:*",
     "@tessera/schemas": "workspace:*",

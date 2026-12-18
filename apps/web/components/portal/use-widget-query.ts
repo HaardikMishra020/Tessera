@@ -48,3 +48,51 @@ export function useWidgetQuery(query: SemanticQuery | undefined): WidgetQuerySta
 
   return state;
 }
+
+export type WidgetQueriesState = Readonly<Record<string, WidgetQueryState>>;
+
+/**
+ * Runs a set of named queries, such as a widget type's companion queries, and re-runs them all
+ * whenever any of them changes. Each name gets its own state, so one failing query does not hide
+ * the others. `undefined` runs nothing and returns `undefined`.
+ */
+export function useWidgetQueries(
+  queries: Readonly<Record<string, SemanticQuery>> | undefined,
+): WidgetQueriesState | undefined {
+  const key = useMemo(() => (queries ? JSON.stringify(queries) : null), [queries]);
+  const [state, setState] = useState<WidgetQueriesState | undefined>(undefined);
+
+  useEffect(() => {
+    if (key === null) {
+      setState(undefined);
+      return;
+    }
+    const named = JSON.parse(key) as Record<string, SemanticQuery>;
+    const controller = new AbortController();
+    const set = (name: string, next: WidgetQueryState) => {
+      if (!controller.signal.aborted) setState((s) => ({ ...s, [name]: next }));
+    };
+    setState((s) =>
+      Object.fromEntries(
+        Object.keys(named).map((name) => [
+          name,
+          { data: s?.[name]?.data ?? null, loading: true, error: null },
+        ]),
+      ),
+    );
+    for (const [name, query] of Object.entries(named)) {
+      runSemanticQuery(query, controller.signal).then(
+        (data) => set(name, { data, loading: false, error: null }),
+        (err: unknown) =>
+          set(name, {
+            data: null,
+            loading: false,
+            error: err instanceof Error ? err.message : 'The query failed',
+          }),
+      );
+    }
+    return () => controller.abort();
+  }, [key]);
+
+  return state;
+}
