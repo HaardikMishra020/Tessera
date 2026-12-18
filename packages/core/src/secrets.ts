@@ -96,6 +96,11 @@ export function getPath(doc: unknown, path: string): unknown {
   return current;
 }
 
+/** A copy of `doc` with the value at the dotted path replaced; a missing path is left alone. */
+export function setPath<T>(doc: T, path: string, value: unknown): T {
+  return mapPath(doc, path, () => value) as T;
+}
+
 /** Return a copy of `doc` with the dotted path replaced by `fn(current)`; a missing path is left alone. */
 function mapPath(doc: unknown, path: string, fn: (current: unknown) => unknown): unknown {
   const segments = path.split('.');

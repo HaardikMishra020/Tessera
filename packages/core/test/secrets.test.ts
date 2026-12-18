@@ -9,6 +9,7 @@ import {
   maskFields,
   restoreMaskedFields,
   SecretBox,
+  setPath,
 } from '../src/secrets';
 
 const key = randomBytes(32).toString('base64');
@@ -42,7 +43,8 @@ describe('SecretBox (R2.6)', () => {
   it('detects a modified tag or ciphertext', () => {
     const token = box.encrypt('hunter2');
     const [prefix, version, iv, tag, body] = token.split(':');
-    const flip = (s: string): string => `${s.slice(0, -1)}${s.endsWith('A') ? 'B' : 'A'}`;
+    // Flip the first character: every bit of it is significant, unlike the padding bits of the last.
+    const flip = (s: string): string => `${s.startsWith('A') ? 'B' : 'A'}${s.slice(1)}`;
     expect(() => box.decrypt([prefix, version, iv, flip(tag ?? ''), body].join(':'))).toThrow(
       ValidationError,
     );
@@ -102,6 +104,13 @@ describe('field helpers over dotted paths', () => {
       ['auth.token'],
     );
     expect(replaced.auth.token).toBe('new-token');
+  });
+
+  it('setPath replaces a present path without mutating and leaves a missing path alone', () => {
+    const next = setPath(doc, 'auth.token', 'other');
+    expect(next.auth.token).toBe('other');
+    expect(doc.auth.token).toBe('secret-token');
+    expect(setPath(doc, 'missing.path', 'x')).toBe(doc);
   });
 
   it('getPath reads nested values and returns undefined through non-objects', () => {

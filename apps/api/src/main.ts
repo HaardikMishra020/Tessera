@@ -2,6 +2,10 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
+/**
+ * Connector modules named in TESSERA_MODULES are loaded during `NestFactory.create` by
+ * ConnectorsModule.onModuleInit (ADR 0009); a misspelled module name fails here, loudly.
+ */
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');

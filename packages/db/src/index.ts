@@ -36,6 +36,13 @@ export {
   type RawRecordRow,
 } from './repositories/ingestion';
 export {
+  DataSourceRepository,
+  listScheduledSources,
+  type DataSourceInsert,
+  type DataSourcePatch,
+  type ScheduledSource,
+} from './repositories/sources';
+export {
   SemanticDefinitionRepository,
   type SemanticDefinitionKind,
   type SemanticDefinitionRow,

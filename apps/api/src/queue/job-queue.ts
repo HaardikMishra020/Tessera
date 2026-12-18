@@ -15,6 +15,13 @@ export interface JobPayloads {
     sourceRunId: string;
     wholeSource: boolean;
   };
+  /** A connector run (Spec 02). `runId` is absent when the scheduler enqueued it; the worker creates the run. */
+  'connector.run': {
+    tenantId: string;
+    sourceId: string;
+    runId?: string;
+    trigger: 'schedule' | 'manual' | 'event';
+  };
 }
 
 export type JobName = keyof JobPayloads;

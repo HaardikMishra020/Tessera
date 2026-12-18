@@ -12,13 +12,16 @@ import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
 import { QueryCacheModule } from './semantic/query-cache';
 import { SemanticModule } from './semantic/semantic.module';
+import { ConnectorsModule } from './sources/connectors.module';
+import { SourcesModule } from './sources/sources.module';
 import { StorageModule } from './storage/storage.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { UsersModule } from './users/users.module';
 
 /**
- * Root module. Feature modules are added by the tasks of Spec 01. Controllers are active only in
+ * Root module. Feature modules are added by the tasks of each spec. ConnectorsModule loads the
+ * connector modules named in TESSERA_MODULES at init (ADR 0009). Controllers are active only in
  * this process; queue processors only in apps/worker.
  */
 @Module({
@@ -27,12 +30,14 @@ import { UsersModule } from './users/users.module';
     QueueModule,
     StorageModule,
     QueryCacheModule,
+    ConnectorsModule,
     TenantsModule,
     AuthModule,
     EntityTypesModule,
     RecordsModule,
     UploadsModule,
     ParsersModule,
+    SourcesModule,
     SemanticModule,
     ConfigModule,
     UsersModule,
