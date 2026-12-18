@@ -68,6 +68,14 @@ export async function ConfigObjectList({
       <h1>{kind === 'pages' ? 'Pages' : 'Menus'}</h1>
       <p>
         <Link href={`/admin/${kind}/new`}>Create a {meta.singular}</Link>
+        {kind === 'pages' ? (
+          <>
+            {' · '}
+            <Link href="/admin/pages/new/build" data-testid="pages-new-build">
+              New page from blank
+            </Link>
+          </>
+        ) : null}
       </p>
       <table className={styles.table} data-testid={`${kind}-list`}>
         <thead>
@@ -94,9 +102,18 @@ export async function ConfigObjectList({
               <td>{o.updatedAt.slice(0, 19).replace('T', ' ')}</td>
               <td>
                 {kind === 'pages' ? (
-                  <a href={portalUrl(session, `/${encodeURIComponent(o.key)}?preview=1`)}>
-                    Preview
-                  </a>
+                  <>
+                    <Link
+                      href={`/admin/pages/${encodeURIComponent(o.key)}/build`}
+                      data-testid={`pages-${o.key}-build`}
+                    >
+                      Build
+                    </Link>
+                    {' · '}
+                    <a href={portalUrl(session, `/${encodeURIComponent(o.key)}?preview=1`)}>
+                      Preview
+                    </a>
+                  </>
                 ) : null}
               </td>
             </tr>
@@ -159,6 +176,13 @@ export async function ConfigObjectEdit({
         {kind === 'pages' ? (
           <>
             {' '}
+            <Link
+              href={`/admin/pages/${encodeURIComponent(draft.key)}/build`}
+              data-testid="build-link"
+            >
+              Open in the builder
+            </Link>
+            {' · '}
             <a
               href={portalUrl(session, `/${encodeURIComponent(draft.key)}?preview=1`)}
               data-testid="preview-link"

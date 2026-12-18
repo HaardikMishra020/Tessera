@@ -66,4 +66,9 @@ export interface WidgetTypeDefinition<TOptions = unknown> {
    * renderer replaces exactly those entries of the page filter state when the widget emits.
    */
   filterDimensions?: ((options: TOptions) => string[]) | undefined;
+  /**
+   * Grid cells a new instance takes when a builder adds it to a page (columns of 12, rows). A
+   * builder falls back to its own default when a type leaves this out.
+   */
+  defaultSize?: { w: number; h: number } | undefined;
 }
