@@ -148,7 +148,7 @@ beforeAll(async () => {
     cache,
     queue: new MemoryJobQueue(),
     connectors: registry,
-    ai: fakeGateway([], { includeRecorded: true }).gateway,
+    aiGateway: fakeGateway([], { includeRecorded: true }).gateway,
   });
   adminA = await h.signIn(HOST_A, 'admin@tenant-a.local');
   adminB = await h.signIn(HOST_B, 'admin@tenant-b.local');
