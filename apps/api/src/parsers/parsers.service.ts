@@ -268,7 +268,11 @@ export class ParsersService {
     runId: string | null,
   ): Promise<MappingPreview> {
     const ingestion = new IngestionRepository(tx, ctx.tenantId);
-    const previewRunId = runId ?? (await ingestion.listRuns(sourceId, 1))[0]?.id ?? null;
+    // Default to the latest upload: a replay run holds no raw records of its own.
+    const previewRunId =
+      runId ??
+      (await ingestion.listRuns(sourceId, 50)).find((r) => r.trigger === 'upload')?.id ??
+      null;
     const all: RawRecordRow[] = previewRunId ? await ingestion.rawRecordsOfRun(previewRunId) : [];
     const raws = all.slice(0, PREVIEW_ROWS);
     const parser = new MappingParser({ entityTypeId: type.id, definition });

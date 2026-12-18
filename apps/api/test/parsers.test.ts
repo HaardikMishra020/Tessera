@@ -155,6 +155,16 @@ describe('mapping parser API (R1.22, R1.23, R1.24)', () => {
     });
   });
 
+  it('previews the latest upload even when a replay run is newer', async () => {
+    const res = await h
+      .as(HOST_A, admin)
+      .post('/entity-types/movement/parser/preview')
+      .send(mapping);
+    expect(res.status).toBe(201);
+    expect(res.body.runId).toBe(runId);
+    expect(res.body.summary.previewed).toBe(3);
+  });
+
   it('a new upload on a source with a parser enqueues upload.parse', async () => {
     const res = await h
       .as(HOST_A, admin)
