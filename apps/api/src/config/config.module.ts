@@ -2,10 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { ConfigController } from './config.controller';
 import { ConfigService } from './config.service';
-import {
-  passThroughWidgetOptionsValidator,
-  WIDGET_OPTIONS_VALIDATOR,
-} from './widget-options-validator';
+import { registryWidgetValidator, WIDGET_OPTIONS_VALIDATOR } from './widget-options-validator';
 
 /**
  * Configuration objects: pages, menus and filter sets with draft and published versions (T1.12).
@@ -16,7 +13,7 @@ import {
   imports: [AuthModule],
   providers: [
     ConfigService,
-    { provide: WIDGET_OPTIONS_VALIDATOR, useValue: passThroughWidgetOptionsValidator },
+    { provide: WIDGET_OPTIONS_VALIDATOR, useValue: registryWidgetValidator },
   ],
   controllers: [ConfigController],
   exports: [ConfigService, WIDGET_OPTIONS_VALIDATOR],

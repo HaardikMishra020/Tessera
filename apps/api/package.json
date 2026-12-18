@@ -19,6 +19,7 @@
     "@tessera/parser-sdk": "workspace:*",
     "@tessera/schemas": "workspace:*",
     "@tessera/semantic": "workspace:*",
+    "@tessera/widgets": "workspace:*",
     "bullmq": "^6.7.15",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.2.0",

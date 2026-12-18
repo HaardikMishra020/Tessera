@@ -370,13 +370,14 @@ export class ConfigService {
     if (unknown.length > 0) throw new ValidationError('Unknown permission', unknown);
     if (document.kind === 'page') {
       const widgetIssues = document.widgets.flatMap((widget, i) =>
-        this.validateWidgetOptions(widget.type, widget.options).map((issue): Issue => ({
-          path: issue.path ? `widgets.${i}.options.${issue.path}` : `widgets.${i}.options`,
-          message: issue.message,
-        })),
+        this.validateWidgetOptions(widget.type, widget.options, widget.query).map(
+          (issue): Issue => ({
+            path: issue.path ? `widgets.${i}.${issue.path}` : `widgets.${i}`,
+            message: issue.message,
+          }),
+        ),
       );
-      if (widgetIssues.length > 0)
-        throw new ValidationError('Invalid widget options', widgetIssues);
+      if (widgetIssues.length > 0) throw new ValidationError('Invalid widget', widgetIssues);
     }
     return document;
   }

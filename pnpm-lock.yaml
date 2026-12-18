@@ -80,6 +80,9 @@ importers:
       '@tessera/semantic':
         specifier: workspace:*
         version: link:../../packages/semantic
+      '@tessera/widgets':
+        specifier: workspace:*
+        version: link:../../packages/widgets
       bullmq:
         specifier: ^6.7.15
         version: 6.7.15(ioredis@6.2.0(supports-color@7.2.0))

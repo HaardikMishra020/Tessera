@@ -4,12 +4,12 @@ This file is the single place that says where the work stands. Agents read it fi
 
 ## Now
 
-|                  |                                                                         |
-| ---------------- | ----------------------------------------------------------------------- |
-| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                     |
-| Next task        | T1.12 and T1.13 in progress (parallel agents); then T1.14, T1.15, T1.16 |
-| Blocked          | Nothing                                                                 |
-| Last updated     | 2026-12-18                                                              |
+|                  |                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                              |
+| Next task        | T1.14 portal renderer and T1.15 admin console in progress (parallel agents); then T1.16 gate run |
+| Blocked          | Nothing                                                                                          |
+| Last updated     | 2026-12-18                                                                                       |
 
 How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
 
@@ -19,7 +19,7 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 
 | #   | Increment                                     | Spec                             | Status                       | Gate |
 | --- | --------------------------------------------- | -------------------------------- | ---------------------------- | ---- |
-| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (12 of 16 tasks) | [ ]  |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (13 of 16 tasks) | [ ]  |
 | 2   | Structured ingestion                          | not written                      | Pending                      | [ ]  |
 | 3   | Unstructured ingestion and APIs               | not written                      | Pending                      | [ ]  |
 | 4   | Dashboard and report builder                  | not written                      | Pending                      | [ ]  |
@@ -44,7 +44,7 @@ Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic quer
 - [x] T1.10 Semantic model, query compiler, Postgres JSONB dialect
 - [x] T1.11 Semantic query API, result metadata, Redis cache
 - [x] T1.12 Configuration objects with draft and published versions; pages, menus, filter sets
-- [ ] T1.13 Widget registry and six core widgets; `modules/platform-bi` manifest
+- [x] T1.13 Widget registry and six core widgets; `modules/platform-bi` manifest
 - [ ] T1.14 Portal page renderer with filters and permission-aware menu
 - [ ] T1.15 Minimum admin console for the gate
 - [ ] T1.16 Gate run script and evidence
@@ -110,6 +110,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 
 | Date       | Entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | T1.13 done: `@tessera/widgets` registry with six core widget types (kpi_card, table, bar_chart, line_chart, filter_bar, text_block), options schemas, query specs, examples, `WidgetGallery` and `formatValue`; React-free `@tessera/widgets/schemas` subpath wired into the config API as `WIDGET_OPTIONS_VALIDATOR` (options schema plus query spec per widget, R1.31); `ModuleManifest` in `@tessera/core`; `@tessera/platform-bi` manifest with four archetypes, six widget types and the default Viewer page. 94 widget and module tests plus 3 config API cases.                                                                                                                              |
 | 2026-12-18 | T1.12 done: `config_objects` and `config_object_versions` (migration 0007, RLS, composite tenant FK), `ConfigObjectRepository`, API module `config` with list/get/preview/save/publish/rollback/history/delete for pages, menus and filter sets, page permission gate and recursive menu visibility (R1.35), `WIDGET_OPTIONS_VALIDATOR` seam for T1.13; 18 new tests, 248 total passing.                                                                                                                                                                                                                                                                                                            |
 | 2026-12-18 | T1.11 done: POST /semantic/query cached in Redis per tenant under sha256(canonical query + model definition hash + write version of every entity type read); API record writes and worker parse/replay INCR the version after commit; worker now publishes records.written via the outbox; responses carry cache: hit/miss/bypass; TTL via SEMANTIC_CACHE_TTL_SECONDS (600). JSON Schema freshness check is now structural so Prettier layout cannot make it stale.                                                                                                                                                                                                                                 |
 | 2026-12-18 | Environment: MinIO's own images are no longer pullable anonymously, so docker-compose uses `bitnamilegacy/minio` (same server, same S3 API); e2e global setup now starts Postgres, Redis and MinIO; Redis got a healthcheck so `--wait` is real. The `raw_records.seq` column was added to migration 0005 before any environment but a local seed database had it; local volumes were reset. e2e: 8 passed.                                                                                                                                                                                                                                                                                         |

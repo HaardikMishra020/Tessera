@@ -24,7 +24,7 @@ const overview = {
   filters: [{ dimension: 'activity.region', type: 'in', label: 'Region' }],
   widgets: [
     {
-      type: 'kpi',
+      type: 'kpi_card',
       x: 0,
       y: 0,
       w: 4,
@@ -32,7 +32,7 @@ const overview = {
       query: { metrics: ['total_amount'], dimensions: [] },
       options: { title: 'Total' },
     },
-    { type: 'text', x: 4, y: 0, w: 8, h: 2, options: { body: 'Welcome' } },
+    { type: 'text_block', x: 4, y: 0, w: 8, h: 2, options: { text: 'Welcome' } },
   ],
 };
 
@@ -108,7 +108,7 @@ describe('configuration objects (R1.30, R1.32, R1.35)', () => {
     const overflow = await h
       .as(HOST_A, adminA)
       .put('/config/pages/overview')
-      .send({ ...overview, widgets: [{ type: 'kpi', x: 8, y: 0, w: 8, h: 2 }] });
+      .send({ ...overview, widgets: [{ type: 'kpi_card', x: 8, y: 0, w: 8, h: 2 }] });
     expect(overflow.status).toBe(400);
     expect(overflow.body).toMatchObject({ error: 'validation_failed' });
     expect(overflow.body.details.issues).toContainEqual({
@@ -131,6 +131,47 @@ describe('configuration objects (R1.30, R1.32, R1.35)', () => {
 
     const wrongKind = await h.as(HOST_A, adminA).put('/config/menus/overview').send(overview);
     expect(wrongKind.status).toBe(400);
+  });
+
+  it('validates widgets against the registry: unknown type, options schema and query spec (R1.31)', async () => {
+    const unknownType = await h
+      .as(HOST_A, adminA)
+      .put('/config/pages/overview')
+      .send({ ...overview, widgets: [{ type: 'gauge', x: 0, y: 0, w: 4, h: 2 }] });
+    expect(unknownType.status).toBe(400);
+    expect(unknownType.body.details.issues[0]).toMatchObject({ path: 'widgets.0.type' });
+
+    const badOptions = await h
+      .as(HOST_A, adminA)
+      .put('/config/pages/overview')
+      .send({
+        ...overview,
+        widgets: [{ type: 'text_block', x: 0, y: 0, w: 4, h: 2, options: { text: '' } }],
+      });
+    expect(badOptions.status).toBe(400);
+    expect(badOptions.body.details.issues[0].path).toBe('widgets.0.options.text');
+
+    const badQuery = await h
+      .as(HOST_A, adminA)
+      .put('/config/pages/overview')
+      .send({
+        ...overview,
+        widgets: [
+          {
+            type: 'kpi_card',
+            x: 0,
+            y: 0,
+            w: 4,
+            h: 2,
+            query: { metrics: ['a', 'b'], dimensions: ['x.y'] },
+            options: {},
+          },
+        ],
+      });
+    expect(badQuery.status).toBe(400);
+    expect(badQuery.body.details.issues.map((i: { path: string }) => i.path)).toEqual(
+      expect.arrayContaining(['widgets.0.query.metrics', 'widgets.0.query.dimensions']),
+    );
   });
 
   it('saves with optimistic concurrency', async () => {

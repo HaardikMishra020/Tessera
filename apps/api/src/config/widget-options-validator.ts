@@ -1,19 +1,42 @@
+import type { SemanticQueryInput } from '@tessera/schemas';
+import {
+  checkQuery,
+  validateWidgetOptions,
+  WIDGET_QUERY_SPECS,
+  type CoreWidgetKey,
+} from '@tessera/widgets/schemas';
+
 /**
- * Validation of a widget's options against its widget type's options schema (R1.31) belongs to
- * the widget registry in @tessera/widgets. The config module calls this function for every widget
- * on page save and treats the returned issues as validation errors. The default provider accepts
- * everything; the application wires the registry in by overriding the `WIDGET_OPTIONS_VALIDATOR`
- * provider with one that looks the widget type up and runs its options schema.
+ * Validation of a widget against its widget type (R1.31): the options against the type's options
+ * schema and the semantic query against the type's query spec. The config module calls this for
+ * every widget on page save and publish and treats the issues as validation errors. Only the
+ * React-free `@tessera/widgets/schemas` subpath is imported here; the API never loads components.
  */
 export const WIDGET_OPTIONS_VALIDATOR = Symbol('WIDGET_OPTIONS_VALIDATOR');
 
 export interface WidgetOptionsIssue {
-  /** Path inside the widget's options object, dotted; empty for an issue about the widget type itself. */
+  /** Path inside the widget (`options.title`, `query.metrics`, `type`), dotted. */
   path: string;
   message: string;
 }
 
-export type WidgetOptionsValidator = (widgetType: string, options: unknown) => WidgetOptionsIssue[];
+export type WidgetOptionsValidator = (
+  widgetType: string,
+  options: unknown,
+  query: SemanticQueryInput | undefined,
+) => WidgetOptionsIssue[];
 
-/** Accepts every widget type and every options object. Replaced by the widget registry's validator. */
+/** The core registry's validator: options schema plus query spec of the widget type. */
+export const registryWidgetValidator: WidgetOptionsValidator = (type, options, query) => {
+  const optionIssues = validateWidgetOptions(type, options).map((issue): WidgetOptionsIssue => ({
+    path: issue.path === 'type' ? 'type' : `options.${issue.path}`,
+    message: issue.message,
+  }));
+  if (optionIssues.some((i) => i.path === 'type')) return optionIssues;
+  const spec = WIDGET_QUERY_SPECS[type as CoreWidgetKey];
+  const queryIssues = spec ? checkQuery(spec, query) : [];
+  return [...optionIssues, ...queryIssues];
+};
+
+/** Accepts every widget. For tests of the config module that are not about widgets. */
 export const passThroughWidgetOptionsValidator: WidgetOptionsValidator = () => [];
