@@ -1,0 +1,170 @@
+import { jsonSchemaOf } from '@tessera/schemas';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ActionButton } from '@/components/admin/action-button';
+import styles from '@/components/admin/admin.module.css';
+import { SchemaOutline } from '@/components/admin/schema-outline';
+import { HealthBadge } from '@/components/admin/sources/health-badge';
+import { SourceMappingEditor } from '@/components/admin/sources/source-mapping-editor';
+import { SourceRuns } from '@/components/admin/sources/source-runs';
+import { SourceScheduleForm } from '@/components/admin/sources/source-schedule-form';
+import { SourceSettings } from '@/components/admin/sources/source-settings';
+import sources from '@/components/admin/sources/sources.module.css';
+import { tenantGate } from '@/components/admin/tenant-gate';
+import { adminGet, adminGetOptional } from '@/lib/admin/api';
+import { adminSession } from '@/lib/admin/session';
+import {
+  formatTime,
+  scheduleSummary,
+  UPLOAD_CONNECTOR,
+  type ConnectorRunView,
+  type ConnectorView,
+  type DataSourceView,
+} from '@/lib/admin/sources';
+import type { EntityTypeView, ParserView } from '@/lib/admin/types';
+
+const SECTIONS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'runs', label: 'Runs' },
+  { id: 'mapping', label: 'Mapping' },
+  { id: 'danger', label: 'Danger zone' },
+];
+
+/** One source (R2.16): configuration, schedule, run history, mapping and deletion. */
+export default async function SourcePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const session = await adminSession();
+  const gate = tenantGate(session, ['sources.manage']);
+  if (gate) return gate;
+  const path = `/sources/${encodeURIComponent(id)}`;
+  const source = await adminGetOptional<DataSourceView>(path);
+  if (!source) notFound();
+
+  if (source.connector === UPLOAD_CONNECTOR) {
+    return (
+      <>
+        <h1>{source.name}</h1>
+        <p>
+          This is a file upload source; its files, runs and mapping are managed from{' '}
+          <Link href="/admin/uploads">Uploads</Link>.
+        </p>
+      </>
+    );
+  }
+
+  const [connectors, runs, parserBody, types] = await Promise.all([
+    adminGet<ConnectorView[]>('/connectors'),
+    adminGet<ConnectorRunView[]>(`${path}/runs?limit=50`),
+    adminGet<{ parser: ParserView | null }>(`${path}/parser`),
+    adminGet<EntityTypeView[]>('/entity-types'),
+  ]);
+  const connector = connectors.find((c) => c.key === source.connector) ?? null;
+  const parser = parserBody.parser;
+  // Raw records are deduplicated by content, so a later run may fetch rows yet store none of its
+  // own: the preview reads the newest run that did store some.
+  const sampleRun =
+    runs.find(
+      (r) =>
+        r.trigger !== 'replay' &&
+        r.status === 'succeeded' &&
+        (typeof r.metadata['newRawRecords'] === 'number'
+          ? r.metadata['newRawRecords'] > 0
+          : r.fetched > 0),
+    ) ?? null;
+  const hasSample = sampleRun !== null;
+  const entityTypes = types
+    .filter((t) => t.status === 'active')
+    .map((t) => ({
+      key: t.key,
+      name: t.definition.name,
+      fields: t.definition.fields.map((f) => ({
+        key: f.key,
+        name: f.name,
+        type: f.type,
+        required: f.required ?? false,
+      })),
+    }));
+
+  return (
+    <>
+      <h1 data-testid="source-title">{source.name}</h1>
+      <div className={sources.headerMeta} data-testid="source-header">
+        <span>{connector?.name ?? source.connector}</span>
+        <span>Stream {source.stream}</span>
+        <span data-testid="source-schedule-summary">{scheduleSummary(source.schedule)}</span>
+        <span>Last run {formatTime(source.lastRunAt)}</span>
+        <HealthBadge health={source.health} testId="source-health" />
+        <span>{source.status}</span>
+      </div>
+      <nav className={sources.sectionNav} aria-label="Source sections">
+        {SECTIONS.map((s) => (
+          <a key={s.id} href={`#${s.id}`}>
+            {s.label}
+          </a>
+        ))}
+      </nav>
+
+      <section id="overview" className={sources.section}>
+        <h2 style={{ marginTop: 0 }}>Overview</h2>
+        {connector ? (
+          <SourceSettings source={source} connector={connector} />
+        ) : (
+          <p className={styles.alert} role="alert">
+            The connector {source.connector} is not loaded on the API, so the configuration cannot
+            be edited. Add its module to TESSERA_MODULES.
+          </p>
+        )}
+      </section>
+
+      <section id="schedule" className={sources.section}>
+        <h2>Schedule</h2>
+        <SourceScheduleForm sourceId={source.id} schedule={source.schedule} />
+      </section>
+
+      <section id="runs" className={sources.section}>
+        <h2>Runs</h2>
+        <SourceRuns sourceId={source.id} initialRuns={runs} hasParser={parser !== null} />
+      </section>
+
+      <section id="mapping" className={sources.section}>
+        <h2>Mapping</h2>
+        <p>
+          Maps the fetched records&apos; fields to an entity type: pick a source column per field
+          and the transforms it needs, or edit the document as JSON. Preview runs the mapping over
+          the first 50 records of the latest run without writing; a run fetched before the mapping
+          existed is parsed by Replay.
+        </p>
+        <SourceMappingEditor
+          sourceId={source.id}
+          parser={parser}
+          entityTypes={entityTypes}
+          hasSample={hasSample}
+          sampleRunId={sampleRun?.id ?? null}
+        >
+          <SchemaOutline schema={jsonSchemaOf('mappingParser')} title="Mapping schema" />
+        </SourceMappingEditor>
+      </section>
+
+      <section id="danger" className={sources.section}>
+        <h2>Danger zone</h2>
+        <div className={sources.danger}>
+          <p>
+            Deleting the source removes its runs and raw records. Typed records already written
+            stay, with their lineage pointing at a source that no longer exists.
+          </p>
+          <ActionButton
+            label="Delete source"
+            method="DELETE"
+            path={path}
+            confirmText={`Delete ${source.name} and its run history? This cannot be undone.`}
+            secondary
+            testId="source-delete"
+            nextHref="/admin/sources"
+            successText="Deleted."
+          />
+        </div>
+      </section>
+    </>
+  );
+}
