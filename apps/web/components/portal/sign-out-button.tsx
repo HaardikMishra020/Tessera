@@ -10,7 +10,7 @@ export function SignOutButton() {
     router.refresh();
   }
   return (
-    <button type="button" onClick={() => void signOut()}>
+    <button type="button" className="tessera-portal__sign-out" onClick={() => void signOut()}>
       Sign out
     </button>
   );

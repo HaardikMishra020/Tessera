@@ -1,93 +1,159 @@
-/* Minimum admin console styling (Spec 01, R1.37). Greys only; design tokens arrive with packages/ui. */
+/*
+ * Admin console styling (R1.37, R2.17). Colours, radii and type come from the `--tessera-*`
+ * tokens in app/tokens.css, shared with the portal; design tokens move to packages/ui later.
+ */
 
 .shell {
-  font-family: system-ui, sans-serif;
-  color: #1f2328;
+  color: var(--tessera-text);
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.5rem;
-  padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid #d0d7de;
-  background: #f6f8fa;
+  gap: 0.5rem 1.5rem;
+  padding: 0 1.5rem;
+  min-height: 56px;
+  border-bottom: 1px solid var(--tessera-border);
+  background: var(--tessera-surface);
+  box-shadow: var(--tessera-shadow);
 }
 
 .brand {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
   text-decoration: none;
   color: inherit;
+  white-space: nowrap;
+}
+
+.brand::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tessera-accent);
+}
+
+.brandSuffix {
+  font-weight: 500;
+  color: var(--tessera-text-muted);
 }
 
 .meta {
-  font-size: 0.875rem;
-  color: #57606a;
+  font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
+}
+
+.user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .body {
   display: grid;
-  grid-template-columns: 14rem 1fr;
+  grid-template-columns: 14rem minmax(0, 1fr);
 }
 
 .nav {
-  border-right: 1px solid #d0d7de;
-  padding: 1rem 0;
+  position: sticky;
+  top: 56px;
+  align-self: start;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  border-right: 1px solid var(--tessera-border);
+  padding: 1rem 0.75rem;
+  background: var(--tessera-surface);
 }
 
 .nav a {
   display: block;
-  padding: 0.4rem 1.5rem;
-  color: inherit;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--tessera-radius-small);
+  color: var(--tessera-text-muted);
+  font-size: 0.875rem;
   text-decoration: none;
 }
 
 .nav a:hover {
-  background: #f6f8fa;
+  background: var(--tessera-surface-raised);
+  color: var(--tessera-text);
 }
 
 .main {
-  padding: 1.5rem;
-  max-width: 72rem;
+  padding: 1.5rem 2rem 3rem;
+  max-width: 80rem;
+  min-width: 0;
 }
 
 .main h1 {
   font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin: 0 0 1rem;
 }
 
 .main h2 {
-  font-size: 1.125rem;
-  margin: 1.5rem 0 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 2rem 0 0.75rem;
+}
+
+.main > p {
+  max-width: 64rem;
+  line-height: 1.5;
+  color: var(--tessera-text-muted);
+  font-size: 0.9375rem;
 }
 
 .narrow {
   padding: 2rem;
   max-width: 28rem;
-  font-family: system-ui, sans-serif;
 }
 
 .table {
   border-collapse: collapse;
   width: 100%;
   font-size: 0.875rem;
+  background: var(--tessera-surface);
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  overflow: hidden;
 }
 
 .table th,
 .table td {
   text-align: left;
   vertical-align: top;
-  padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid #d8dee4;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--tessera-border);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .table th {
-  background: #f6f8fa;
+  background: var(--tessera-surface-raised);
+  color: var(--tessera-text-muted);
   font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.table tbody tr:hover {
+  background: var(--tessera-surface-raised);
 }
 
 .form {
@@ -100,22 +166,24 @@
   display: grid;
   gap: 0.25rem;
   font-size: 0.875rem;
+  color: var(--tessera-text-muted);
 }
 
 .form input,
 .form select,
 .form textarea {
-  font: inherit;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid #d0d7de;
-  border-radius: 4px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
 }
 
 .form textarea,
 .code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--tessera-font-mono);
   font-size: 0.8125rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .form textarea {
@@ -132,13 +200,18 @@
 }
 
 .button {
-  font: inherit;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid #1f2328;
-  border-radius: 4px;
-  background: #1f2328;
-  color: #fff;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--tessera-accent);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-accent);
+  color: var(--tessera-accent-text);
+  font-weight: 600;
+  font-size: 0.875rem;
   cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(0.95);
 }
 
 .button:disabled {
@@ -147,16 +220,20 @@
 }
 
 .secondary {
-  background: #fff;
-  color: #1f2328;
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  border-color: var(--tessera-border-strong);
+  font-weight: 500;
 }
 
 .alert {
-  border: 1px solid #8c959f;
+  border: 1px solid var(--tessera-danger);
   border-left-width: 4px;
+  border-radius: var(--tessera-radius-small);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
-  background: #f6f8fa;
+  background: var(--tessera-danger-bg);
+  color: var(--tessera-text);
 }
 
 .alert ul {
@@ -166,20 +243,21 @@
 
 .status {
   font-size: 0.875rem;
-  color: #57606a;
+  color: var(--tessera-text-muted);
 }
 
 .code {
-  background: #f6f8fa;
+  background: var(--tessera-surface-raised);
   padding: 0.75rem;
   overflow: auto;
   max-height: 24rem;
-  border: 1px solid #d8dee4;
-  border-radius: 4px;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
 }
 
 .schema {
   font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
 }
 
 .schema summary {
@@ -198,18 +276,30 @@
 }
 
 .card {
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
   padding: 1rem;
   text-decoration: none;
   color: inherit;
+  background: var(--tessera-surface);
+  box-shadow: var(--tessera-shadow);
 }
 
 .card:hover {
-  background: #f6f8fa;
+  border-color: var(--tessera-accent);
 }
 
 .cell {
   max-width: 20rem;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 1180px) {
+  .body {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+
+  .main {
+    padding: 1.25rem 1.25rem 2.5rem;
+  }
 }

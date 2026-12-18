@@ -17,7 +17,7 @@ export default async function SignInPage({
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? '';
   const slug = host.split('.')[0] ?? '';
   return (
-    <main style={{ fontFamily: 'system-ui', padding: '2rem', maxWidth: 24 * 16 }}>
+    <main className="tessera-sign-in">
       <h1>Sign in</h1>
       <p>Tenant: {slug}</p>
       <SignInForm endpoint="/api/v1/auth/sign-in" next={next} />

@@ -40,7 +40,11 @@ export default async function PortalPage({ params, searchParams }: PortalPagePro
           <PageRenderer page={loaded.page} initialSearch={query} />
         </>
       ) : (
-        <section className="tessera-notice" role="alert" data-testid="page-refused">
+        <section
+          className="tessera-notice tessera-notice--error"
+          role="alert"
+          data-testid="page-refused"
+        >
           <h1>{loaded.kind === 'forbidden' ? 'Not available' : 'Something went wrong'}</h1>
           <p>{loaded.message}</p>
         </section>

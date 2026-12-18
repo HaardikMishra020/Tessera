@@ -12,7 +12,10 @@ export interface PortalShellProps {
   children: ReactNode;
 }
 
-/** The frame around every portal page: tenant name, the menu the caller may see, who is signed in. */
+/**
+ * The frame around every portal page (R2.17): tenant name, the menu the caller may see as a
+ * horizontal nav, who is signed in and sign out. Everything inside `main` comes from configuration.
+ */
 export function PortalShell({ me, menu, currentPageKey, children }: PortalShellProps) {
   return (
     <div className="tessera-portal">

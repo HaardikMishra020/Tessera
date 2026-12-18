@@ -1,0 +1,404 @@
+/* Mapping editor column table (R2.17). Colours and radii come from app/tokens.css. */
+
+.editor {
+  display: grid;
+  gap: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text-muted);
+}
+
+.views {
+  display: inline-flex;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  overflow: hidden;
+}
+
+.views button {
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  cursor: pointer;
+}
+
+.views button + button {
+  border-left: 1px solid var(--tessera-border-strong);
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--tessera-accent-soft);
+  color: var(--tessera-accent);
+  font-weight: 600;
+}
+
+.locale {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface-raised);
+}
+
+.locale legend,
+.heading {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tessera-text-muted);
+  padding: 0;
+  margin: 0 0 0.25rem;
+}
+
+.locale label,
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
+}
+
+.locale legend {
+  grid-column: 1 / -1;
+}
+
+.input {
+  font-size: 0.8125rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface);
+}
+
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8125rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--tessera-border);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th {
+  background: var(--tessera-surface-raised);
+  color: var(--tessera-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.targetCell {
+  min-width: 11rem;
+}
+
+.targetKey {
+  font-family: var(--tessera-font-mono);
+  font-size: 0.8125rem;
+  color: var(--tessera-text);
+}
+
+.targetMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  color: var(--tessera-text-subtle);
+  font-size: 0.75rem;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--tessera-surface-raised);
+  border: 1px solid var(--tessera-border);
+  line-height: 1.3rem;
+}
+
+.tagRequired {
+  background: var(--tessera-warning-bg);
+  color: var(--tessera-warning-text);
+  border-color: transparent;
+}
+
+.tagUnknown {
+  background: var(--tessera-danger-bg);
+  color: var(--tessera-danger);
+  border-color: transparent;
+}
+
+.sourceCell {
+  min-width: 13rem;
+}
+
+.sample {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--tessera-text-subtle);
+  font-family: var(--tessera-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.suggest {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.linkButton {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--tessera-accent);
+  cursor: pointer;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.linkButton:disabled {
+  color: var(--tessera-text-subtle);
+  cursor: default;
+  text-decoration: none;
+}
+
+.transformsCell {
+  min-width: 18rem;
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.toggle {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: 999px;
+  background: var(--tessera-surface);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.toggle[aria-pressed='true'] {
+  background: var(--tessera-accent-soft);
+  border-color: var(--tessera-accent);
+  color: var(--tessera-accent);
+}
+
+.transformList {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transform {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface-raised);
+}
+
+.transformInvalid {
+  border-color: var(--tessera-danger);
+  background: var(--tessera-danger-bg);
+}
+
+.transformHead {
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--tessera-text-muted);
+}
+
+.transformBody {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.transformBody .field {
+  flex: 1 1 7rem;
+}
+
+.transformBody .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  align-self: end;
+}
+
+.remove {
+  border: 0;
+  background: none;
+  color: var(--tessera-text-muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+
+.remove:hover {
+  color: var(--tessera-danger);
+}
+
+.raw {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--tessera-font-mono);
+  font-size: 0.75rem;
+  color: var(--tessera-danger);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pairs {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--tessera-text-subtle);
+}
+
+.addSelect {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px dashed var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text-muted);
+}
+
+.previewCell {
+  min-width: 9rem;
+  font-family: var(--tessera-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.previewError {
+  color: var(--tessera-danger);
+}
+
+.previewErrorCount {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--tessera-font);
+  font-size: 0.75rem;
+}
+
+.previewEmpty {
+  color: var(--tessera-text-subtle);
+}
+
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.addRow input {
+  width: 14rem;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 18rem;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  font-family: var(--tessera-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  background: var(--tessera-surface);
+}
+
+.textareaInvalid {
+  border-color: var(--tessera-danger);
+}
+
+.jsonError {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--tessera-danger);
+}
+
+.issues {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tessera-warning-text);
+  border-left-width: 4px;
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-warning-bg);
+  color: var(--tessera-warning-text);
+  font-size: 0.8125rem;
+}
+
+.issues ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.resultTable td.cellError {
+  background: var(--tessera-danger-bg);
+  color: var(--tessera-danger);
+}
+
+.resultTable th.target {
+  color: var(--tessera-accent);
+}
+
+.errorList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.rowRejected td:first-child {
+  box-shadow: inset 3px 0 0 var(--tessera-danger);
+}

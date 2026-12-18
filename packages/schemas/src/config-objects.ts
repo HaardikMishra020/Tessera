@@ -27,6 +27,8 @@ export const pageSchema = z
     kind: z.literal('page'),
     key: keySchema,
     title: displayNameSchema.optional(),
+    /** One or two sentences under the title, for the people who open the page. */
+    description: z.string().trim().max(500).optional(),
     permission: permissionKeySchema,
     filters: z.array(pageFilterSchema).default([]),
     layout: z.object({ columns: z.literal(12).default(12) }).default({ columns: 12 }),

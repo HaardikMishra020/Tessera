@@ -9,7 +9,8 @@ import { expect, test, type Page } from '@playwright/test';
  * defines a metric and a dimension, creates and publishes a page and a menu, creates a user, and
  * reads it all back in the audit log. Keys carry a per-run suffix so repeated runs do not collide.
  */
-const ADMIN = 'http://admin.localhost:3000';
+const WEB_PORT = process.env['WEB_PORT'] ?? '3000';
+const ADMIN = `http://admin.localhost:${WEB_PORT}`;
 const ADMIN_EMAIL = process.env['SEED_PLATFORM_ADMIN_EMAIL'] ?? 'admin@tessera.local';
 const ADMIN_PASSWORD = process.env['SEED_PLATFORM_ADMIN_PASSWORD'] ?? 'admin-local-password';
 const TENANT = 'tenant-c';
@@ -98,6 +99,8 @@ test.describe.serial('admin console walkthrough', () => {
     await expect(page.getByTestId('upload-status')).toContainText('Uploaded');
     await expect(page.getByTestId('upload-run').first()).toBeVisible();
 
+    // The column table opens by default (R2.17); the JSON view edits the same document.
+    await page.getByTestId('mapping-view-json').click();
     await fillJson(page, 'mapping-text', {
       kind: 'mapping',
       entityType: typeKey,
@@ -123,6 +126,17 @@ test.describe.serial('admin console walkthrough', () => {
     await expect(page.getByTestId('mapping-preview-summary')).toContainText('50 rows previewed');
     expect(await page.getByTestId('preview-row').count()).toBe(50);
     await expect(page.getByTestId('preview-row').first()).toContainText('TX-');
+
+    // The table reflects the JSON edit and shows the first previewed value per field.
+    await page.getByTestId('mapping-view-table').click();
+    await expect(page.getByTestId('mapping-source-occurred_at')).toHaveValue('Date');
+    await expect(page.getByTestId('mapping-preview-value-reference')).toContainText('TX-');
+    await page
+      .getByTestId('mapping-row-category')
+      .getByRole('button', { name: 'Upper case' })
+      .click();
+    await page.getByTestId('mapping-view-json').click();
+    await expect(page.getByTestId('mapping-text')).toHaveValue(/"op": "upper"/);
 
     await page.getByTestId('mapping-save').click();
     await expect(page.getByTestId('mapping-status')).toContainText('Saved mapping version 1');
@@ -218,7 +232,7 @@ test.describe.serial('admin console walkthrough', () => {
     await expect(page.getByTestId('config-versions')).toContainText('published version 1');
     await expect(page.getByTestId('preview-link')).toHaveAttribute(
       'href',
-      new RegExp(`^http://tenant-c\\.localhost:3000/${pageKey}\\?preview=1$`),
+      new RegExp(`^http://tenant-c\\.localhost:${WEB_PORT}/${pageKey}\\?preview=1$`),
     );
 
     await open(page, '/admin/menus/new');

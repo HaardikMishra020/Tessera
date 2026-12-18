@@ -72,7 +72,14 @@ export function PageRenderer({ page, initialSearch }: PageRendererProps) {
 
   return (
     <div className="tessera-page" data-page-key={page.key}>
-      {page.title ? <h1 className="tessera-page__title">{page.title}</h1> : null}
+      {page.title || page.description ? (
+        <header className="tessera-page__head">
+          {page.title ? <h1 className="tessera-page__title">{page.title}</h1> : null}
+          {page.description ? (
+            <p className="tessera-page__description">{page.description}</p>
+          ) : null}
+        </header>
+      ) : null}
       {controls ? (
         <div className="tessera-page__filters" data-testid="page-filters">
           <FilterBar

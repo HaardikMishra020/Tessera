@@ -29,26 +29,14 @@ export function SignInForm({ endpoint, next = '/' }: { endpoint: string; next?: 
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} style={{ display: 'grid', gap: '0.75rem' }}>
+    <form onSubmit={(e) => void submit(e)} className="tessera-sign-in__form">
       <label>
         Email
-        <input
-          name="email"
-          type="email"
-          required
-          autoComplete="username"
-          style={{ display: 'block', width: '100%' }}
-        />
+        <input name="email" type="email" required autoComplete="username" />
       </label>
       <label>
         Password
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          style={{ display: 'block', width: '100%' }}
-        />
+        <input name="password" type="password" required autoComplete="current-password" />
       </label>
       {error ? <p role="alert">{error}</p> : null}
       <button type="submit" disabled={busy}>
