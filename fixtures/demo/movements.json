@@ -1,0 +1,4002 @@
+[
+  {
+    "id": 370,
+    "reference": "MV-000370",
+    "occurred_at": "2025-12-20",
+    "amount": 6247.24,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 9
+  },
+  {
+    "id": 87,
+    "reference": "MV-000087",
+    "occurred_at": "2025-12-21",
+    "amount": 87.79,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 178,
+    "reference": "MV-000178",
+    "occurred_at": "2025-12-21",
+    "amount": 2736.37,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 6
+  },
+  {
+    "id": 155,
+    "reference": "MV-000155",
+    "occurred_at": "2025-12-22",
+    "amount": 54.96,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 310,
+    "reference": "MV-000310",
+    "occurred_at": "2025-12-22",
+    "amount": 205.2,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 3
+  },
+  {
+    "id": 38,
+    "reference": "MV-000038",
+    "occurred_at": "2025-12-23",
+    "amount": 8357.32,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 11
+  },
+  {
+    "id": 234,
+    "reference": "MV-000234",
+    "occurred_at": "2025-12-23",
+    "amount": 24.01,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 3
+  },
+  {
+    "id": 328,
+    "reference": "MV-000328",
+    "occurred_at": "2025-12-24",
+    "amount": 15.22,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 4
+  },
+  {
+    "id": 106,
+    "reference": "MV-000106",
+    "occurred_at": "2025-12-25",
+    "amount": 8450.23,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 2
+  },
+  {
+    "id": 129,
+    "reference": "MV-000129",
+    "occurred_at": "2025-12-29",
+    "amount": 77.18,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 96,
+    "reference": "MV-000096",
+    "occurred_at": "2025-12-30",
+    "amount": 290.5,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 8
+  },
+  {
+    "id": 207,
+    "reference": "MV-000207",
+    "occurred_at": "2025-12-30",
+    "amount": 686.03,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 4
+  },
+  {
+    "id": 314,
+    "reference": "MV-000314",
+    "occurred_at": "2025-12-30",
+    "amount": 2414.14,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 15
+  },
+  {
+    "id": 400,
+    "reference": "MV-000400",
+    "occurred_at": "2025-12-31",
+    "amount": 3465.91,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "travel",
+    "quantity": 14
+  },
+  {
+    "id": 64,
+    "reference": "MV-000064",
+    "occurred_at": "2026-01-01",
+    "amount": 133.37,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 17
+  },
+  {
+    "id": 172,
+    "reference": "MV-000172",
+    "occurred_at": "2026-01-01",
+    "amount": 8497.71,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 4
+  },
+  {
+    "id": 293,
+    "reference": "MV-000293",
+    "occurred_at": "2026-01-01",
+    "amount": 709.7,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 5
+  },
+  {
+    "id": 391,
+    "reference": "MV-000391",
+    "occurred_at": "2026-01-01",
+    "amount": 2637.5,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 8
+  },
+  {
+    "id": 151,
+    "reference": "MV-000151",
+    "occurred_at": "2026-01-05",
+    "amount": 22.63,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 119,
+    "reference": "MV-000119",
+    "occurred_at": "2026-01-06",
+    "amount": 189.62,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 18
+  },
+  {
+    "id": 354,
+    "reference": "MV-000354",
+    "occurred_at": "2026-01-06",
+    "amount": 3854.83,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 19
+  },
+  {
+    "id": 47,
+    "reference": "MV-000047",
+    "occurred_at": "2026-01-07",
+    "amount": 2023.88,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 1
+  },
+  {
+    "id": 167,
+    "reference": "MV-000167",
+    "occurred_at": "2026-01-07",
+    "amount": 4420.42,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 9
+  },
+  {
+    "id": 201,
+    "reference": "MV-000201",
+    "occurred_at": "2026-01-08",
+    "amount": 111.73,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 12
+  },
+  {
+    "id": 102,
+    "reference": "MV-000102",
+    "occurred_at": "2026-01-11",
+    "amount": 103.45,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 16
+  },
+  {
+    "id": 380,
+    "reference": "MV-000380",
+    "occurred_at": "2026-01-11",
+    "amount": 3140.02,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 97,
+    "reference": "MV-000097",
+    "occurred_at": "2026-01-12",
+    "amount": 135.36,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 18
+  },
+  {
+    "id": 316,
+    "reference": "MV-000316",
+    "occurred_at": "2026-01-12",
+    "amount": 462.28,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 12
+  },
+  {
+    "id": 305,
+    "reference": "MV-000305",
+    "occurred_at": "2026-01-13",
+    "amount": 12.92,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 7
+  },
+  {
+    "id": 350,
+    "reference": "MV-000350",
+    "occurred_at": "2026-01-13",
+    "amount": 1277.96,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 3
+  },
+  {
+    "id": 50,
+    "reference": "MV-000050",
+    "occurred_at": "2026-01-14",
+    "amount": 2714.14,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 17
+  },
+  {
+    "id": 110,
+    "reference": "MV-000110",
+    "occurred_at": "2026-01-14",
+    "amount": 531.6,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 5
+  },
+  {
+    "id": 92,
+    "reference": "MV-000092",
+    "occurred_at": "2026-01-15",
+    "amount": 37.29,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 5
+  },
+  {
+    "id": 123,
+    "reference": "MV-000123",
+    "occurred_at": "2026-01-17",
+    "amount": 10.03,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 228,
+    "reference": "MV-000228",
+    "occurred_at": "2026-01-18",
+    "amount": 62.62,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 1
+  },
+  {
+    "id": 346,
+    "reference": "MV-000346",
+    "occurred_at": "2026-01-18",
+    "amount": 1050.43,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 19
+  },
+  {
+    "id": 171,
+    "reference": "MV-000171",
+    "occurred_at": "2026-01-19",
+    "amount": 15.97,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 20
+  },
+  {
+    "id": 251,
+    "reference": "MV-000251",
+    "occurred_at": "2026-01-19",
+    "amount": 21.98,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 10
+  },
+  {
+    "id": 262,
+    "reference": "MV-000262",
+    "occurred_at": "2026-01-19",
+    "amount": 273.55,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 14
+  },
+  {
+    "id": 134,
+    "reference": "MV-000134",
+    "occurred_at": "2026-01-20",
+    "amount": 48.54,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 287,
+    "reference": "MV-000287",
+    "occurred_at": "2026-01-20",
+    "amount": 2560.34,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 3
+  },
+  {
+    "id": 184,
+    "reference": "MV-000184",
+    "occurred_at": "2026-01-21",
+    "amount": 6872.04,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 18
+  },
+  {
+    "id": 273,
+    "reference": "MV-000273",
+    "occurred_at": "2026-01-21",
+    "amount": 15.34,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 10
+  },
+  {
+    "id": 177,
+    "reference": "MV-000177",
+    "occurred_at": "2026-01-22",
+    "amount": 121.85,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 324,
+    "reference": "MV-000324",
+    "occurred_at": "2026-01-22",
+    "amount": 12.46,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 20
+  },
+  {
+    "id": 210,
+    "reference": "MV-000210",
+    "occurred_at": "2026-01-25",
+    "amount": 1110.45,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 15
+  },
+  {
+    "id": 312,
+    "reference": "MV-000312",
+    "occurred_at": "2026-01-26",
+    "amount": 4464.38,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 2
+  },
+  {
+    "id": 317,
+    "reference": "MV-000317",
+    "occurred_at": "2026-01-26",
+    "amount": 164.17,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 20
+  },
+  {
+    "id": 352,
+    "reference": "MV-000352",
+    "occurred_at": "2026-01-27",
+    "amount": 365.17,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 5
+  },
+  {
+    "id": 323,
+    "reference": "MV-000323",
+    "occurred_at": "2026-01-28",
+    "amount": 4186.22,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 3
+  },
+  {
+    "id": 173,
+    "reference": "MV-000173",
+    "occurred_at": "2026-01-29",
+    "amount": 5555.03,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 15
+  },
+  {
+    "id": 188,
+    "reference": "MV-000188",
+    "occurred_at": "2026-01-30",
+    "amount": 847.68,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 6
+  },
+  {
+    "id": 329,
+    "reference": "MV-000329",
+    "occurred_at": "2026-01-30",
+    "amount": 7450.06,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 368,
+    "reference": "MV-000368",
+    "occurred_at": "2026-01-30",
+    "amount": 23.64,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 17
+  },
+  {
+    "id": 315,
+    "reference": "MV-000315",
+    "occurred_at": "2026-01-31",
+    "amount": 350.58,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 13
+  },
+  {
+    "id": 33,
+    "reference": "MV-000033",
+    "occurred_at": "2026-02-01",
+    "amount": 943.88,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 54,
+    "reference": "MV-000054",
+    "occurred_at": "2026-02-01",
+    "amount": 2205.92,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 16
+  },
+  {
+    "id": 137,
+    "reference": "MV-000137",
+    "occurred_at": "2026-02-01",
+    "amount": 6676.08,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 8
+  },
+  {
+    "id": 270,
+    "reference": "MV-000270",
+    "occurred_at": "2026-02-03",
+    "amount": 181.8,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 11
+  },
+  {
+    "id": 219,
+    "reference": "MV-000219",
+    "occurred_at": "2026-02-05",
+    "amount": 94.28,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 15
+  },
+  {
+    "id": 217,
+    "reference": "MV-000217",
+    "occurred_at": "2026-02-06",
+    "amount": 3425.35,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 10
+  },
+  {
+    "id": 6,
+    "reference": "MV-000006",
+    "occurred_at": "2026-02-07",
+    "amount": 12.07,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 18
+  },
+  {
+    "id": 7,
+    "reference": "MV-000007",
+    "occurred_at": "2026-02-08",
+    "amount": 76.36,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 20
+  },
+  {
+    "id": 330,
+    "reference": "MV-000330",
+    "occurred_at": "2026-02-08",
+    "amount": 43.36,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 115,
+    "reference": "MV-000115",
+    "occurred_at": "2026-02-09",
+    "amount": 29.73,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 16
+  },
+  {
+    "id": 121,
+    "reference": "MV-000121",
+    "occurred_at": "2026-02-10",
+    "amount": 291.47,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 4
+  },
+  {
+    "id": 62,
+    "reference": "MV-000062",
+    "occurred_at": "2026-02-11",
+    "amount": 665.39,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 318,
+    "reference": "MV-000318",
+    "occurred_at": "2026-02-11",
+    "amount": 76.31,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 398,
+    "reference": "MV-000398",
+    "occurred_at": "2026-02-12",
+    "amount": 11.89,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 282,
+    "reference": "MV-000282",
+    "occurred_at": "2026-02-13",
+    "amount": 589.28,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 7
+  },
+  {
+    "id": 364,
+    "reference": "MV-000364",
+    "occurred_at": "2026-02-13",
+    "amount": 3860.23,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 21,
+    "reference": "MV-000021",
+    "occurred_at": "2026-02-15",
+    "amount": 1006.36,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 374,
+    "reference": "MV-000374",
+    "occurred_at": "2026-02-16",
+    "amount": 55.41,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 19
+  },
+  {
+    "id": 183,
+    "reference": "MV-000183",
+    "occurred_at": "2026-02-17",
+    "amount": 198.22,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 16
+  },
+  {
+    "id": 74,
+    "reference": "MV-000074",
+    "occurred_at": "2026-02-18",
+    "amount": 29.39,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 17
+  },
+  {
+    "id": 325,
+    "reference": "MV-000325",
+    "occurred_at": "2026-02-18",
+    "amount": 851.23,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 88,
+    "reference": "MV-000088",
+    "occurred_at": "2026-02-20",
+    "amount": 1809.59,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 1
+  },
+  {
+    "id": 232,
+    "reference": "MV-000232",
+    "occurred_at": "2026-02-22",
+    "amount": 706.46,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 4
+  },
+  {
+    "id": 355,
+    "reference": "MV-000355",
+    "occurred_at": "2026-02-22",
+    "amount": 3113.76,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "utilities",
+    "quantity": 12
+  },
+  {
+    "id": 245,
+    "reference": "MV-000245",
+    "occurred_at": "2026-02-23",
+    "amount": 1096.31,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 20
+  },
+  {
+    "id": 335,
+    "reference": "MV-000335",
+    "occurred_at": "2026-02-23",
+    "amount": 2008.93,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 11
+  },
+  {
+    "id": 224,
+    "reference": "MV-000224",
+    "occurred_at": "2026-02-25",
+    "amount": 93.37,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 7
+  },
+  {
+    "id": 259,
+    "reference": "MV-000259",
+    "occurred_at": "2026-02-25",
+    "amount": 5809.25,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 7
+  },
+  {
+    "id": 149,
+    "reference": "MV-000149",
+    "occurred_at": "2026-02-26",
+    "amount": 1574.51,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 6
+  },
+  {
+    "id": 31,
+    "reference": "MV-000031",
+    "occurred_at": "2026-02-27",
+    "amount": 4000.76,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 322,
+    "reference": "MV-000322",
+    "occurred_at": "2026-02-27",
+    "amount": 42.88,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 1
+  },
+  {
+    "id": 71,
+    "reference": "MV-000071",
+    "occurred_at": "2026-02-28",
+    "amount": 699.88,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 14
+  },
+  {
+    "id": 319,
+    "reference": "MV-000319",
+    "occurred_at": "2026-02-28",
+    "amount": 119.57,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 14
+  },
+  {
+    "id": 387,
+    "reference": "MV-000387",
+    "occurred_at": "2026-03-04",
+    "amount": 319.1,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 4,
+    "reference": "MV-000004",
+    "occurred_at": "2026-03-06",
+    "amount": 5895.24,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 15
+  },
+  {
+    "id": 197,
+    "reference": "MV-000197",
+    "occurred_at": "2026-03-06",
+    "amount": 76.6,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 19
+  },
+  {
+    "id": 395,
+    "reference": "MV-000395",
+    "occurred_at": "2026-03-06",
+    "amount": 1404.94,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 8
+  },
+  {
+    "id": 77,
+    "reference": "MV-000077",
+    "occurred_at": "2026-03-07",
+    "amount": 5723.91,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 285,
+    "reference": "MV-000285",
+    "occurred_at": "2026-03-07",
+    "amount": 466.63,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 11
+  },
+  {
+    "id": 327,
+    "reference": "MV-000327",
+    "occurred_at": "2026-03-07",
+    "amount": 22.63,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 18
+  },
+  {
+    "id": 345,
+    "reference": "MV-000345",
+    "occurred_at": "2026-03-07",
+    "amount": 17.91,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 14
+  },
+  {
+    "id": 126,
+    "reference": "MV-000126",
+    "occurred_at": "2026-03-08",
+    "amount": 18.54,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 11
+  },
+  {
+    "id": 79,
+    "reference": "MV-000079",
+    "occurred_at": "2026-03-09",
+    "amount": 451.59,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 17
+  },
+  {
+    "id": 103,
+    "reference": "MV-000103",
+    "occurred_at": "2026-03-09",
+    "amount": 52.87,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 226,
+    "reference": "MV-000226",
+    "occurred_at": "2026-03-17",
+    "amount": 3028.61,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 2
+  },
+  {
+    "id": 333,
+    "reference": "MV-000333",
+    "occurred_at": "2026-03-18",
+    "amount": 123.36,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 11
+  },
+  {
+    "id": 15,
+    "reference": "MV-000015",
+    "occurred_at": "2026-03-19",
+    "amount": 46.8,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 300,
+    "reference": "MV-000300",
+    "occurred_at": "2026-03-20",
+    "amount": 2098.2,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 20
+  },
+  {
+    "id": 283,
+    "reference": "MV-000283",
+    "occurred_at": "2026-03-23",
+    "amount": 5151.59,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 9
+  },
+  {
+    "id": 69,
+    "reference": "MV-000069",
+    "occurred_at": "2026-03-24",
+    "amount": 984.9,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 3
+  },
+  {
+    "id": 138,
+    "reference": "MV-000138",
+    "occurred_at": "2026-03-24",
+    "amount": 895.88,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 8
+  },
+  {
+    "id": 274,
+    "reference": "MV-000274",
+    "occurred_at": "2026-03-24",
+    "amount": 12.69,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 12
+  },
+  {
+    "id": 57,
+    "reference": "MV-000057",
+    "occurred_at": "2026-03-25",
+    "amount": 388.23,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 20
+  },
+  {
+    "id": 174,
+    "reference": "MV-000174",
+    "occurred_at": "2026-03-25",
+    "amount": 637.4,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 13
+  },
+  {
+    "id": 60,
+    "reference": "MV-000060",
+    "occurred_at": "2026-03-26",
+    "amount": 806.93,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 166,
+    "reference": "MV-000166",
+    "occurred_at": "2026-03-26",
+    "amount": 66.81,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 104,
+    "reference": "MV-000104",
+    "occurred_at": "2026-03-27",
+    "amount": 671.82,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 5
+  },
+  {
+    "id": 148,
+    "reference": "MV-000148",
+    "occurred_at": "2026-03-27",
+    "amount": 255.86,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 3
+  },
+  {
+    "id": 256,
+    "reference": "MV-000256",
+    "occurred_at": "2026-03-27",
+    "amount": 9531.13,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 275,
+    "reference": "MV-000275",
+    "occurred_at": "2026-03-28",
+    "amount": 4532.03,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 16
+  },
+  {
+    "id": 208,
+    "reference": "MV-000208",
+    "occurred_at": "2026-03-30",
+    "amount": 22.5,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "utilities",
+    "quantity": 17
+  },
+  {
+    "id": 135,
+    "reference": "MV-000135",
+    "occurred_at": "2026-03-31",
+    "amount": 1419.18,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 9
+  },
+  {
+    "id": 215,
+    "reference": "MV-000215",
+    "occurred_at": "2026-03-31",
+    "amount": 29.15,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 332,
+    "reference": "MV-000332",
+    "occurred_at": "2026-04-01",
+    "amount": 226.68,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 204,
+    "reference": "MV-000204",
+    "occurred_at": "2026-04-04",
+    "amount": 69.37,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 14
+  },
+  {
+    "id": 231,
+    "reference": "MV-000231",
+    "occurred_at": "2026-04-05",
+    "amount": 218.26,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 17
+  },
+  {
+    "id": 297,
+    "reference": "MV-000297",
+    "occurred_at": "2026-04-05",
+    "amount": 9272.26,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 7
+  },
+  {
+    "id": 250,
+    "reference": "MV-000250",
+    "occurred_at": "2026-04-06",
+    "amount": 6871.74,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 2
+  },
+  {
+    "id": 142,
+    "reference": "MV-000142",
+    "occurred_at": "2026-04-08",
+    "amount": 13.24,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 160,
+    "reference": "MV-000160",
+    "occurred_at": "2026-04-10",
+    "amount": 62.26,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 8
+  },
+  {
+    "id": 128,
+    "reference": "MV-000128",
+    "occurred_at": "2026-04-11",
+    "amount": 1641.17,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 342,
+    "reference": "MV-000342",
+    "occurred_at": "2026-04-11",
+    "amount": 29.23,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 20
+  },
+  {
+    "id": 347,
+    "reference": "MV-000347",
+    "occurred_at": "2026-04-11",
+    "amount": 86.56,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 7
+  },
+  {
+    "id": 394,
+    "reference": "MV-000394",
+    "occurred_at": "2026-04-12",
+    "amount": 10.88,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 9
+  },
+  {
+    "id": 118,
+    "reference": "MV-000118",
+    "occurred_at": "2026-04-13",
+    "amount": 21.1,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 23,
+    "reference": "MV-000023",
+    "occurred_at": "2026-04-14",
+    "amount": 32.94,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 12
+  },
+  {
+    "id": 218,
+    "reference": "MV-000218",
+    "occurred_at": "2026-04-14",
+    "amount": 2926.38,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 246,
+    "reference": "MV-000246",
+    "occurred_at": "2026-04-14",
+    "amount": 459.68,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 2
+  },
+  {
+    "id": 280,
+    "reference": "MV-000280",
+    "occurred_at": "2026-04-15",
+    "amount": 1879.41,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 20
+  },
+  {
+    "id": 301,
+    "reference": "MV-000301",
+    "occurred_at": "2026-04-15",
+    "amount": 775.09,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 5
+  },
+  {
+    "id": 68,
+    "reference": "MV-000068",
+    "occurred_at": "2026-04-16",
+    "amount": 5154.81,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 9,
+    "reference": "MV-000009",
+    "occurred_at": "2026-04-17",
+    "amount": 302.25,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 20
+  },
+  {
+    "id": 296,
+    "reference": "MV-000296",
+    "occurred_at": "2026-04-17",
+    "amount": 13.68,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "utilities",
+    "quantity": 3
+  },
+  {
+    "id": 163,
+    "reference": "MV-000163",
+    "occurred_at": "2026-04-18",
+    "amount": 130.75,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 186,
+    "reference": "MV-000186",
+    "occurred_at": "2026-04-18",
+    "amount": 2361.68,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 158,
+    "reference": "MV-000158",
+    "occurred_at": "2026-04-19",
+    "amount": 30.5,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 1,
+    "reference": "MV-000001",
+    "occurred_at": "2026-04-22",
+    "amount": 772.83,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 8
+  },
+  {
+    "id": 5,
+    "reference": "MV-000005",
+    "occurred_at": "2026-04-22",
+    "amount": 129.38,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 20
+  },
+  {
+    "id": 130,
+    "reference": "MV-000130",
+    "occurred_at": "2026-04-22",
+    "amount": 90.04,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 109,
+    "reference": "MV-000109",
+    "occurred_at": "2026-04-23",
+    "amount": 25.63,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 12
+  },
+  {
+    "id": 136,
+    "reference": "MV-000136",
+    "occurred_at": "2026-04-23",
+    "amount": 2246.56,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 13
+  },
+  {
+    "id": 58,
+    "reference": "MV-000058",
+    "occurred_at": "2026-04-25",
+    "amount": 9739.04,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 1
+  },
+  {
+    "id": 388,
+    "reference": "MV-000388",
+    "occurred_at": "2026-04-25",
+    "amount": 321.38,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 90,
+    "reference": "MV-000090",
+    "occurred_at": "2026-04-26",
+    "amount": 57.72,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 11
+  },
+  {
+    "id": 229,
+    "reference": "MV-000229",
+    "occurred_at": "2026-04-26",
+    "amount": 81.59,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 20
+  },
+  {
+    "id": 267,
+    "reference": "MV-000267",
+    "occurred_at": "2026-04-26",
+    "amount": 109.69,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 15
+  },
+  {
+    "id": 49,
+    "reference": "MV-000049",
+    "occurred_at": "2026-04-27",
+    "amount": 699.86,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 13
+  },
+  {
+    "id": 55,
+    "reference": "MV-000055",
+    "occurred_at": "2026-04-27",
+    "amount": 2365.72,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 18
+  },
+  {
+    "id": 399,
+    "reference": "MV-000399",
+    "occurred_at": "2026-04-27",
+    "amount": 46.76,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 185,
+    "reference": "MV-000185",
+    "occurred_at": "2026-05-01",
+    "amount": 971.69,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 276,
+    "reference": "MV-000276",
+    "occurred_at": "2026-05-02",
+    "amount": 1228.41,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 16
+  },
+  {
+    "id": 25,
+    "reference": "MV-000025",
+    "occurred_at": "2026-05-04",
+    "amount": 2320.43,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 5
+  },
+  {
+    "id": 376,
+    "reference": "MV-000376",
+    "occurred_at": "2026-05-05",
+    "amount": 32.17,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "utilities",
+    "quantity": 11
+  },
+  {
+    "id": 84,
+    "reference": "MV-000084",
+    "occurred_at": "2026-05-08",
+    "amount": 3036.33,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 154,
+    "reference": "MV-000154",
+    "occurred_at": "2026-05-08",
+    "amount": 1645.13,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 349,
+    "reference": "MV-000349",
+    "occurred_at": "2026-05-10",
+    "amount": 212.47,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 1
+  },
+  {
+    "id": 225,
+    "reference": "MV-000225",
+    "occurred_at": "2026-05-12",
+    "amount": 13.78,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 16
+  },
+  {
+    "id": 264,
+    "reference": "MV-000264",
+    "occurred_at": "2026-05-12",
+    "amount": 177.32,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 53,
+    "reference": "MV-000053",
+    "occurred_at": "2026-05-13",
+    "amount": 156.42,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 8
+  },
+  {
+    "id": 190,
+    "reference": "MV-000190",
+    "occurred_at": "2026-05-13",
+    "amount": 1770.88,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 353,
+    "reference": "MV-000353",
+    "occurred_at": "2026-05-15",
+    "amount": 56.3,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 11
+  },
+  {
+    "id": 8,
+    "reference": "MV-000008",
+    "occurred_at": "2026-05-17",
+    "amount": 4135.09,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 11
+  },
+  {
+    "id": 338,
+    "reference": "MV-000338",
+    "occurred_at": "2026-05-18",
+    "amount": 1679.56,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 17
+  },
+  {
+    "id": 150,
+    "reference": "MV-000150",
+    "occurred_at": "2026-05-19",
+    "amount": 385.98,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 20
+  },
+  {
+    "id": 180,
+    "reference": "MV-000180",
+    "occurred_at": "2026-05-20",
+    "amount": 6009.82,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 8
+  },
+  {
+    "id": 162,
+    "reference": "MV-000162",
+    "occurred_at": "2026-05-21",
+    "amount": 38.23,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 11
+  },
+  {
+    "id": 286,
+    "reference": "MV-000286",
+    "occurred_at": "2026-05-21",
+    "amount": 653.73,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 7
+  },
+  {
+    "id": 326,
+    "reference": "MV-000326",
+    "occurred_at": "2026-05-21",
+    "amount": 9831.67,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 2
+  },
+  {
+    "id": 298,
+    "reference": "MV-000298",
+    "occurred_at": "2026-05-23",
+    "amount": 1736.15,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 20
+  },
+  {
+    "id": 18,
+    "reference": "MV-000018",
+    "occurred_at": "2026-05-24",
+    "amount": 1994.65,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 233,
+    "reference": "MV-000233",
+    "occurred_at": "2026-05-24",
+    "amount": 4990.45,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 9
+  },
+  {
+    "id": 249,
+    "reference": "MV-000249",
+    "occurred_at": "2026-05-27",
+    "amount": 2298.45,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 9
+  },
+  {
+    "id": 379,
+    "reference": "MV-000379",
+    "occurred_at": "2026-05-28",
+    "amount": 24.07,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 11
+  },
+  {
+    "id": 340,
+    "reference": "MV-000340",
+    "occurred_at": "2026-05-29",
+    "amount": 20.85,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 14
+  },
+  {
+    "id": 307,
+    "reference": "MV-000307",
+    "occurred_at": "2026-05-30",
+    "amount": 19.65,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 12,
+    "reference": "MV-000012",
+    "occurred_at": "2026-05-31",
+    "amount": 16.67,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "utilities",
+    "quantity": 14
+  },
+  {
+    "id": 72,
+    "reference": "MV-000072",
+    "occurred_at": "2026-05-31",
+    "amount": 778.34,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 4
+  },
+  {
+    "id": 295,
+    "reference": "MV-000295",
+    "occurred_at": "2026-05-31",
+    "amount": 95.14,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 13
+  },
+  {
+    "id": 36,
+    "reference": "MV-000036",
+    "occurred_at": "2026-06-01",
+    "amount": 13.73,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 17
+  },
+  {
+    "id": 202,
+    "reference": "MV-000202",
+    "occurred_at": "2026-06-02",
+    "amount": 2639.92,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 11
+  },
+  {
+    "id": 82,
+    "reference": "MV-000082",
+    "occurred_at": "2026-06-06",
+    "amount": 8322.6,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 10
+  },
+  {
+    "id": 372,
+    "reference": "MV-000372",
+    "occurred_at": "2026-06-06",
+    "amount": 964.53,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 2
+  },
+  {
+    "id": 19,
+    "reference": "MV-000019",
+    "occurred_at": "2026-06-08",
+    "amount": 3912.72,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 304,
+    "reference": "MV-000304",
+    "occurred_at": "2026-06-08",
+    "amount": 3206.8,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 61,
+    "reference": "MV-000061",
+    "occurred_at": "2026-06-09",
+    "amount": 123.95,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 3
+  },
+  {
+    "id": 277,
+    "reference": "MV-000277",
+    "occurred_at": "2026-06-09",
+    "amount": 426.39,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 6
+  },
+  {
+    "id": 396,
+    "reference": "MV-000396",
+    "occurred_at": "2026-06-10",
+    "amount": 48.9,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "utilities",
+    "quantity": 13
+  },
+  {
+    "id": 363,
+    "reference": "MV-000363",
+    "occurred_at": "2026-06-12",
+    "amount": 14.01,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 5
+  },
+  {
+    "id": 3,
+    "reference": "MV-000003",
+    "occurred_at": "2026-06-13",
+    "amount": 5667.38,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 9
+  },
+  {
+    "id": 239,
+    "reference": "MV-000239",
+    "occurred_at": "2026-06-14",
+    "amount": 8103.51,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 6
+  },
+  {
+    "id": 302,
+    "reference": "MV-000302",
+    "occurred_at": "2026-06-14",
+    "amount": 25.4,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 2
+  },
+  {
+    "id": 41,
+    "reference": "MV-000041",
+    "occurred_at": "2026-06-15",
+    "amount": 720.42,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 13
+  },
+  {
+    "id": 299,
+    "reference": "MV-000299",
+    "occurred_at": "2026-06-15",
+    "amount": 10.21,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 12
+  },
+  {
+    "id": 255,
+    "reference": "MV-000255",
+    "occurred_at": "2026-06-16",
+    "amount": 33.92,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 18
+  },
+  {
+    "id": 308,
+    "reference": "MV-000308",
+    "occurred_at": "2026-06-16",
+    "amount": 348.59,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 7
+  },
+  {
+    "id": 66,
+    "reference": "MV-000066",
+    "occurred_at": "2026-06-19",
+    "amount": 2031.78,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 4
+  },
+  {
+    "id": 230,
+    "reference": "MV-000230",
+    "occurred_at": "2026-06-21",
+    "amount": 2241.56,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 2
+  },
+  {
+    "id": 258,
+    "reference": "MV-000258",
+    "occurred_at": "2026-06-21",
+    "amount": 446.84,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 16
+  },
+  {
+    "id": 358,
+    "reference": "MV-000358",
+    "occurred_at": "2026-06-21",
+    "amount": 2024.04,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 2
+  },
+  {
+    "id": 144,
+    "reference": "MV-000144",
+    "occurred_at": "2026-06-23",
+    "amount": 281.22,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 8
+  },
+  {
+    "id": 76,
+    "reference": "MV-000076",
+    "occurred_at": "2026-06-25",
+    "amount": 2328.93,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 1
+  },
+  {
+    "id": 124,
+    "reference": "MV-000124",
+    "occurred_at": "2026-06-25",
+    "amount": 665.87,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 13
+  },
+  {
+    "id": 91,
+    "reference": "MV-000091",
+    "occurred_at": "2026-06-26",
+    "amount": 160.01,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 7
+  },
+  {
+    "id": 339,
+    "reference": "MV-000339",
+    "occurred_at": "2026-06-26",
+    "amount": 11.7,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 14
+  },
+  {
+    "id": 35,
+    "reference": "MV-000035",
+    "occurred_at": "2026-06-27",
+    "amount": 19.07,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 16
+  },
+  {
+    "id": 290,
+    "reference": "MV-000290",
+    "occurred_at": "2026-06-27",
+    "amount": 2016.9,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 111,
+    "reference": "MV-000111",
+    "occurred_at": "2026-06-29",
+    "amount": 21.61,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 1
+  },
+  {
+    "id": 260,
+    "reference": "MV-000260",
+    "occurred_at": "2026-07-01",
+    "amount": 286.28,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 321,
+    "reference": "MV-000321",
+    "occurred_at": "2026-07-03",
+    "amount": 444.53,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "utilities",
+    "quantity": 19
+  },
+  {
+    "id": 113,
+    "reference": "MV-000113",
+    "occurred_at": "2026-07-06",
+    "amount": 800.39,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 10
+  },
+  {
+    "id": 133,
+    "reference": "MV-000133",
+    "occurred_at": "2026-07-06",
+    "amount": 10.94,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 200,
+    "reference": "MV-000200",
+    "occurred_at": "2026-07-06",
+    "amount": 239.68,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 14
+  },
+  {
+    "id": 313,
+    "reference": "MV-000313",
+    "occurred_at": "2026-07-06",
+    "amount": 370.79,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 18
+  },
+  {
+    "id": 309,
+    "reference": "MV-000309",
+    "occurred_at": "2026-07-07",
+    "amount": 3476.37,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 254,
+    "reference": "MV-000254",
+    "occurred_at": "2026-07-08",
+    "amount": 4731.8,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 9
+  },
+  {
+    "id": 223,
+    "reference": "MV-000223",
+    "occurred_at": "2026-07-09",
+    "amount": 1312.45,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 16
+  },
+  {
+    "id": 48,
+    "reference": "MV-000048",
+    "occurred_at": "2026-07-11",
+    "amount": 2850.54,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 9
+  },
+  {
+    "id": 291,
+    "reference": "MV-000291",
+    "occurred_at": "2026-07-14",
+    "amount": 135.32,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 18
+  },
+  {
+    "id": 125,
+    "reference": "MV-000125",
+    "occurred_at": "2026-07-16",
+    "amount": 103.18,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 14
+  },
+  {
+    "id": 344,
+    "reference": "MV-000344",
+    "occurred_at": "2026-07-16",
+    "amount": 11.16,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 18
+  },
+  {
+    "id": 81,
+    "reference": "MV-000081",
+    "occurred_at": "2026-07-17",
+    "amount": 901.85,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 75,
+    "reference": "MV-000075",
+    "occurred_at": "2026-07-19",
+    "amount": 581.76,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 2
+  },
+  {
+    "id": 268,
+    "reference": "MV-000268",
+    "occurred_at": "2026-07-19",
+    "amount": 597.95,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 15
+  },
+  {
+    "id": 237,
+    "reference": "MV-000237",
+    "occurred_at": "2026-07-24",
+    "amount": 32.79,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 147,
+    "reference": "MV-000147",
+    "occurred_at": "2026-07-25",
+    "amount": 7953.73,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 8
+  },
+  {
+    "id": 334,
+    "reference": "MV-000334",
+    "occurred_at": "2026-07-27",
+    "amount": 1444.82,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 46,
+    "reference": "MV-000046",
+    "occurred_at": "2026-07-29",
+    "amount": 12.47,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 222,
+    "reference": "MV-000222",
+    "occurred_at": "2026-07-29",
+    "amount": 297.14,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 18
+  },
+  {
+    "id": 17,
+    "reference": "MV-000017",
+    "occurred_at": "2026-07-30",
+    "amount": 10.3,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 20
+  },
+  {
+    "id": 153,
+    "reference": "MV-000153",
+    "occurred_at": "2026-07-31",
+    "amount": 312.83,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 2
+  },
+  {
+    "id": 196,
+    "reference": "MV-000196",
+    "occurred_at": "2026-07-31",
+    "amount": 166.33,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 18
+  },
+  {
+    "id": 70,
+    "reference": "MV-000070",
+    "occurred_at": "2026-08-01",
+    "amount": 2582.96,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 13
+  },
+  {
+    "id": 211,
+    "reference": "MV-000211",
+    "occurred_at": "2026-08-01",
+    "amount": 17.08,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 6
+  },
+  {
+    "id": 365,
+    "reference": "MV-000365",
+    "occurred_at": "2026-08-01",
+    "amount": 14.42,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 6
+  },
+  {
+    "id": 244,
+    "reference": "MV-000244",
+    "occurred_at": "2026-08-02",
+    "amount": 1718.24,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 1
+  },
+  {
+    "id": 269,
+    "reference": "MV-000269",
+    "occurred_at": "2026-08-02",
+    "amount": 5524.89,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 10
+  },
+  {
+    "id": 39,
+    "reference": "MV-000039",
+    "occurred_at": "2026-08-04",
+    "amount": 4719.42,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 12
+  },
+  {
+    "id": 238,
+    "reference": "MV-000238",
+    "occurred_at": "2026-08-05",
+    "amount": 43.27,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "utilities",
+    "quantity": 15
+  },
+  {
+    "id": 385,
+    "reference": "MV-000385",
+    "occurred_at": "2026-08-05",
+    "amount": 1926.26,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 10
+  },
+  {
+    "id": 24,
+    "reference": "MV-000024",
+    "occurred_at": "2026-08-06",
+    "amount": 1344.33,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 9
+  },
+  {
+    "id": 179,
+    "reference": "MV-000179",
+    "occurred_at": "2026-08-06",
+    "amount": 7115.75,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 6
+  },
+  {
+    "id": 146,
+    "reference": "MV-000146",
+    "occurred_at": "2026-08-08",
+    "amount": 70.2,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 15
+  },
+  {
+    "id": 265,
+    "reference": "MV-000265",
+    "occurred_at": "2026-08-10",
+    "amount": 180.41,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 8
+  },
+  {
+    "id": 67,
+    "reference": "MV-000067",
+    "occurred_at": "2026-08-13",
+    "amount": 62.01,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 7
+  },
+  {
+    "id": 117,
+    "reference": "MV-000117",
+    "occurred_at": "2026-08-13",
+    "amount": 170.46,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 14
+  },
+  {
+    "id": 366,
+    "reference": "MV-000366",
+    "occurred_at": "2026-08-15",
+    "amount": 19.02,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 5
+  },
+  {
+    "id": 157,
+    "reference": "MV-000157",
+    "occurred_at": "2026-08-16",
+    "amount": 35.43,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 15
+  },
+  {
+    "id": 181,
+    "reference": "MV-000181",
+    "occurred_at": "2026-08-16",
+    "amount": 14.31,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 18
+  },
+  {
+    "id": 85,
+    "reference": "MV-000085",
+    "occurred_at": "2026-08-17",
+    "amount": 97.19,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 303,
+    "reference": "MV-000303",
+    "occurred_at": "2026-08-17",
+    "amount": 286.94,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 12
+  },
+  {
+    "id": 362,
+    "reference": "MV-000362",
+    "occurred_at": "2026-08-20",
+    "amount": 2444.41,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 20
+  },
+  {
+    "id": 242,
+    "reference": "MV-000242",
+    "occurred_at": "2026-08-22",
+    "amount": 93.22,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 3
+  },
+  {
+    "id": 42,
+    "reference": "MV-000042",
+    "occurred_at": "2026-08-24",
+    "amount": 141.38,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 9
+  },
+  {
+    "id": 152,
+    "reference": "MV-000152",
+    "occurred_at": "2026-08-24",
+    "amount": 23.63,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 263,
+    "reference": "MV-000263",
+    "occurred_at": "2026-08-24",
+    "amount": 2262.27,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 52,
+    "reference": "MV-000052",
+    "occurred_at": "2026-08-25",
+    "amount": 175.77,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 10
+  },
+  {
+    "id": 159,
+    "reference": "MV-000159",
+    "occurred_at": "2026-08-25",
+    "amount": 418.29,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 17
+  },
+  {
+    "id": 306,
+    "reference": "MV-000306",
+    "occurred_at": "2026-08-25",
+    "amount": 21.2,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 9
+  },
+  {
+    "id": 373,
+    "reference": "MV-000373",
+    "occurred_at": "2026-08-25",
+    "amount": 335.85,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 14
+  },
+  {
+    "id": 397,
+    "reference": "MV-000397",
+    "occurred_at": "2026-08-25",
+    "amount": 5981.73,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 1
+  },
+  {
+    "id": 11,
+    "reference": "MV-000011",
+    "occurred_at": "2026-08-26",
+    "amount": 9331.18,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 7
+  },
+  {
+    "id": 22,
+    "reference": "MV-000022",
+    "occurred_at": "2026-08-28",
+    "amount": 3241.95,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 73,
+    "reference": "MV-000073",
+    "occurred_at": "2026-08-28",
+    "amount": 5999.53,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 18
+  },
+  {
+    "id": 168,
+    "reference": "MV-000168",
+    "occurred_at": "2026-08-28",
+    "amount": 38.12,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 17
+  },
+  {
+    "id": 253,
+    "reference": "MV-000253",
+    "occurred_at": "2026-08-28",
+    "amount": 858,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 294,
+    "reference": "MV-000294",
+    "occurred_at": "2026-08-29",
+    "amount": 3852.61,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 375,
+    "reference": "MV-000375",
+    "occurred_at": "2026-08-29",
+    "amount": 81.31,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "travel",
+    "quantity": 3
+  },
+  {
+    "id": 389,
+    "reference": "MV-000389",
+    "occurred_at": "2026-08-30",
+    "amount": 860.77,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 16
+  },
+  {
+    "id": 37,
+    "reference": "MV-000037",
+    "occurred_at": "2026-08-31",
+    "amount": 78.48,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "rent",
+    "quantity": 6
+  },
+  {
+    "id": 192,
+    "reference": "MV-000192",
+    "occurred_at": "2026-08-31",
+    "amount": 5357.77,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 212,
+    "reference": "MV-000212",
+    "occurred_at": "2026-09-01",
+    "amount": 409.01,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 257,
+    "reference": "MV-000257",
+    "occurred_at": "2026-09-02",
+    "amount": 20.36,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 3
+  },
+  {
+    "id": 281,
+    "reference": "MV-000281",
+    "occurred_at": "2026-09-02",
+    "amount": 174.03,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 78,
+    "reference": "MV-000078",
+    "occurred_at": "2026-09-03",
+    "amount": 46.06,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 3
+  },
+  {
+    "id": 284,
+    "reference": "MV-000284",
+    "occurred_at": "2026-09-03",
+    "amount": 1106.34,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 17
+  },
+  {
+    "id": 14,
+    "reference": "MV-000014",
+    "occurred_at": "2026-09-04",
+    "amount": 6253.35,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 19
+  },
+  {
+    "id": 213,
+    "reference": "MV-000213",
+    "occurred_at": "2026-09-04",
+    "amount": 13.21,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 292,
+    "reference": "MV-000292",
+    "occurred_at": "2026-09-04",
+    "amount": 463.28,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 351,
+    "reference": "MV-000351",
+    "occurred_at": "2026-09-06",
+    "amount": 532.27,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 86,
+    "reference": "MV-000086",
+    "occurred_at": "2026-09-10",
+    "amount": 202.33,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 194,
+    "reference": "MV-000194",
+    "occurred_at": "2026-09-12",
+    "amount": 134.82,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 3
+  },
+  {
+    "id": 227,
+    "reference": "MV-000227",
+    "occurred_at": "2026-09-12",
+    "amount": 7592.91,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 12
+  },
+  {
+    "id": 193,
+    "reference": "MV-000193",
+    "occurred_at": "2026-09-13",
+    "amount": 5442.06,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 17
+  },
+  {
+    "id": 209,
+    "reference": "MV-000209",
+    "occurred_at": "2026-09-13",
+    "amount": 3102.06,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 16
+  },
+  {
+    "id": 13,
+    "reference": "MV-000013",
+    "occurred_at": "2026-09-14",
+    "amount": 73.47,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 20,
+    "reference": "MV-000020",
+    "occurred_at": "2026-09-15",
+    "amount": 242.6,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 83,
+    "reference": "MV-000083",
+    "occurred_at": "2026-09-15",
+    "amount": 18.03,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 203,
+    "reference": "MV-000203",
+    "occurred_at": "2026-09-16",
+    "amount": 19.36,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 10
+  },
+  {
+    "id": 272,
+    "reference": "MV-000272",
+    "occurred_at": "2026-09-17",
+    "amount": 106.1,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 20
+  },
+  {
+    "id": 107,
+    "reference": "MV-000107",
+    "occurred_at": "2026-09-18",
+    "amount": 379.11,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "services",
+    "quantity": 4
+  },
+  {
+    "id": 343,
+    "reference": "MV-000343",
+    "occurred_at": "2026-09-18",
+    "amount": 291.9,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "travel",
+    "quantity": 16
+  },
+  {
+    "id": 28,
+    "reference": "MV-000028",
+    "occurred_at": "2026-09-19",
+    "amount": 69.68,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 5
+  },
+  {
+    "id": 45,
+    "reference": "MV-000045",
+    "occurred_at": "2026-09-19",
+    "amount": 25.76,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 5
+  },
+  {
+    "id": 51,
+    "reference": "MV-000051",
+    "occurred_at": "2026-09-21",
+    "amount": 18.33,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 4
+  },
+  {
+    "id": 175,
+    "reference": "MV-000175",
+    "occurred_at": "2026-09-21",
+    "amount": 14.67,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 114,
+    "reference": "MV-000114",
+    "occurred_at": "2026-09-22",
+    "amount": 2805.76,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 1
+  },
+  {
+    "id": 40,
+    "reference": "MV-000040",
+    "occurred_at": "2026-09-24",
+    "amount": 961,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 7
+  },
+  {
+    "id": 105,
+    "reference": "MV-000105",
+    "occurred_at": "2026-09-24",
+    "amount": 383.01,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "utilities",
+    "quantity": 3
+  },
+  {
+    "id": 247,
+    "reference": "MV-000247",
+    "occurred_at": "2026-09-24",
+    "amount": 27.71,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 3
+  },
+  {
+    "id": 16,
+    "reference": "MV-000016",
+    "occurred_at": "2026-09-26",
+    "amount": 219.06,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "rent",
+    "quantity": 9
+  },
+  {
+    "id": 120,
+    "reference": "MV-000120",
+    "occurred_at": "2026-09-30",
+    "amount": 15.92,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 5
+  },
+  {
+    "id": 189,
+    "reference": "MV-000189",
+    "occurred_at": "2026-10-03",
+    "amount": 2373.69,
+    "currency": "EUR",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 7
+  },
+  {
+    "id": 320,
+    "reference": "MV-000320",
+    "occurred_at": "2026-10-03",
+    "amount": 36.89,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 17
+  },
+  {
+    "id": 348,
+    "reference": "MV-000348",
+    "occurred_at": "2026-10-03",
+    "amount": 109.65,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 16
+  },
+  {
+    "id": 182,
+    "reference": "MV-000182",
+    "occurred_at": "2026-10-04",
+    "amount": 14.25,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 7
+  },
+  {
+    "id": 278,
+    "reference": "MV-000278",
+    "occurred_at": "2026-10-04",
+    "amount": 10.33,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 356,
+    "reference": "MV-000356",
+    "occurred_at": "2026-10-05",
+    "amount": 2178.52,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 15
+  },
+  {
+    "id": 165,
+    "reference": "MV-000165",
+    "occurred_at": "2026-10-07",
+    "amount": 822.73,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 216,
+    "reference": "MV-000216",
+    "occurred_at": "2026-10-08",
+    "amount": 4101.51,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 2
+  },
+  {
+    "id": 94,
+    "reference": "MV-000094",
+    "occurred_at": "2026-10-09",
+    "amount": 37.92,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 9
+  },
+  {
+    "id": 360,
+    "reference": "MV-000360",
+    "occurred_at": "2026-10-09",
+    "amount": 6876.86,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "utilities",
+    "quantity": 13
+  },
+  {
+    "id": 367,
+    "reference": "MV-000367",
+    "occurred_at": "2026-10-09",
+    "amount": 963.6,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 17
+  },
+  {
+    "id": 32,
+    "reference": "MV-000032",
+    "occurred_at": "2026-10-10",
+    "amount": 3816.92,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 12
+  },
+  {
+    "id": 390,
+    "reference": "MV-000390",
+    "occurred_at": "2026-10-10",
+    "amount": 4067.64,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 15
+  },
+  {
+    "id": 131,
+    "reference": "MV-000131",
+    "occurred_at": "2026-10-11",
+    "amount": 30.17,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 19
+  },
+  {
+    "id": 205,
+    "reference": "MV-000205",
+    "occurred_at": "2026-10-11",
+    "amount": 277.58,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 369,
+    "reference": "MV-000369",
+    "occurred_at": "2026-10-13",
+    "amount": 741.79,
+    "currency": "EUR",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 11
+  },
+  {
+    "id": 187,
+    "reference": "MV-000187",
+    "occurred_at": "2026-10-14",
+    "amount": 283.82,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 11
+  },
+  {
+    "id": 382,
+    "reference": "MV-000382",
+    "occurred_at": "2026-10-14",
+    "amount": 33.78,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 122,
+    "reference": "MV-000122",
+    "occurred_at": "2026-10-16",
+    "amount": 449.54,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 357,
+    "reference": "MV-000357",
+    "occurred_at": "2026-10-17",
+    "amount": 41.85,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 16
+  },
+  {
+    "id": 243,
+    "reference": "MV-000243",
+    "occurred_at": "2026-10-20",
+    "amount": 680.07,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 341,
+    "reference": "MV-000341",
+    "occurred_at": "2026-10-20",
+    "amount": 168.15,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 12
+  },
+  {
+    "id": 191,
+    "reference": "MV-000191",
+    "occurred_at": "2026-10-21",
+    "amount": 22.16,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 9
+  },
+  {
+    "id": 169,
+    "reference": "MV-000169",
+    "occurred_at": "2026-10-22",
+    "amount": 791.98,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 7
+  },
+  {
+    "id": 279,
+    "reference": "MV-000279",
+    "occurred_at": "2026-10-23",
+    "amount": 6811.57,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 18
+  },
+  {
+    "id": 29,
+    "reference": "MV-000029",
+    "occurred_at": "2026-10-24",
+    "amount": 268,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "travel",
+    "quantity": 6
+  },
+  {
+    "id": 361,
+    "reference": "MV-000361",
+    "occurred_at": "2026-10-25",
+    "amount": 382.04,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 12
+  },
+  {
+    "id": 112,
+    "reference": "MV-000112",
+    "occurred_at": "2026-10-26",
+    "amount": 78.54,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 336,
+    "reference": "MV-000336",
+    "occurred_at": "2026-10-27",
+    "amount": 3028.44,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 15
+  },
+  {
+    "id": 170,
+    "reference": "MV-000170",
+    "occurred_at": "2026-10-28",
+    "amount": 1045.5,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 337,
+    "reference": "MV-000337",
+    "occurred_at": "2026-10-28",
+    "amount": 9561.2,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 6
+  },
+  {
+    "id": 381,
+    "reference": "MV-000381",
+    "occurred_at": "2026-10-29",
+    "amount": 220.83,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 59,
+    "reference": "MV-000059",
+    "occurred_at": "2026-10-31",
+    "amount": 39.22,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 101,
+    "reference": "MV-000101",
+    "occurred_at": "2026-10-31",
+    "amount": 2251.14,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 13
+  },
+  {
+    "id": 220,
+    "reference": "MV-000220",
+    "occurred_at": "2026-11-02",
+    "amount": 19.4,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "services",
+    "quantity": 15
+  },
+  {
+    "id": 43,
+    "reference": "MV-000043",
+    "occurred_at": "2026-11-03",
+    "amount": 6954.94,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "supplies",
+    "quantity": 7
+  },
+  {
+    "id": 127,
+    "reference": "MV-000127",
+    "occurred_at": "2026-11-03",
+    "amount": 70.22,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "services",
+    "quantity": 18
+  },
+  {
+    "id": 195,
+    "reference": "MV-000195",
+    "occurred_at": "2026-11-03",
+    "amount": 170.29,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 2
+  },
+  {
+    "id": 248,
+    "reference": "MV-000248",
+    "occurred_at": "2026-11-04",
+    "amount": 867.65,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "utilities",
+    "quantity": 4
+  },
+  {
+    "id": 10,
+    "reference": "MV-000010",
+    "occurred_at": "2026-11-05",
+    "amount": 12.83,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 17
+  },
+  {
+    "id": 143,
+    "reference": "MV-000143",
+    "occurred_at": "2026-11-05",
+    "amount": 321.56,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 15
+  },
+  {
+    "id": 271,
+    "reference": "MV-000271",
+    "occurred_at": "2026-11-09",
+    "amount": 542.52,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 6
+  },
+  {
+    "id": 378,
+    "reference": "MV-000378",
+    "occurred_at": "2026-11-13",
+    "amount": 1769.38,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 3
+  },
+  {
+    "id": 288,
+    "reference": "MV-000288",
+    "occurred_at": "2026-11-14",
+    "amount": 687.59,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 206,
+    "reference": "MV-000206",
+    "occurred_at": "2026-11-15",
+    "amount": 4290.43,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 14
+  },
+  {
+    "id": 93,
+    "reference": "MV-000093",
+    "occurred_at": "2026-11-16",
+    "amount": 26.39,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 176,
+    "reference": "MV-000176",
+    "occurred_at": "2026-11-16",
+    "amount": 18.05,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 20
+  },
+  {
+    "id": 240,
+    "reference": "MV-000240",
+    "occurred_at": "2026-11-17",
+    "amount": 1031.56,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 15
+  },
+  {
+    "id": 261,
+    "reference": "MV-000261",
+    "occurred_at": "2026-11-17",
+    "amount": 40.44,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 89,
+    "reference": "MV-000089",
+    "occurred_at": "2026-11-18",
+    "amount": 5565.05,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 12
+  },
+  {
+    "id": 161,
+    "reference": "MV-000161",
+    "occurred_at": "2026-11-18",
+    "amount": 758.89,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "utilities",
+    "quantity": 2
+  },
+  {
+    "id": 199,
+    "reference": "MV-000199",
+    "occurred_at": "2026-11-20",
+    "amount": 21.82,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 2
+  },
+  {
+    "id": 384,
+    "reference": "MV-000384",
+    "occurred_at": "2026-11-20",
+    "amount": 5567.28,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 15
+  },
+  {
+    "id": 56,
+    "reference": "MV-000056",
+    "occurred_at": "2026-11-21",
+    "amount": 71.96,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 9
+  },
+  {
+    "id": 266,
+    "reference": "MV-000266",
+    "occurred_at": "2026-11-21",
+    "amount": 525.29,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 1
+  },
+  {
+    "id": 141,
+    "reference": "MV-000141",
+    "occurred_at": "2026-11-22",
+    "amount": 467.86,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 11
+  },
+  {
+    "id": 359,
+    "reference": "MV-000359",
+    "occurred_at": "2026-11-22",
+    "amount": 769.24,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "rent",
+    "quantity": 13
+  },
+  {
+    "id": 99,
+    "reference": "MV-000099",
+    "occurred_at": "2026-11-23",
+    "amount": 142.17,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 2
+  },
+  {
+    "id": 156,
+    "reference": "MV-000156",
+    "occurred_at": "2026-11-23",
+    "amount": 181.62,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 20
+  },
+  {
+    "id": 145,
+    "reference": "MV-000145",
+    "occurred_at": "2026-11-24",
+    "amount": 2451.64,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "utilities",
+    "quantity": 11
+  },
+  {
+    "id": 100,
+    "reference": "MV-000100",
+    "occurred_at": "2026-11-25",
+    "amount": 173.32,
+    "currency": "EUR",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 16
+  },
+  {
+    "id": 289,
+    "reference": "MV-000289",
+    "occurred_at": "2026-11-25",
+    "amount": 3985.63,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "supplies",
+    "quantity": 15
+  },
+  {
+    "id": 331,
+    "reference": "MV-000331",
+    "occurred_at": "2026-11-25",
+    "amount": 254.08,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "services",
+    "quantity": 7
+  },
+  {
+    "id": 26,
+    "reference": "MV-000026",
+    "occurred_at": "2026-11-27",
+    "amount": 862,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "utilities",
+    "quantity": 20
+  },
+  {
+    "id": 27,
+    "reference": "MV-000027",
+    "occurred_at": "2026-11-27",
+    "amount": 119.41,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "supplies",
+    "quantity": 3
+  },
+  {
+    "id": 236,
+    "reference": "MV-000236",
+    "occurred_at": "2026-11-27",
+    "amount": 512.41,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 30,
+    "reference": "MV-000030",
+    "occurred_at": "2026-11-29",
+    "amount": 282.05,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 5
+  },
+  {
+    "id": 214,
+    "reference": "MV-000214",
+    "occurred_at": "2026-11-29",
+    "amount": 5836.38,
+    "currency": "EUR",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 371,
+    "reference": "MV-000371",
+    "occurred_at": "2026-11-29",
+    "amount": 265.3,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 7
+  },
+  {
+    "id": 98,
+    "reference": "MV-000098",
+    "occurred_at": "2026-11-30",
+    "amount": 74.03,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 4
+  },
+  {
+    "id": 65,
+    "reference": "MV-000065",
+    "occurred_at": "2026-12-01",
+    "amount": 1597.42,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 311,
+    "reference": "MV-000311",
+    "occurred_at": "2026-12-01",
+    "amount": 119.41,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "rent",
+    "quantity": 12
+  },
+  {
+    "id": 252,
+    "reference": "MV-000252",
+    "occurred_at": "2026-12-02",
+    "amount": 87.66,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "utilities",
+    "quantity": 7
+  },
+  {
+    "id": 34,
+    "reference": "MV-000034",
+    "occurred_at": "2026-12-03",
+    "amount": 1544.12,
+    "currency": "GBP",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 1
+  },
+  {
+    "id": 235,
+    "reference": "MV-000235",
+    "occurred_at": "2026-12-03",
+    "amount": 1887.63,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 7
+  },
+  {
+    "id": 139,
+    "reference": "MV-000139",
+    "occurred_at": "2026-12-04",
+    "amount": 327.35,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "travel",
+    "quantity": 11
+  },
+  {
+    "id": 63,
+    "reference": "MV-000063",
+    "occurred_at": "2026-12-05",
+    "amount": 96.28,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "utilities",
+    "quantity": 17
+  },
+  {
+    "id": 140,
+    "reference": "MV-000140",
+    "occurred_at": "2026-12-07",
+    "amount": 24,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "supplies",
+    "quantity": 8
+  },
+  {
+    "id": 2,
+    "reference": "MV-000002",
+    "occurred_at": "2026-12-08",
+    "amount": 8282.77,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 6
+  },
+  {
+    "id": 386,
+    "reference": "MV-000386",
+    "occurred_at": "2026-12-08",
+    "amount": 83.83,
+    "currency": "EUR",
+    "counterparty": "Eta Oy",
+    "category": "services",
+    "quantity": 7
+  },
+  {
+    "id": 393,
+    "reference": "MV-000393",
+    "occurred_at": "2026-12-08",
+    "amount": 956.17,
+    "currency": "GBP",
+    "counterparty": "Eta Oy",
+    "category": "supplies",
+    "quantity": 9
+  },
+  {
+    "id": 377,
+    "reference": "MV-000377",
+    "occurred_at": "2026-12-09",
+    "amount": 39.53,
+    "currency": "EUR",
+    "counterparty": "Epsilon BV",
+    "category": "travel",
+    "quantity": 9
+  },
+  {
+    "id": 95,
+    "reference": "MV-000095",
+    "occurred_at": "2026-12-12",
+    "amount": 31.17,
+    "currency": "GBP",
+    "counterparty": "Epsilon BV",
+    "category": "services",
+    "quantity": 8
+  },
+  {
+    "id": 132,
+    "reference": "MV-000132",
+    "occurred_at": "2026-12-12",
+    "amount": 52.92,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "services",
+    "quantity": 3
+  },
+  {
+    "id": 164,
+    "reference": "MV-000164",
+    "occurred_at": "2026-12-13",
+    "amount": 5890.16,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 10
+  },
+  {
+    "id": 383,
+    "reference": "MV-000383",
+    "occurred_at": "2026-12-13",
+    "amount": 265.17,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "rent",
+    "quantity": 19
+  },
+  {
+    "id": 241,
+    "reference": "MV-000241",
+    "occurred_at": "2026-12-14",
+    "amount": 11.44,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "travel",
+    "quantity": 11
+  },
+  {
+    "id": 392,
+    "reference": "MV-000392",
+    "occurred_at": "2026-12-16",
+    "amount": 6184.57,
+    "currency": "EUR",
+    "counterparty": "Zeta AB",
+    "category": "travel",
+    "quantity": 2
+  },
+  {
+    "id": 44,
+    "reference": "MV-000044",
+    "occurred_at": "2026-12-17",
+    "amount": 433.18,
+    "currency": "GBP",
+    "counterparty": "Alpha Ltd",
+    "category": "travel",
+    "quantity": 13
+  },
+  {
+    "id": 80,
+    "reference": "MV-000080",
+    "occurred_at": "2026-12-17",
+    "amount": 6376.89,
+    "currency": "GBP",
+    "counterparty": "Delta Inc",
+    "category": "rent",
+    "quantity": 4
+  },
+  {
+    "id": 221,
+    "reference": "MV-000221",
+    "occurred_at": "2026-12-17",
+    "amount": 208.78,
+    "currency": "GBP",
+    "counterparty": "Beta GmbH",
+    "category": "rent",
+    "quantity": 11
+  },
+  {
+    "id": 108,
+    "reference": "MV-000108",
+    "occurred_at": "2026-12-18",
+    "amount": 4191.58,
+    "currency": "GBP",
+    "counterparty": "Theta SpA",
+    "category": "rent",
+    "quantity": 17
+  },
+  {
+    "id": 116,
+    "reference": "MV-000116",
+    "occurred_at": "2026-12-18",
+    "amount": 103.34,
+    "currency": "EUR",
+    "counterparty": "Beta GmbH",
+    "category": "utilities",
+    "quantity": 15
+  },
+  {
+    "id": 198,
+    "reference": "MV-000198",
+    "occurred_at": "2026-12-18",
+    "amount": 57.13,
+    "currency": "GBP",
+    "counterparty": "Gamma SA",
+    "category": "services",
+    "quantity": 7
+  }
+]

@@ -1,10 +1,5 @@
 import type { SemanticQueryInput } from '@tessera/schemas';
-import {
-  checkQuery,
-  validateWidgetOptions,
-  WIDGET_QUERY_SPECS,
-  type CoreWidgetKey,
-} from '@tessera/widgets/schemas';
+import { validateWidget, type WidgetIssue } from '@tessera/widgets/schemas';
 
 /**
  * Validation of a widget against its widget type (R1.31): the options against the type's options
@@ -14,11 +9,7 @@ import {
  */
 export const WIDGET_OPTIONS_VALIDATOR = Symbol('WIDGET_OPTIONS_VALIDATOR');
 
-export interface WidgetOptionsIssue {
-  /** Path inside the widget (`options.title`, `query.metrics`, `type`), dotted. */
-  path: string;
-  message: string;
-}
+export type WidgetOptionsIssue = WidgetIssue;
 
 export type WidgetOptionsValidator = (
   widgetType: string,
@@ -27,16 +18,7 @@ export type WidgetOptionsValidator = (
 ) => WidgetOptionsIssue[];
 
 /** The core registry's validator: options schema plus query spec of the widget type. */
-export const registryWidgetValidator: WidgetOptionsValidator = (type, options, query) => {
-  const optionIssues = validateWidgetOptions(type, options).map((issue): WidgetOptionsIssue => ({
-    path: issue.path === 'type' ? 'type' : `options.${issue.path}`,
-    message: issue.message,
-  }));
-  if (optionIssues.some((i) => i.path === 'type')) return optionIssues;
-  const spec = WIDGET_QUERY_SPECS[type as CoreWidgetKey];
-  const queryIssues = spec ? checkQuery(spec, query) : [];
-  return [...optionIssues, ...queryIssues];
-};
+export const registryWidgetValidator: WidgetOptionsValidator = validateWidget;
 
 /** Accepts every widget. For tests of the config module that are not about widgets. */
 export const passThroughWidgetOptionsValidator: WidgetOptionsValidator = () => [];

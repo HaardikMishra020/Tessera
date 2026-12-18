@@ -49,3 +49,21 @@ export {
 } from './repositories/config-objects';
 export { executeCompiled } from './execute';
 export * as schema from './schema';
+export {
+  seedDemo,
+  seedDemoSources,
+  DEMO_TENANT,
+  DEMO_USERS,
+  DEMO_PAGES,
+  DEMO_MENU,
+  DEMO_DIMENSIONS,
+  DEMO_METRICS,
+  DEMO_SOURCE_SCHEMA_SQL,
+  type DemoSeedOptions,
+  type DemoSeedResult,
+  type DemoUploadOutcome,
+  type ParseRunner,
+  type ParseRunReport,
+  type ParseRunRequest,
+  type WidgetValidator,
+} from './demo-seed';
