@@ -54,7 +54,9 @@
                       "const": "trim"
                     }
                   },
-                  "required": ["op"]
+                  "required": [
+                    "op"
+                  ]
                 },
                 {
                   "type": "object",
@@ -64,7 +66,9 @@
                       "const": "upper"
                     }
                   },
-                  "required": ["op"]
+                  "required": [
+                    "op"
+                  ]
                 },
                 {
                   "type": "object",
@@ -74,7 +78,9 @@
                       "const": "lower"
                     }
                   },
-                  "required": ["op"]
+                  "required": [
+                    "op"
+                  ]
                 },
                 {
                   "type": "object",
@@ -94,7 +100,10 @@
                       "maxLength": 64
                     }
                   },
-                  "required": ["op", "format"]
+                  "required": [
+                    "op",
+                    "format"
+                  ]
                 },
                 {
                   "type": "object",
@@ -106,14 +115,25 @@
                     "decimal": {
                       "default": ".",
                       "type": "string",
-                      "enum": [".", ","]
+                      "enum": [
+                        ".",
+                        ","
+                      ]
                     },
                     "thousands": {
                       "type": "string",
-                      "enum": [",", ".", " ", "'", ""]
+                      "enum": [
+                        ",",
+                        ".",
+                        " ",
+                        "'",
+                        ""
+                      ]
                     }
                   },
-                  "required": ["op"]
+                  "required": [
+                    "op"
+                  ]
                 },
                 {
                   "type": "object",
@@ -139,7 +159,10 @@
                       "type": "boolean"
                     }
                   },
-                  "required": ["op", "map"]
+                  "required": [
+                    "op",
+                    "map"
+                  ]
                 },
                 {
                   "type": "object",
@@ -149,10 +172,17 @@
                       "const": "default"
                     },
                     "value": {
-                      "type": ["string", "number", "boolean"]
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
                     }
                   },
-                  "required": ["op", "value"]
+                  "required": [
+                    "op",
+                    "value"
+                  ]
                 },
                 {
                   "type": "object",
@@ -174,7 +204,10 @@
                       "type": "string"
                     }
                   },
-                  "required": ["op", "columns"]
+                  "required": [
+                    "op",
+                    "columns"
+                  ]
                 },
                 {
                   "type": "object",
@@ -193,13 +226,20 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": ["op", "separator", "index"]
+                  "required": [
+                    "op",
+                    "separator",
+                    "index"
+                  ]
                 }
               ]
             }
           }
         },
-        "required": ["source", "target"]
+        "required": [
+          "source",
+          "target"
+        ]
       }
     },
     "locale": {
@@ -213,7 +253,10 @@
         "decimal": {
           "default": ".",
           "type": "string",
-          "enum": [".", ","]
+          "enum": [
+            ".",
+            ","
+          ]
         },
         "dateFormat": {
           "default": "yyyy-MM-dd",
@@ -234,5 +277,9 @@
       }
     }
   },
-  "required": ["kind", "entityType", "columns"]
+  "required": [
+    "kind",
+    "entityType",
+    "columns"
+  ]
 }

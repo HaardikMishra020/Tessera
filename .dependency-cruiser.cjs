@@ -24,6 +24,14 @@ module.exports = {
       to: { path: '(^|/)apps/' },
     },
     {
+      name: 'widget-schemas-stay-react-free',
+      comment:
+        'The API validates widget options through @tessera/widgets/schemas; that subpath must not reach the React side of the package. node_modules are excluded from this graph, so packages/widgets/test/schemas.test.ts scans the sources for direct React imports.',
+      severity: 'error',
+      from: { path: '(^|/)packages/widgets/src/schemas/' },
+      to: { path: '(^|/)packages/widgets/src/(widgets|registry|gallery|core-widgets|types)' },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       from: {},
