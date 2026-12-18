@@ -1,0 +1,7 @@
+{
+  "name": "@fixture/server-only",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

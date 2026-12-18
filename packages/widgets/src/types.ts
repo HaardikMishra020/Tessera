@@ -1,8 +1,7 @@
 import type { ComponentType } from 'react';
-import type { z } from 'zod';
 import type { SemanticQuery } from '@tessera/schemas';
 import type { ColumnMeta, QueryWarning } from '@tessera/semantic';
-import type { QuerySpec } from './schemas/query-spec';
+import type { WidgetTypeSchema } from './schemas/widget-type';
 
 export type { ColumnMeta, QueryWarning };
 
@@ -68,25 +67,15 @@ export interface WidgetExample<TOptions = unknown> {
   companions?: Readonly<Record<string, WidgetResult>>;
 }
 
-export interface WidgetTypeDefinition<TOptions = unknown> {
-  /** Lower snake case; the `type` a widget instance names. */
-  key: string;
-  name: string;
-  description?: string;
+/** A widget type with its React side: the shape the web app's registry holds. */
+export interface WidgetTypeDefinition<TOptions = unknown> extends WidgetTypeSchema<TOptions> {
   component: WidgetComponent<TOptions>;
-  optionsSchema: z.ZodType<TOptions>;
-  querySpec: QuerySpec;
   examples: readonly WidgetExample<TOptions>[];
   /**
    * Filter widgets only: the dimensions an instance with these options controls. The page
    * renderer replaces exactly those entries of the page filter state when the widget emits.
    */
   filterDimensions?: ((options: TOptions) => string[]) | undefined;
-  /**
-   * Grid cells a new instance takes when a builder adds it to a page (columns of 12, rows). A
-   * builder falls back to its own default when a type leaves this out.
-   */
-  defaultSize?: { w: number; h: number } | undefined;
   /**
    * Further semantic queries the widget needs besides its own, by name, derived from its query
    * after the page filters are merged in (for example the same metric over a previous period).
@@ -96,4 +85,15 @@ export interface WidgetTypeDefinition<TOptions = unknown> {
   companionQueries?:
     | ((query: SemanticQuery, options: TOptions) => Readonly<Record<string, SemanticQuery>>)
     | undefined;
+}
+
+/**
+ * What a module's web entry (`<package>/web`) exports as `manifest` (ADR 0011). The generated
+ * module index in apps/web imports it; the module's main entry stays free of React for the API.
+ * `key` is the module key of the main manifest, so the web app can hide the types of a module the
+ * tenant has not enabled.
+ */
+export interface ModuleWebManifest {
+  key: string;
+  widgetTypes?: readonly WidgetTypeDefinition[];
 }

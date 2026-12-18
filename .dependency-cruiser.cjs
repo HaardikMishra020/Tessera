@@ -3,9 +3,13 @@ module.exports = {
   forbidden: [
     {
       name: 'no-core-to-modules',
-      comment: 'apps/ and packages/ are the generic core; they must not depend on any module.',
+      comment:
+        "apps/ and packages/ are the generic core; they must not depend on any module. The one exception is the web app's generated module index (pnpm modules:gen, docs/adr/0011); a hand-written import anywhere else still fails.",
       severity: 'error',
-      from: { path: '(^|/)(apps|packages)/' },
+      from: {
+        path: '(^|/)(apps|packages)/',
+        pathNot: '(^|/)apps/web/generated/modules\\.ts$',
+      },
       to: { path: '(^|/)modules/' },
     },
     {

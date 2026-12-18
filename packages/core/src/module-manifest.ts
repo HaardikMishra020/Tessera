@@ -33,6 +33,8 @@ export interface ModuleManifest<
   key: string;
   name: string;
   version: string;
+  /** One or two sentences for the tenant admin's Modules screen. */
+  description?: string | undefined;
   /**
    * A platform module (the core BI module and the connector modules) is enabled for every tenant
    * and cannot be disabled (Spec 06, R6.1). Customer modules leave this unset and are enabled per

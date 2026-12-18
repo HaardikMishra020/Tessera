@@ -183,6 +183,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@tessera/demo-insights':
+        specifier: workspace:*
+        version: link:../../modules/demo-insights
       '@tessera/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

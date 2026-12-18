@@ -29,6 +29,7 @@ import {
   type History,
   type HistoryAction,
 } from '@/lib/admin/builder';
+import { useHiddenWidgetTypes } from '@/components/portal/widget-availability';
 import {
   checkDocument,
   type DocumentIssue,
@@ -43,6 +44,7 @@ import {
 } from '@/lib/portal/filters';
 import { useChoiceData } from '@/components/portal/use-choice-data';
 import { portalWidgetRegistry } from '@/components/portal/widget-registry';
+import { availableWidgetTypes } from '@/lib/portal/widget-types';
 import styles from './builder.module.css';
 import { Canvas } from './canvas';
 import { JsonDialog, MenuDialog } from './dialogs';
@@ -269,7 +271,8 @@ export function Builder({
   catalog: givenCatalog,
 }: BuilderProps) {
   const registry = portalWidgetRegistry();
-  const types = useMemo(() => registry.list(), [registry]);
+  const hidden = useHiddenWidgetTypes();
+  const types = useMemo(() => availableWidgetTypes(registry.list(), hidden), [registry, hidden]);
   const lookup = useMemo<WidgetTypeLookup>(
     () => (type) => (registry.has(type) ? registry.get(type) : null),
     [registry],

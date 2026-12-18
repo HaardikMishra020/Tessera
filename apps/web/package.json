@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "tsx ../../scripts/modules-gen.ts && next dev",
+    "build": "tsx ../../scripts/modules-gen.ts && next build",
     "start": "next start --port 3000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsx ../../scripts/modules-gen.ts && tsc --noEmit"
   },
   "dependencies": {
+    "@tessera/demo-insights": "workspace:*",
     "@tessera/schemas": "workspace:*",
     "@tessera/widgets": "workspace:*",
     "next": "^16.5.3",

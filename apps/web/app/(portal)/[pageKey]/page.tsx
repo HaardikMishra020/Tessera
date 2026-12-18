@@ -1,7 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import { PageRenderer } from '@/components/portal/page-renderer';
 import { PortalShell } from '@/components/portal/portal-shell';
+import { WidgetAvailabilityProvider } from '@/components/portal/widget-availability';
 import { currentUser } from '@/lib/api';
+import { loadHiddenWidgetTypes } from '@/lib/modules';
 import { searchString, signInUrl, type SearchParams } from '@/lib/portal/navigation';
 import { loadMenu, loadPage } from '@/lib/portal/server';
 
@@ -22,9 +24,10 @@ export default async function PortalPage({ params, searchParams }: PortalPagePro
   if (!me) redirect(signInUrl(`/${pageKey}${query}`));
 
   const preview = search['preview'] === '1';
-  const [loaded, menu] = await Promise.all([
+  const [loaded, menu, hiddenWidgetTypes] = await Promise.all([
     loadPage(pageKey, preview ? 'draft' : 'published'),
     loadMenu(),
+    loadHiddenWidgetTypes(),
   ]);
   if (loaded.kind === 'not_found') notFound();
 
@@ -37,7 +40,9 @@ export default async function PortalPage({ params, searchParams }: PortalPagePro
               Draft preview: version {loaded.version} of this page is not published.
             </p>
           ) : null}
-          <PageRenderer page={loaded.page} initialSearch={query} />
+          <WidgetAvailabilityProvider hiddenWidgetTypes={hiddenWidgetTypes}>
+            <PageRenderer page={loaded.page} initialSearch={query} />
+          </WidgetAvailabilityProvider>
         </>
       ) : (
         <section

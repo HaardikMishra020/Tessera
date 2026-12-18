@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
 
@@ -6,9 +6,23 @@ import type { NextConfig } from 'next';
 const rootEnv = resolve(process.cwd(), '../../.env');
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+/**
+ * Workspace packages are consumed as TypeScript source, so Next.js transpiles every `@tessera/*`
+ * dependency of this app: the core packages and the module packages whose web entries the
+ * generated module index imports (docs/adr/0011).
+ */
+const ownDependencies = (
+  JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+  }
+).dependencies;
+const workspacePackages = Object.keys(ownDependencies ?? {}).filter((name) =>
+  name.startsWith('@tessera/'),
+);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@tessera/ui', '@tessera/widgets', '@tessera/schemas', '@tessera/core'],
+  transpilePackages: [...new Set(['@tessera/ui', '@tessera/core', ...workspacePackages])],
 };
 
 export default nextConfig;

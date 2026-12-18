@@ -140,6 +140,26 @@ function collectMenuPermissions(items: MenuItem[], path: string, into: [string, 
 }
 
 /**
+ * A page may use a module's widget type only while the tenant has that module enabled (Spec 06,
+ * R6.2, R6.4): saving or publishing one with a disabled module's type is refused. Seeding runs
+ * inside the enable, so the module's own pages always pass.
+ */
+function refuseHiddenWidgetTypes(document: ConfigObject, contributions: TenantContributions): void {
+  if (document.kind !== 'page') return;
+  const issues = document.widgets.flatMap((widget, i): Issue[] =>
+    contributions.allowsWidgetType(widget.type)
+      ? []
+      : [
+          {
+            path: `widgets.${i}.type`,
+            message: `widget type "${widget.type}" belongs to a module that is not enabled for this tenant`,
+          },
+        ],
+  );
+  if (issues.length > 0) throw new ValidationError('Widget type not available', issues);
+}
+
+/**
  * Pages, menus, filter sets and rate tables (R1.30, R1.32, R1.35; R2.22). Every object has a draft that editors
  * change and preview, and a published version that the portal renders. Publishing copies the
  * draft; rolling back makes an older version the published one and the new draft. Each step
@@ -201,7 +221,7 @@ export class ConfigService {
       if (document.kind === 'page') this.requirePagePermission(ctx, document.permission);
       const served =
         options.visible && document.kind === 'menu'
-          ? await this.visibleMenu(ctx, repo, document, contributions)
+          ? await this.visibleMenu(ctx, repo, document, contributions, row.moduleKey === null)
           : document;
       return {
         ...summary(row),
@@ -223,6 +243,7 @@ export class ConfigService {
     this.registry.require(ctx, 'pages.edit');
     const document = this.validate(kind, key, body);
     return tenantScope(this.database.db, ctx, async (tx) => {
+      refuseHiddenWidgetTypes(document, await tenantContributions(tx, ctx.tenantId, this.modules));
       const repo = new ConfigObjectRepository(tx, ctx.tenantId);
       const current = await repo.byKey(kind, key);
       const currentVersion = current?.draftVersion ?? 0;
@@ -281,6 +302,7 @@ export class ConfigService {
           publishedVersion: current.publishedVersion,
         });
       const document = this.validate(kind, key, current.draft);
+      refuseHiddenWidgetTypes(document, await tenantContributions(tx, ctx.tenantId, this.modules));
       const row = await repo.publish(current.id, current.draftVersion);
       if (!row)
         throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
@@ -529,26 +551,47 @@ export class ConfigService {
     this.registry.require(ctx, permission);
   }
 
+  /**
+   * The menu as the caller may see it (R1.35). A tenant's own menu also carries, after its own
+   * items, the items of the published menus seeded by the tenant's enabled modules (Spec 06, R6.2):
+   * seeding never overwrites a tenant menu, so this is how an enabled module's entries reach the
+   * portal navigation. An item whose page the menu already links is not repeated, and a disabled
+   * module's menu contributes nothing.
+   */
   private async visibleMenu(
     ctx: TenantContext,
     repo: ConfigObjectRepository,
     menu: Extract<ConfigObject, { kind: 'menu' }>,
     contributions: TenantContributions,
+    withModuleMenus: boolean,
   ): Promise<ConfigObject> {
+    let items = menu.items;
+    if (withModuleMenus) {
+      const linked = new Set(items.flatMap((item) => (item.pageKey ? [item.pageKey] : [])));
+      for (const row of await repo.list('menu')) {
+        if (row.moduleKey === null || !contributions.servesObjectOf(row.moduleKey)) continue;
+        if (row.published?.kind !== 'menu') continue;
+        for (const item of row.published.items) {
+          if (item.pageKey && linked.has(item.pageKey)) continue;
+          if (item.pageKey) linked.add(item.pageKey);
+          items = [...items, item];
+        }
+      }
+    }
     const pages = new Map<string, string>();
     for (const page of await repo.list('page')) {
       // Entries pointing at a disabled module's page disappear with the page (R6.4).
       if (page.published?.kind === 'page' && contributions.servesObjectOf(page.moduleKey))
         pages.set(page.key, page.published.permission);
     }
-    const items = visibleMenuItems(menu.items, {
+    const visible = visibleMenuItems(items, {
       holds: (permission) => this.holds(ctx, permission),
       pageVisible: (pageKey) => {
         const permission = pages.get(pageKey);
         return permission !== undefined && this.holds(ctx, permission);
       },
     });
-    return { ...menu, items };
+    return { ...menu, items: visible };
   }
 
   private canPreview(ctx: TenantContext): boolean {
