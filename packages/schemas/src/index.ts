@@ -10,3 +10,4 @@ export * from './semantic';
 export * from './mapping-parser';
 export * from './config-objects';
 export { SCHEMA_REGISTRY, type SchemaName } from './registry';
+export { jsonSchemaOf, type JsonSchema } from './json-schema';

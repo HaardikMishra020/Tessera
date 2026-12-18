@@ -22,7 +22,9 @@ async function tenantExists(host: string, slug: string): Promise<boolean> {
  * - `/api/v1/*` is forwarded to the API with the original host in X-Forwarded-Host, so browsers
  *   talk only to their tenant's origin and the API resolves the tenant from that host.
  * - On the platform host, everything is served from /admin.
- * - On a tenant host, an unknown or missing tenant label renders the 404 page.
+ * - On a tenant host, an unknown or missing tenant label renders the 404 page. /admin stays
+ *   reachable there for tenant users whose roles carry the admin permissions (R1.36); the admin
+ *   layout gates each section by permission.
  */
 export default async function proxy(req: NextRequest): Promise<NextResponse> {
   const host = (req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '').toLowerCase();
@@ -40,9 +42,6 @@ export default async function proxy(req: NextRequest): Promise<NextResponse> {
     if (pathname.startsWith('/admin')) return NextResponse.next();
     return NextResponse.rewrite(new URL(`/admin${pathname === '/' ? '' : pathname}`, req.url));
   }
-  if (pathname.startsWith('/admin'))
-    return NextResponse.rewrite(new URL('/tenant-not-found', req.url));
-
   const slug = slugFromHost(host);
   if (!slug || !(await tenantExists(host, slug))) {
     return NextResponse.rewrite(new URL('/tenant-not-found', req.url));

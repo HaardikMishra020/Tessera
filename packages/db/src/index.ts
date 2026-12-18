@@ -8,13 +8,23 @@
 export { createDatabase } from './client';
 export type { Database, DatabaseHandle, Schema } from './client';
 export { tenantScope } from './tenant-scope';
-export type { TenantScopeContext, TenantTransaction } from './tenant-scope';
+export type { TenantScopeContext, TenantScopeRunner, TenantTransaction } from './tenant-scope';
 export { resolveTenantRoute } from './routing';
 export type { TenantRoute } from './routing';
 export { migrate, ensureApplicationRole, MIGRATIONS_DIR } from './migrate';
 export { PgAuditWriter } from './audit-writer';
 export { PgOutboxAppender, PgOutboxDrainer, PgOutboxStore } from './outbox-store';
-export { seed, type SeedOptions, type SeedResult } from './seed';
+export { seed, tenantNameFromSlug, type SeedOptions, type SeedResult } from './seed';
+export {
+  DEFAULT_ROLE_PERMISSIONS,
+  provisionTenant,
+  TENANT_SLUG_PATTERN,
+  type ProvisionedTenant,
+  type ProvisionTenantInput,
+  type ProvisionUser,
+} from './tenants';
+export { IdentityRepository, type RoleRow, type UserRow } from './repositories/identity';
+export { AuditLogRepository, type AuditLogRow } from './repositories/audit-log';
 export { EntityTypeRepository, type EntityTypeRow } from './repositories/entity-types';
 export { PgRecordStore, type RecordRow } from './repositories/records';
 export {

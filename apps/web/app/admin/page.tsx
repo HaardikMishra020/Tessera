@@ -1,31 +1,78 @@
-import { apiFetch } from '@/lib/api';
-import { SignInForm } from '../(portal)/sign-in/sign-in-form';
-import { ActAsForm } from './act-as-form';
+import Link from 'next/link';
+import { ActAsSelect } from '@/components/admin/act-as-select';
+import styles from '@/components/admin/admin.module.css';
+import { CreateTenantForm } from '@/components/admin/create-tenant-form';
+import { adminGet } from '@/lib/admin/api';
+import { actingTenant, adminSession } from '@/lib/admin/session';
+import type { TenantView } from '@/lib/admin/types';
 
-interface PlatformMe {
-  admin: { id: string; email: string };
-  actingTenantId: string | null;
-}
+const SECTIONS = [
+  [
+    '/admin/entity-types',
+    'Entity types',
+    'Define what records look like, from an archetype or JSON.',
+  ],
+  ['/admin/uploads', 'Uploads', 'Upload CSV or XLSX files and map their columns to fields.'],
+  ['/admin/semantic', 'Semantic', 'Dimensions and metrics the widgets query.'],
+  ['/admin/pages', 'Pages', 'Draft, publish and roll back pages.'],
+  ['/admin/menus', 'Menus', 'Draft and publish the navigation.'],
+  ['/admin/users', 'Users and roles', 'Create users and assign roles.'],
+  ['/admin/audit', 'Audit log', 'Who changed what, and when.'],
+] as const;
 
-/** Platform administrator console entry (R1.14). Polished screens arrive with T1.13. */
+/** Console entry: tenants on the platform host (R1.14, R1.36); the section list on a tenant host. */
 export default async function AdminHome() {
-  const res = await apiFetch('/auth/platform/me');
-  if (res.status === 401) {
+  const session = await adminSession();
+  if (session.kind === 'platform-anonymous' || session.kind === 'tenant-anonymous') return null;
+  const tenant = actingTenant(session);
+
+  if (session.kind === 'platform') {
+    const tenants = await adminGet<TenantView[]>('/platform/tenants');
     return (
-      <main style={{ fontFamily: 'system-ui', padding: '2rem', maxWidth: 24 * 16 }}>
-        <h1>Tessera platform</h1>
-        <SignInForm endpoint="/api/v1/auth/platform/sign-in" next="/admin" />
-      </main>
+      <>
+        <h1>Tenants</h1>
+        <table className={styles.table} data-testid="tenant-list">
+          <thead>
+            <tr>
+              <th>Slug</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tenants.map((t) => (
+              <tr key={t.id} data-testid={`tenant-${t.slug}`}>
+                <td>{t.slug}</td>
+                <td>{t.name}</td>
+                <td>{t.status}</td>
+                <td>{t.createdAt.slice(0, 10)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <h2>Act on a tenant</h2>
+        <ActAsSelect
+          tenants={tenants.map((t) => ({ slug: t.slug, name: t.name }))}
+          actingSlug={tenant?.slug ?? null}
+        />
+        <h2>Create a tenant</h2>
+        <CreateTenantForm />
+      </>
     );
   }
-  const me = (await res.json()) as PlatformMe;
+
   return (
-    <main style={{ fontFamily: 'system-ui', padding: '2rem', maxWidth: 40 * 16 }}>
-      <h1>Tessera platform</h1>
-      <p data-testid="signed-in-as">
-        Platform administrator <strong>{me.admin.email}</strong>
-      </p>
-      <ActAsForm actingTenantId={me.actingTenantId} />
-    </main>
+    <>
+      <h1>{tenant?.name ?? 'Administration'}</h1>
+      <div className={styles.cards}>
+        {SECTIONS.map(([href, label, description]) => (
+          <Link key={href} href={href} className={styles.card}>
+            <strong>{label}</strong>
+            <p className={styles.status}>{description}</p>
+          </Link>
+        ))}
+      </div>
+    </>
   );
 }

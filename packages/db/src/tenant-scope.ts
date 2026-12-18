@@ -15,6 +15,13 @@ export interface TenantScopeContext {
   tenantId: string;
 }
 
+/**
+ * What tenantScope needs from its first argument: a database, or an open transaction. Passing a
+ * transaction nests the scope as a savepoint, so work on platform tables (creating the tenant row)
+ * and the first tenant-scoped rows can commit together; the setting is still transaction-local.
+ */
+export type TenantScopeRunner = Pick<Database, 'transaction'>;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -24,7 +31,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * in the pool, and app.current_tenant_id() raises for any query that runs outside this wrapper.
  */
 export async function tenantScope<T>(
-  db: Database,
+  db: TenantScopeRunner,
   ctx: TenantScopeContext,
   fn: (tx: TenantTransaction) => Promise<T>,
 ): Promise<T> {

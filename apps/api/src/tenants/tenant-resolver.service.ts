@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
-import { schema, type DatabaseHandle } from '@tessera/db';
+import { schema, TENANT_SLUG_PATTERN, type DatabaseHandle } from '@tessera/db';
 import type { ResolvedTenant } from '../common/request-state';
 import { DATABASE } from '../database/database.module';
 
@@ -24,7 +24,7 @@ export class TenantResolver {
     const labels = name.split('.');
     if (labels.length < 2) return null;
     const slug = labels[0] ?? '';
-    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(slug) ? slug : null;
+    return TENANT_SLUG_PATTERN.test(slug) ? slug : null;
   }
 
   static isPlatformHost(host: string | undefined): boolean {

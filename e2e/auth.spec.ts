@@ -59,7 +59,7 @@ test('platform administrator signs in on the platform host and acts on a tenant'
     .fill(process.env['SEED_PLATFORM_ADMIN_PASSWORD'] ?? 'admin-local-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByTestId('signed-in-as')).toContainText('admin@tessera.local');
-  await page.getByLabel('Tenant slug').fill('tenant-b');
+  await page.getByLabel('Tenant to act on').selectOption('tenant-b');
   await page.getByRole('button', { name: 'Act as tenant' }).click();
-  await expect(page.getByRole('status')).toContainText('Acting on Tenant B');
+  await expect(page.getByTestId('acting-tenant')).toContainText('Tenant B (tenant-b)');
 });

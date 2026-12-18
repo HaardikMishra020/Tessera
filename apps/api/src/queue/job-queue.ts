@@ -45,11 +45,16 @@ export class BullJobQueue implements JobQueue {
     payload: JobPayloads[N],
     jobId?: string,
   ): Promise<void> {
-    await this.queue.add(name, payload, jobId ? { jobId } : {});
+    await this.queue.add(name, payload, jobId ? { jobId: bullJobId(jobId) } : {});
   }
   async close(): Promise<void> {
     await this.queue.close();
   }
+}
+
+/** BullMQ reserves `:` in custom job ids (it separates its Redis keys); callers write `name:id`, so map it. */
+export function bullJobId(jobId: string): string {
+  return jobId.replace(/:/g, '-');
 }
 
 /** For tests: records what would have been enqueued. */

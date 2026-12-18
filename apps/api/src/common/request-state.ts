@@ -10,7 +10,7 @@ export interface ResolvedTenant {
 
 /** What the tenant middleware and the auth guard attach to the Express request. */
 export interface RequestState {
-  /** The tenant the request host names; null on the platform host. */
+  /** The tenant the request host names; on the platform host, the tenant the platform session acts on, if any. */
   tenant: ResolvedTenant | null;
   /** True when the request arrived on PLATFORM_HOST. */
   platformHost: boolean;
