@@ -1,23 +1,9 @@
 import { Global, Inject, Module, type OnModuleInit } from '@nestjs/common';
-import { ConnectorRegistry, type ConnectorDefinition } from '@tessera/connector-sdk';
-import { loadModules, moduleNamesFromEnv, SecretBox, type ModuleContribution } from '@tessera/core';
+import { ConnectorRegistry, isConnectorDefinition } from '@tessera/connector-sdk';
+import { loadModules, moduleNamesFromEnv, SecretBox } from '@tessera/core';
 
 export const CONNECTOR_REGISTRY = Symbol('CONNECTOR_REGISTRY');
 export const SECRET_BOX = Symbol('SECRET_BOX');
-
-/** A manifest contribution is a connector when it carries the two members every definition must have. */
-export function isConnectorDefinition(
-  contribution: ModuleContribution,
-): contribution is ConnectorDefinition {
-  const c = contribution as Partial<ConnectorDefinition>;
-  return (
-    typeof c.key === 'string' &&
-    typeof c.fetch === 'function' &&
-    typeof c.test === 'function' &&
-    c.configSchema !== undefined &&
-    Array.isArray(c.secretFields)
-  );
-}
 
 /**
  * Load the modules named in `TESSERA_MODULES` (ADR 0009) and register their connectors. An empty
