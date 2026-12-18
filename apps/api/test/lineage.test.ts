@@ -271,6 +271,18 @@ describe('lineage file helpers', () => {
     expect(lineageFileName('t/x/uploads/r/bad%E0', {})).toBe('bad%E0');
   });
 
+  it('names a file of a multi-file upload from the run file list by storage key', () => {
+    const metadata = {
+      files: [
+        { fileName: 'first.pdf', status: 'accepted', storageKey: 't/x/files/aaa.pdf' },
+        { fileName: 'second.pdf', status: 'duplicate', storageKey: 't/x/files/bbb.pdf' },
+        { fileName: 'broken.pdf', status: 'rejected', reason: 'not a PDF' },
+      ],
+    };
+    expect(lineageFileName('t/x/files/bbb.pdf', metadata)).toBe('second.pdf');
+    expect(lineageFileName('t/x/files/ccc.pdf', metadata)).toBe('ccc.pdf');
+  });
+
   it('types known extensions and falls back to octet-stream', () => {
     expect(lineageFileContentType('a.CSV')).toBe('text/csv');
     expect(lineageFileContentType('a.xlsx')).toMatch(/spreadsheetml/);
