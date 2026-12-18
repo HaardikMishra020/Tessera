@@ -246,7 +246,7 @@ export async function ConfigObjectEdit({
         </thead>
         <tbody>
           {history.map((v) => (
-            <tr key={v.version}>
+            <tr key={`${v.version}-${v.state}-${v.createdAt}`}>
               <td>{v.version}</td>
               <td>
                 {v.state}
