@@ -1,0 +1,81 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { SignInForm } from '@/app/(portal)/sign-in/sign-in-form';
+import styles from '@/components/admin/admin.module.css';
+import { HydrationMarker } from '@/components/admin/hydration-marker';
+import { AdminSignOutButton } from '@/components/admin/sign-out-button';
+import { actingTenant, adminSession, hasPermission } from '@/lib/admin/session';
+
+/** Sections of the console and the permission that opens each (the platform administrator holds all). */
+const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
+  { href: '/admin/entity-types', label: 'Entity types', permissions: ['entity_types.manage'] },
+  { href: '/admin/uploads', label: 'Uploads', permissions: ['records.upload', 'sources.manage'] },
+  { href: '/admin/semantic', label: 'Semantic', permissions: ['semantic.manage'] },
+  { href: '/admin/pages', label: 'Pages', permissions: ['pages.edit'] },
+  { href: '/admin/menus', label: 'Menus', permissions: ['pages.edit'] },
+  { href: '/admin/users', label: 'Users and roles', permissions: ['users.manage', 'roles.manage'] },
+  { href: '/admin/audit', label: 'Audit log', permissions: ['audit.view'] },
+];
+
+/**
+ * The admin console (R1.36). On the platform host it signs platform administrators in and lets
+ * them act on a tenant; on a tenant host it serves that tenant's users, section by permission.
+ */
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const session = await adminSession();
+
+  if (session.kind === 'platform-anonymous') {
+    return (
+      <main className={styles.narrow}>
+        <h1>Tessera platform</h1>
+        <SignInForm endpoint="/api/v1/auth/platform/sign-in" next="/admin" />
+        <HydrationMarker />
+      </main>
+    );
+  }
+  if (session.kind === 'tenant-anonymous') {
+    return (
+      <main className={styles.narrow}>
+        <h1>Administration</h1>
+        <p>
+          <Link href="/sign-in">Sign in</Link> to {session.tenant.name} first.
+        </p>
+      </main>
+    );
+  }
+
+  const tenant = actingTenant(session);
+  const sections = SECTIONS.filter((s) => s.permissions.some((p) => hasPermission(session, p)));
+  return (
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <Link href="/admin" className={styles.brand}>
+          Tessera admin
+        </Link>
+        <span className={styles.meta} data-testid="signed-in-as">
+          {session.kind === 'platform'
+            ? `Platform administrator ${session.admin.email}`
+            : `${session.user.email}`}
+        </span>
+        <span className={styles.meta} data-testid="acting-tenant">
+          {tenant ? `Tenant: ${tenant.name} (${tenant.slug})` : 'No tenant chosen'}
+        </span>
+        <AdminSignOutButton />
+      </header>
+      <div className={styles.body}>
+        <nav className={styles.nav} aria-label="Admin sections">
+          {session.host.isPlatform ? <Link href="/admin">Tenants</Link> : null}
+          {tenant
+            ? sections.map((s) => (
+                <Link key={s.href} href={s.href}>
+                  {s.label}
+                </Link>
+              ))
+            : null}
+        </nav>
+        <main className={styles.main}>{children}</main>
+      </div>
+      <HydrationMarker />
+    </div>
+  );
+}
