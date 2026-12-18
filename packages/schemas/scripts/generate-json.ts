@@ -13,12 +13,13 @@ for (const [name, schema] of Object.entries(SCHEMA_REGISTRY)) {
     JSON.stringify(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }), null, 2) + '\n';
   const file = resolve(out, `${name}.schema.json`);
   if (check) {
-    let current = '';
-    try {
-      current = readFileSync(file, 'utf8');
-    } catch {
-      current = '';
-    }
+    const current = ((): string => {
+      try {
+        return readFileSync(file, 'utf8');
+      } catch {
+        return '';
+      }
+    })();
     if (current !== json) {
       stale += 1;
       console.error(
