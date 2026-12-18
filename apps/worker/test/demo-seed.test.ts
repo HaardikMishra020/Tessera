@@ -12,9 +12,12 @@ import { SecretBox, systemContext } from '@tessera/core';
 import {
   ConfigObjectRepository,
   DataSourceRepository,
+  DEMO_FX_RATES,
+  DEMO_REPORTING_CURRENCY,
   DEMO_SOURCE_NAMES,
   EntityTypeRepository,
   executeCompiled,
+  readCurrencySettings,
   seedDemo,
   SemanticDefinitionRepository,
   tenantScope,
@@ -27,8 +30,11 @@ import { dimensionSchema, metricSchema } from '@tessera/schemas';
 import {
   buildModel,
   compile,
+  currencyWarnings,
   postgresJsonbDialect,
+  type CurrencyOptions,
   type MetricDef,
+  type QueryWarning,
   type SemanticModelDefinition,
   type SemanticQuery,
 } from '@tessera/semantic';
@@ -212,15 +218,32 @@ async function modelDefinition(tenantId: string): Promise<SemanticModelDefinitio
   });
 }
 
+/**
+ * Runs a query the way the API does: with the tenant's reporting currency and published rate table
+ * (R2.22), returning the rows and the missing-rate warnings (R2.23). `currency` overrides them.
+ */
+async function semanticResult(
+  tenantId: string,
+  query: SemanticQuery,
+  currency?: CurrencyOptions,
+): Promise<{ rows: Record<string, unknown>[]; warnings: QueryWarning[] }> {
+  const model = buildModel(await modelDefinition(tenantId));
+  return tenantScope(tdb.app.db, systemContext(tenantId, []), async (tx) => {
+    const options = currency ?? (await readCurrencySettings(tx, tenantId));
+    const compiled = compile(query, model, postgresJsonbDialect, { currency: options });
+    const rows = await executeCompiled(tx, compiled.sql, compiled.params);
+    const check = compiled.currencyCheck
+      ? await executeCompiled(tx, compiled.currencyCheck.sql, compiled.currencyCheck.params)
+      : [];
+    return { rows, warnings: currencyWarnings(check) };
+  });
+}
+
 async function semanticQuery(
   tenantId: string,
   query: SemanticQuery,
 ): Promise<Record<string, unknown>[]> {
-  const model = buildModel(await modelDefinition(tenantId));
-  const compiled = compile(query, model, postgresJsonbDialect);
-  return tenantScope(tdb.app.db, systemContext(tenantId, []), (tx) =>
-    executeCompiled(tx, compiled.sql, compiled.params),
-  );
+  return (await semanticResult(tenantId, query)).rows;
 }
 
 async function liveSourceRows(tenantId: string) {
@@ -405,9 +428,9 @@ describe('demo seed', () => {
     );
     expect(counts['records']).toBe(totalTransactions + LIVE.parties);
     expect(counts['rejected_records']).toBe(EXPECTED.rejected);
-    expect(counts['config_objects']).toBe(3);
+    expect(counts['config_objects']).toBe(4); // two pages, the menu and the rate table
     // One draft and one published history row per object, written once.
-    expect(counts['config_object_versions']).toBe(6);
+    expect(counts['config_object_versions']).toBe(8);
   });
 
   it('varies only the demo_source stand-in on a rerun, so new rows arrive (R2.20)', async () => {
@@ -493,6 +516,51 @@ describe('demo seed', () => {
       },
     });
     expect(byMonth).toHaveLength(12);
+  });
+
+  it('reports in GBP, converting EUR through the published rate table (R2.22, R2.23)', async () => {
+    const settings = await tenantScope(tdb.app.db, systemContext(first.tenant.id, []), (tx) =>
+      readCurrencySettings(tx, first.tenant.id),
+    );
+    expect(settings.reportingCurrency).toBe(DEMO_REPORTING_CURRENCY);
+    expect(settings.rates).toEqual({
+      baseCurrency: 'GBP',
+      rates: DEMO_FX_RATES.rates,
+    });
+    // The setting was written once, with its audit row.
+    const audited = await tdb.admin<{ n: number }[]>`
+      SELECT count(*)::int AS n FROM audit_log
+      WHERE tenant_id = ${first.tenant.id} AND action = 'tenant.settings.update'`;
+    expect(audited[0]?.n).toBe(1);
+
+    const query: SemanticQuery = { metrics: ['total_amount'], dimensions: [], filters: [] };
+    const converted = await semanticResult(first.tenant.id, query);
+    // Every amount has a rate: nothing is left out and nothing is warned about.
+    expect(converted.warnings).toEqual([]);
+    expect(converted.rows).toHaveLength(1);
+
+    // Without the rate table the same total is split by currency: pounds and euros.
+    const split = await semanticResult(first.tenant.id, query, {});
+    const byCurrency = new Map(split.rows.map((r) => [r['currency'], Number(r['total_amount'])]));
+    expect([...byCurrency.keys()].sort()).toEqual(['EUR', 'GBP']);
+    const gbp = byCurrency.get('GBP') ?? 0;
+    const eur = byCurrency.get('EUR') ?? 0;
+    const total = Number(converted.rows[0]?.['total_amount']);
+    // EUR rates lie between 0.82 and 0.88 pounds, so the converted total sits between the bounds.
+    expect(total).toBeGreaterThan(gbp + eur * 0.82);
+    expect(total).toBeLessThan(gbp + eur * 0.88);
+
+    // A rate table that starts after the data leaves the earlier EUR amounts out, with a warning.
+    const late = await semanticResult(first.tenant.id, query, {
+      reportingCurrency: 'GBP',
+      rates: {
+        baseCurrency: 'GBP',
+        rates: [{ currency: 'EUR', validFrom: '2026-06-01', rate: '0.85' }],
+      },
+    });
+    expect(late.warnings.map((w) => w.currency)).toEqual(['EUR']);
+    expect((late.warnings[0]?.missingFrom ?? '') < '2026-06-01').toBe(true);
+    expect(Number(late.rows[0]?.['total_amount'])).toBeLessThan(total);
   });
 
   it('keeps the demo tenant invisible to the other seeded tenants', async () => {

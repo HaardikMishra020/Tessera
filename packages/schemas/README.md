@@ -11,6 +11,7 @@ Zod schemas for every configuration object. This is the only place configuration
 | `semanticQuerySchema`, `filterSchema`                                                     | The request every widget sends                                                                                                                                                                   |
 | `pageSchema`, `widgetSchema`, `menuSchema`, `filterSetSchema`, `configObjectSchema`       | Configuration objects with draft and published versions                                                                                                                                          |
 | `scheduleSchema`, `sourceHealthSchema`, `dataSourceInputSchema`, `dataSourceUpdateSchema` | A data source's refresh schedule (manual, interval, cron with IANA time zone), health and the create and update bodies (Spec 02); `config` is validated by the connector's own schema in the API |
+| `fxRatesSchema`, `fxRateSchema`, `tenantSettingsSchema`                                   | A rate table (configuration kind `fx_rates`: base currency, per-currency rates with a valid-from date) and the tenant's settings with its reporting currency (Spec 02, R2.22)                    |
 
 `SCHEMA_REGISTRY` lists them by name. `pnpm --filter @tessera/schemas json` regenerates the JSON Schema copies in `json/` (used by generated admin forms); `json:check` fails when they are stale and runs as part of `pnpm lint`.
 

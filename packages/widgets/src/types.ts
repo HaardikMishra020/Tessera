@@ -1,15 +1,17 @@
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
 import type { SemanticQuery } from '@tessera/schemas';
-import type { ColumnMeta } from '@tessera/semantic';
+import type { ColumnMeta, QueryWarning } from '@tessera/semantic';
 import type { QuerySpec } from './schemas/query-spec';
 
-export type { ColumnMeta };
+export type { ColumnMeta, QueryWarning };
 
 /** What the semantic query API returns: typed columns plus rows keyed by column key. */
 export interface WidgetData {
   columns: ColumnMeta[];
   rows: Record<string, unknown>[];
+  /** Caveats of a correct result, such as amounts left out for want of a rate (R2.23). */
+  warnings?: QueryWarning[] | undefined;
 }
 
 /**

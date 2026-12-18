@@ -630,6 +630,8 @@ test.describe('Spec 01 gate', () => {
     await expect(page.getByRole('heading', { name: pageDocument.title })).toBeVisible();
 
     const kpi = page.locator('[data-widget-type="kpi_card"] .tessera-kpi__value');
+    // Tenant A has no reporting currency, so the money total is split by currency (Spec 02, R2.22):
+    // one value per currency in the KPI, a currency column in the table, one series per currency.
     await expect(kpi).toHaveText(/£[\d,]+\.\d{2}/);
     const chart = page.locator('[data-widget-type="bar_chart"]');
     await expect(chart.locator('svg.recharts-surface')).toBeVisible();
@@ -657,7 +659,10 @@ test.describe('Spec 01 gate', () => {
     const firstChoice = (await category.locator('option').first().getAttribute('value')) ?? '';
     expect(firstChoice).not.toBe('');
     await category.selectOption([firstChoice]);
-    await expect(rows).toHaveCount(1);
+    // One row per currency of the chosen category (GBP, and EUR where the category has any).
+    await expect(rows.filter({ hasNotText: firstChoice })).toHaveCount(0);
+    await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(1);
+    await expect.poll(() => rows.count()).toBeLessThanOrEqual(2);
     await expect(rows.first()).toContainText(firstChoice);
     await expect(kpi).not.toHaveText(kpiBefore ?? '');
     await expect(page).toHaveURL(new RegExp(`/${PAGE_KEY}\\?.*f\\.${DIMENSION}=${firstChoice}`));
@@ -670,7 +675,7 @@ test.describe('Spec 01 gate', () => {
       '10-portal-filtered.png',
       'Category filter re-queries without a reload',
       [
-        `Filter Category = ${firstChoice}: KPI ${await kpi.textContent()}, ${await rows.count()} table row, ${await bars.count()} bar; URL carries \`f.${DIMENSION}=${firstChoice}\`; the window marker set before the change survived, so no navigation happened.`,
+        `Filter Category = ${firstChoice}: KPI ${await kpi.textContent()}, ${await rows.count()} table row(s), one per currency, ${await bars.count()} bar(s); URL carries \`f.${DIMENSION}=${firstChoice}\`; the window marker set before the change survived, so no navigation happened.`,
       ],
     );
 
@@ -855,7 +860,7 @@ Every query the widgets issued and the SQL the API ran for it is in [query-log.m
 
 - Everything in the scenario went through the admin console screens; the API was used only to read back run status (the console shows it after a reload, polling is easier against the API with the same session) and the current \`main\` menu draft before adding the page to it through the menu screen.
 - The transaction archetype keeps its fields \`item\`, \`quantity\` and \`status\`, which the fixture does not fill; the gate names date, amount, counterparty and category, and those are mapped.
-- Amount and Currency are two columns feeding one money field: the mapping joins them with \`concat\` and money normalisation reads the ISO code from the text, so GBP and EUR rows keep their currency. The metric sums the amounts regardless of currency and formats as GBP; currency conversion is outside Spec 01.
+- Amount and Currency are two columns feeding one money field: the mapping joins them with \`concat\` and money normalisation reads the ISO code from the text, so GBP and EUR rows keep their currency. Tenant A has no reporting currency or rate table, so since Spec 02 (T2.18, R2.22) the metric never adds the two: the KPI shows one total per currency, the table one row per category and currency, the chart one series per currency.
 
 A person reviews this folder and ticks **Gate 1 passed** in \`PROGRESS.md\`; the test never does.
 `;

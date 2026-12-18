@@ -22,6 +22,7 @@ import {
 } from '@tessera/db';
 import {
   filterSetSchema,
+  fxRatesSchema,
   menuSchema,
   pageSchema,
   type ConfigObject,
@@ -74,6 +75,7 @@ const SCHEMAS = {
   page: pageSchema,
   menu: menuSchema,
   filter_set: filterSetSchema,
+  fx_rates: fxRatesSchema,
 } as const;
 
 type Issue = { path: string; message: string };
@@ -109,6 +111,7 @@ function nameOf(document: ConfigObject): string {
     case 'menu':
       return document.key;
     case 'filter_set':
+    case 'fx_rates':
       return document.name;
   }
 }
@@ -121,7 +124,7 @@ function collectMenuPermissions(items: MenuItem[], path: string, into: [string, 
 }
 
 /**
- * Pages, menus and filter sets (R1.30, R1.32, R1.35). Every object has a draft that editors
+ * Pages, menus, filter sets and rate tables (R1.30, R1.32, R1.35; R2.22). Every object has a draft that editors
  * change and preview, and a published version that the portal renders. Publishing copies the
  * draft; rolling back makes an older version the published one and the new draft. Each step
  * writes a history row with its author, an audit row and an outbox event inside one transaction.
@@ -448,7 +451,12 @@ export class ConfigService {
   }
 
   private label(kind: ConfigObjectKind, state?: ConfigState): string {
-    const noun = { page: 'Page', menu: 'Menu', filter_set: 'Filter set' }[kind];
+    const noun = {
+      page: 'Page',
+      menu: 'Menu',
+      filter_set: 'Filter set',
+      fx_rates: 'Rate table',
+    }[kind];
     return state === 'published' ? `Published ${noun.toLowerCase()}` : noun;
   }
 }

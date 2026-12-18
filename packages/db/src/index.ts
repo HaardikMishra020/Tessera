@@ -54,11 +54,18 @@ export {
   type ConfigObjectVersionRow,
   type ConfigVersionState,
 } from './repositories/config-objects';
+export {
+  readCurrencySettings,
+  TenantSettingsRepository,
+  type CurrencySettings,
+} from './repositories/tenant-settings';
 export { executeCompiled } from './execute';
 export * as schema from './schema';
 export {
   seedDemo,
   demoLiveSources,
+  DEMO_FX_RATES,
+  DEMO_REPORTING_CURRENCY,
   DEMO_TENANT,
   DEMO_USERS,
   DEMO_PAGES,

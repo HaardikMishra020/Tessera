@@ -12,8 +12,10 @@ import {
 import type { BarChartOptions } from '../../schemas/options';
 import type { WidgetProps } from '../../types';
 import {
+  axisColumn,
   CHART_LABEL_KEY,
   compactTick,
+  pivotCurrencies,
   seriesFormatter,
   toChartRows,
   toSeries,
@@ -23,11 +25,13 @@ import { WidgetFrame, seriesColour } from '../frame';
 
 export function BarChartWidget({
   options,
-  data,
+  data: result,
   loading,
   error,
   query,
 }: WidgetProps<BarChartOptions>) {
+  // One series per currency when the result is split by currency (R2.22).
+  const data = useMemo(() => (result ? pivotCurrencies(result) : null), [result]);
   const context = useMemo(() => ({ grain: query?.time?.grain }), [query?.time?.grain]);
   const category = data
     ? (findColumn(data, options.categoryKey) ?? dimensionColumns(data)[0])
@@ -40,7 +44,7 @@ export function BarChartWidget({
   const missing =
     data && !category ? 'the result has no dimension column for the category axis' : null;
   const horizontal = options.orientation === 'horizontal';
-  const valueTick = compactTick(series[0]?.column, context);
+  const valueTick = compactTick(axisColumn(series), context);
   const formatter = seriesFormatter(series, context);
 
   return (

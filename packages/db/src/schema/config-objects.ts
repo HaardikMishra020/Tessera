@@ -13,11 +13,11 @@ import {
 import { sql } from 'drizzle-orm';
 import { tenants } from './tenancy';
 
-export const CONFIG_OBJECT_KINDS = ['page', 'menu', 'filter_set'] as const;
+export const CONFIG_OBJECT_KINDS = ['page', 'menu', 'filter_set', 'fx_rates'] as const;
 export const CONFIG_VERSION_STATES = ['draft', 'published', 'rolled_back'] as const;
 const ACTOR_TYPES = ['user', 'platform_admin', 'system', 'ai'] as const;
 
-/** Mirror of migrations/0007_config_objects.sql: the current draft and published documents. */
+/** Mirror of migrations/0007_config_objects.sql (kinds widened by 0014_fx_rates.sql): the current draft and published documents. */
 export const configObjects = pgTable(
   'config_objects',
   {

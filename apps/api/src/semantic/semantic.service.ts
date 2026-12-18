@@ -14,6 +14,7 @@ import {
   PgAuditWriter,
   PgOutboxAppender,
   SemanticDefinitionRepository,
+  readCurrencySettings,
   tenantScope,
   type DatabaseHandle,
   type SemanticDefinitionKind,
@@ -23,11 +24,14 @@ import {
 import {
   buildModel,
   compile,
+  currencyWarnings,
   postgresJsonbDialect,
   SemanticModelError,
   SemanticQueryError,
   type ColumnMeta,
   type CompiledQuery,
+  type CurrencyOptions,
+  type QueryWarning,
   type SemanticModel,
   type SemanticModelDefinition,
 } from '@tessera/semantic';
@@ -56,6 +60,8 @@ export interface DefinitionView {
 export interface QueryResult {
   columns: ColumnMeta[];
   rows: Record<string, unknown>[];
+  /** Amounts left out of a converted total for want of a rate (R2.23); empty otherwise. */
+  warnings: QueryWarning[];
   /** Whether the rows came from the result cache; `bypass` when `explain` was asked (R1.29). */
   cache: 'hit' | 'miss' | 'bypass';
   /** The SQL that ran, for the gate's evidence that widgets hold none (Spec 01 gate). */
@@ -221,37 +227,53 @@ export class SemanticService {
       const { entityTypes, definitions } = await this.load(tx, ctx);
       const definition = modelDefinitionOf(entityTypes, definitions);
       const model = this.checkModel(definition);
-      const compiled = this.compileOrThrow(ctx, parsed.data, model);
+      const currency: CurrencyOptions = await readCurrencySettings(tx, ctx.tenantId);
+      const compiled = this.compileOrThrow(ctx, parsed.data, model, currency);
       if (options.explain) {
-        const rows = await executeCompiled<Record<string, unknown>>(
-          tx,
-          compiled.sql,
-          compiled.params,
-        );
-        return { columns: compiled.columns, rows, cache: 'bypass', sql: compiled.sql };
+        const { rows, warnings } = await this.execute(tx, compiled);
+        return { columns: compiled.columns, rows, warnings, cache: 'bypass', sql: compiled.sql };
       }
       const key = resultKey({
         tenantId: ctx.tenantId,
         query: parsed.data,
-        modelHash: sha256(canonicalJson(definition)),
+        // The reporting currency and rate table change results like a definition does.
+        modelHash: sha256(canonicalJson({ definition, currency })),
         versions: await this.cache.versions(ctx.tenantId, compiled.entityTypeIds),
       });
       const hit = await this.cache.get(key);
-      if (hit) return { columns: hit.columns, rows: hit.rows, cache: 'hit' };
-      const rows = await executeCompiled<Record<string, unknown>>(
-        tx,
-        compiled.sql,
-        compiled.params,
+      if (hit)
+        return { columns: hit.columns, rows: hit.rows, warnings: hit.warnings ?? [], cache: 'hit' };
+      const { rows, warnings } = await this.execute(tx, compiled);
+      await this.cache.set(
+        key,
+        { columns: compiled.columns, rows, warnings },
+        this.cacheTtlSeconds,
       );
-      await this.cache.set(key, { columns: compiled.columns, rows }, this.cacheTtlSeconds);
-      return { columns: compiled.columns, rows, cache: 'miss' };
+      return { columns: compiled.columns, rows, warnings, cache: 'miss' };
     });
+  }
+
+  /** Run the compiled query and, when it converts money, its missing-rate check (R2.23). */
+  private async execute(
+    tx: TenantTransaction,
+    compiled: CompiledQuery,
+  ): Promise<{ rows: Record<string, unknown>[]; warnings: QueryWarning[] }> {
+    const rows = await executeCompiled<Record<string, unknown>>(tx, compiled.sql, compiled.params);
+    const check = compiled.currencyCheck
+      ? await executeCompiled<Record<string, unknown>>(
+          tx,
+          compiled.currencyCheck.sql,
+          compiled.currencyCheck.params,
+        )
+      : [];
+    return { rows, warnings: currencyWarnings(check) };
   }
 
   private compileOrThrow(
     ctx: TenantContext,
     q: z.infer<typeof semanticQuerySchema>,
     model: SemanticModel,
+    currency: CurrencyOptions,
   ): CompiledQuery {
     try {
       return compile(
@@ -275,6 +297,7 @@ export class SemanticService {
         model,
         postgresJsonbDialect,
         {
+          currency,
           canRead: (_key, type) =>
             !type.readPermission ||
             (this.registry.isRegistered(type.readPermission) &&

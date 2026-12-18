@@ -82,7 +82,7 @@ export function Table({ options, data, loading, error, query }: WidgetProps<Tabl
                       fontVariantNumeric: c.align === 'end' ? 'tabular-nums' : undefined,
                     }}
                   >
-                    {formatValue(row[c.meta.key], c.meta, { grain })}
+                    {formatValue(row[c.meta.key], c.meta, { grain }, row)}
                   </td>
                 ))}
               </tr>

@@ -48,5 +48,6 @@ export async function runSemanticQuery(
   });
   if (!res.ok) throw await errorFrom(res);
   const body = (await res.json()) as WidgetData;
-  return { columns: body.columns, rows: body.rows };
+  // Warnings (R2.23) travel with the data so the widget can say what a total leaves out.
+  return { columns: body.columns, rows: body.rows, warnings: body.warnings ?? [] };
 }

@@ -299,7 +299,78 @@ export const FIXTURES: Record<SchemaName, { valid: unknown[]; invalid: unknown[]
     invalid: [
       { kind: 'dashboard', key: 'x' },
       { kind: 'filter_set', key: 'defaults', name: 'Defaults', filters: [] },
+      { kind: 'fx_rates', key: 'rates', name: 'Rates', baseCurrency: 'GBP', rates: [] },
     ],
+  },
+  fxRates: {
+    valid: [
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Exchange rates',
+        baseCurrency: 'GBP',
+        rates: [
+          { currency: 'EUR', validFrom: '2026-01-01', rate: '0.8571' },
+          { currency: 'EUR', validFrom: '2026-02-01', rate: '0.86' },
+          { currency: 'USD', validFrom: '2026-01-01', rate: '0.79' },
+        ],
+      },
+    ],
+    invalid: [
+      // The base currency takes no rate.
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Rates',
+        baseCurrency: 'GBP',
+        rates: [{ currency: 'GBP', validFrom: '2026-01-01', rate: '1' }],
+      },
+      // Two rates of one currency from the same day.
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Rates',
+        baseCurrency: 'GBP',
+        rates: [
+          { currency: 'EUR', validFrom: '2026-01-01', rate: '0.85' },
+          { currency: 'EUR', validFrom: '2026-01-01', rate: '0.86' },
+        ],
+      },
+      // Rates are decimal strings above zero, dates are calendar dates, codes are ISO 4217.
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Rates',
+        baseCurrency: 'GBP',
+        rates: [{ currency: 'EUR', validFrom: '2026-01-01', rate: 0.85 }],
+      },
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Rates',
+        baseCurrency: 'GBP',
+        rates: [{ currency: 'EUR', validFrom: '2026-01-01', rate: '0' }],
+      },
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Rates',
+        baseCurrency: 'GBP',
+        rates: [{ currency: 'EUR', validFrom: '2026-02-30', rate: '0.85' }],
+      },
+      {
+        kind: 'fx_rates',
+        key: 'rates',
+        name: 'Rates',
+        baseCurrency: 'gbp',
+        rates: [{ currency: 'EUR', validFrom: '2026-01-01', rate: '0.85' }],
+      },
+      { kind: 'fx_rates', key: 'rates', name: 'Rates', baseCurrency: 'GBP', rates: [] },
+    ],
+  },
+  tenantSettings: {
+    valid: [{}, { reportingCurrency: 'GBP' }, { reportingCurrency: 'EUR', other: true }],
+    invalid: [{ reportingCurrency: 'pounds' }, { reportingCurrency: 826 }],
   },
   schedule: {
     valid: [

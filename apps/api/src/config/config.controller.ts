@@ -21,18 +21,19 @@ import {
   type ConfigVersionView,
 } from './config.service';
 
-/** URL segment per kind: /config/pages, /config/menus, /config/filter-sets. */
+/** URL segment per kind: /config/pages, /config/menus, /config/filter-sets, /config/fx-rates. */
 const KINDS: Record<string, ConfigObjectKind> = {
   pages: 'page',
   menus: 'menu',
   'filter-sets': 'filter_set',
+  'fx-rates': 'fx_rates',
 };
 
 function kindOf(segment: string): ConfigObjectKind {
   const kind = KINDS[segment];
   if (!kind)
     throw new ValidationError('Unknown configuration kind', [
-      { path: 'kind', message: 'use pages, menus or filter-sets' },
+      { path: 'kind', message: 'use pages, menus, filter-sets or fx-rates' },
     ]);
   return kind;
 }
