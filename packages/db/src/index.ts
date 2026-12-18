@@ -15,4 +15,5 @@ export { migrate, ensureApplicationRole, MIGRATIONS_DIR } from './migrate';
 export { PgAuditWriter } from './audit-writer';
 export { PgOutboxAppender, PgOutboxDrainer, PgOutboxStore } from './outbox-store';
 export { seed, type SeedOptions, type SeedResult } from './seed';
+export { EntityTypeRepository, type EntityTypeRow } from './repositories/entity-types';
 export * as schema from './schema';

@@ -15,6 +15,7 @@
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
     "@tessera/core": "workspace:*",
+    "@tessera/schemas": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.3.0"
   },

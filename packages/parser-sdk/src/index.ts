@@ -1,5 +1,7 @@
 /**
- * @tessera/parser-sdk
- * Populated by later tasks of Spec 01. See docs/specs/01-metadata-core.md.
+ * @tessera/parser-sdk: the Parser interface, the mapping parser and its transform library, the
+ * normalisation functions per semantic field type, and the validate → normalise → deduplicate
+ * write pipeline. Depends on @tessera/schemas only.
  */
-export const PACKAGE_NAME = '@tessera/parser-sdk' as const;
+export * from './decimal';
+export * from './normalise';

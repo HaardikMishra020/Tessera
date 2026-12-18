@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
 import { DatabaseModule } from './database/database.module';
+import { EntityTypesModule } from './entity-types/entity-types.module';
 import { HealthModule } from './health/health.module';
 import { TenantsModule } from './tenants/tenants.module';
 
@@ -11,7 +12,7 @@ import { TenantsModule } from './tenants/tenants.module';
  * this process; queue processors only in apps/worker.
  */
 @Module({
-  imports: [DatabaseModule, TenantsModule, AuthModule, HealthModule],
+  imports: [DatabaseModule, TenantsModule, AuthModule, EntityTypesModule, HealthModule],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
 })
 export class AppModule {}
