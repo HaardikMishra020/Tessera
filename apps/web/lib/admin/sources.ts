@@ -35,6 +35,8 @@ export interface ConnectorView {
   description: string;
   configJsonSchema: Record<string, unknown>;
   secretFields: readonly string[];
+  /** Present when the connector's sources receive files by upload (Spec 03, R3.9). */
+  files: { extensions: readonly string[]; maxBytes: number; maxFiles: number } | null;
 }
 
 export interface DataSourceView {
@@ -68,6 +70,12 @@ export interface ConnectorRunView {
   rejected: number;
   error: string | null;
   metadata: Record<string, unknown>;
+}
+
+/** Candidates an AI parser sent to the review queue in this run (`metadata.queued`), if any. */
+export function queuedOf(run: Pick<ConnectorRunView, 'metadata'>): number | null {
+  const queued = run.metadata['queued'];
+  return typeof queued === 'number' && Number.isFinite(queued) ? queued : null;
 }
 
 export interface RunRequested {

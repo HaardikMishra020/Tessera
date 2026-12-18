@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { formatTime, type ConnectorRunView } from '@/lib/admin/sources';
+import { formatTime, queuedOf, type ConnectorRunView } from '@/lib/admin/sources';
 import admin from '../admin.module.css';
 import { ApiErrorNotice } from '../api-error';
 import { callApi, callJson, type ApiFailure } from '../client-api';
@@ -14,6 +14,8 @@ export interface SourceRunsProps {
   initialRuns: ConnectorRunView[];
   /** Replay needs a saved mapping; without one the button explains instead of failing. */
   hasParser: boolean;
+  /** False for sources that only receive files: there is nothing to fetch, so no Run now. */
+  canRun?: boolean;
 }
 
 const POLL_MS = 3000;
@@ -24,7 +26,7 @@ const LIMIT = 50;
  * in progress, with Run now and a Replay per fetched run that re-parses its raw records with the
  * current mapping (R1.24).
  */
-export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps) {
+export function SourceRuns({ sourceId, initialRuns, hasParser, canRun = true }: SourceRunsProps) {
   const [runs, setRuns] = useState<ConnectorRunView[]>(initialRuns);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -65,7 +67,7 @@ export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps
     }
     setReplay({
       runId,
-      text: `Replay queued with mapping version ${result.body.parserVersion}.`,
+      text: `Replay queued with parser version ${result.body.parserVersion}.`,
       error: false,
     });
     void refresh();
@@ -74,11 +76,13 @@ export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps
   return (
     <div style={{ display: 'grid', gap: '0.75rem' }}>
       <div className={admin.actions}>
-        <RunNowButton
-          sourceId={sourceId}
-          testId="source-run-now"
-          onStarted={() => void refresh()}
-        />
+        {canRun ? (
+          <RunNowButton
+            sourceId={sourceId}
+            testId="source-run-now"
+            onStarted={() => void refresh()}
+          />
+        ) : null}
         <button
           type="button"
           className={`${admin.button} ${admin.secondary}`}
@@ -102,6 +106,7 @@ export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps
               <th>Fetched</th>
               <th>Written</th>
               <th>Merged</th>
+              <th>Queued</th>
               <th>Rejected</th>
               <th>Error</th>
               <th></th>
@@ -120,8 +125,9 @@ export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps
                   ) : null}
                 </td>
                 <td data-testid="run-fetched">{run.fetched}</td>
-                <td>{run.written}</td>
+                <td data-testid="run-written">{run.written}</td>
                 <td>{run.merged}</td>
+                <td data-testid="run-queued">{queuedOf(run) ?? ''}</td>
                 <td>{run.rejected}</td>
                 <td className={styles.cell}>{run.error ?? ''}</td>
                 <td>
@@ -132,7 +138,7 @@ export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps
                         className={`${admin.button} ${admin.secondary}`}
                         onClick={() => void replayRun(run.id)}
                         disabled={!hasParser}
-                        title={hasParser ? undefined : 'Save a mapping first'}
+                        title={hasParser ? undefined : 'Save a parser first'}
                         data-testid={`run-replay-${run.id}`}
                       >
                         Replay
@@ -153,7 +159,11 @@ export function SourceRuns({ sourceId, initialRuns, hasParser }: SourceRunsProps
             ))}
             {runs.length === 0 ? (
               <tr>
-                <td colSpan={10}>No runs yet. Press Run now to fetch the first records.</td>
+                <td colSpan={11}>
+                  {canRun
+                    ? 'No runs yet. Press Run now to fetch the first records.'
+                    : 'No runs yet. Upload files to start the first one.'}
+                </td>
               </tr>
             ) : null}
           </tbody>

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { AiModule } from './ai/ai.module';
+import { AiUsageModule } from './ai-usage/ai-usage.module';
 import { AssistantModule } from './assistant/assistant.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
@@ -55,6 +56,7 @@ import { UsersModule } from './users/users.module';
     ModulesModule,
     OnboardingModule,
     AssistantModule,
+    AiUsageModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

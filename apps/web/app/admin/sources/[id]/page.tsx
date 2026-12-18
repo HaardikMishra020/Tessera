@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { ActionButton } from '@/components/admin/action-button';
 import styles from '@/components/admin/admin.module.css';
 import { SchemaOutline } from '@/components/admin/schema-outline';
+import { AiParserEditor } from '@/components/admin/sources/ai-parser-editor';
+import { FileDrop } from '@/components/admin/sources/file-drop';
 import { HealthBadge } from '@/components/admin/sources/health-badge';
 import { SourceMappingEditor } from '@/components/admin/sources/source-mapping-editor';
 import { SourceRuns } from '@/components/admin/sources/source-runs';
@@ -12,7 +14,9 @@ import { SourceSettings } from '@/components/admin/sources/source-settings';
 import sources from '@/components/admin/sources/sources.module.css';
 import { tenantGate } from '@/components/admin/tenant-gate';
 import { adminGet, adminGetOptional } from '@/lib/admin/api';
-import { adminSession } from '@/lib/admin/session';
+import type { SourceDocumentView } from '@/lib/admin/ai-parser';
+import type { ReviewCounts } from '@/lib/admin/review';
+import { adminSession, hasPermission } from '@/lib/admin/session';
 import {
   formatTime,
   scheduleSummary,
@@ -31,7 +35,20 @@ const SECTIONS = [
   { id: 'danger', label: 'Danger zone' },
 ];
 
-/** One source (R2.16): configuration, schedule, run history, mapping and deletion. */
+/** A source that receives files has no schedule; its parser is an AI extraction parser (R3.23). */
+const FILE_SECTIONS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'files', label: 'Files' },
+  { id: 'runs', label: 'Runs' },
+  { id: 'parser', label: 'Parser' },
+  { id: 'danger', label: 'Danger zone' },
+];
+
+/**
+ * One source (R2.16): configuration, schedule, run history, mapping and deletion. A source whose
+ * connector receives files (Spec 03, R3.23) shows a file drop and an AI parser section instead of
+ * the schedule and the mapping, and links to its pending review items (R3.24).
+ */
 export default async function SourcePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await adminSession();
@@ -61,6 +78,19 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
   ]);
   const connector = connectors.find((c) => c.key === source.connector) ?? null;
   const parser = parserBody.parser;
+  const fileLimits = connector?.files ?? null;
+  // An AI parser keeps its editor even if its connector is no longer loaded.
+  const aiParser = fileLimits !== null || parser?.kind === 'ai';
+  const canReview = hasPermission(session, 'records.review');
+  const [documents, reviewCounts] = await Promise.all([
+    fileLimits ? adminGet<SourceDocumentView[]>(`${path}/documents`) : Promise.resolve([]),
+    canReview ? adminGet<ReviewCounts>('/review-items/counts') : Promise.resolve(null),
+  ]);
+  const pending = reviewCounts
+    ? reviewCounts.counts
+        .filter((c) => c.sourceId === source.id)
+        .reduce((sum, c) => sum + c.pending, 0)
+    : null;
   // Raw records are deduplicated by content, so a later run may fetch rows yet store none of its
   // own: the preview reads the newest run that did store some.
   const sampleRun =
@@ -96,9 +126,17 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
         <span>Last run {formatTime(source.lastRunAt)}</span>
         <HealthBadge health={source.health} testId="source-health" />
         <span>{source.status}</span>
+        {pending !== null ? (
+          <Link
+            href={`/admin/review?sourceId=${encodeURIComponent(source.id)}`}
+            data-testid="source-pending-review"
+          >
+            {pending === 1 ? '1 item' : `${pending} items`} waiting for review
+          </Link>
+        ) : null}
       </div>
       <nav className={sources.sectionNav} aria-label="Source sections">
-        {SECTIONS.map((s) => (
+        {(aiParser ? FILE_SECTIONS : SECTIONS).map((s) => (
           <a key={s.id} href={`#${s.id}`}>
             {s.label}
           </a>
@@ -117,34 +155,73 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
         )}
       </section>
 
-      <section id="schedule" className={sources.section}>
-        <h2>Schedule</h2>
-        <SourceScheduleForm sourceId={source.id} schedule={source.schedule} />
-      </section>
+      {aiParser ? null : (
+        <section id="schedule" className={sources.section}>
+          <h2>Schedule</h2>
+          <SourceScheduleForm sourceId={source.id} schedule={source.schedule} />
+        </section>
+      )}
+
+      {fileLimits ? (
+        <section id="files" className={sources.section}>
+          <h2>Files</h2>
+          <p>
+            Each distinct file becomes one document for the parser to read; a file the source
+            already holds is skipped. An upload starts a run.
+          </p>
+          <FileDrop sourceId={source.id} limits={fileLimits} />
+        </section>
+      ) : null}
 
       <section id="runs" className={sources.section}>
         <h2>Runs</h2>
-        <SourceRuns sourceId={source.id} initialRuns={runs} hasParser={parser !== null} />
+        <SourceRuns
+          sourceId={source.id}
+          initialRuns={runs}
+          hasParser={parser !== null}
+          canRun={fileLimits === null}
+        />
       </section>
 
-      <section id="mapping" className={sources.section}>
-        <h2>Mapping</h2>
-        <p>
-          Maps the fetched records&apos; fields to an entity type: pick a source column per field
-          and the transforms it needs, or edit the document as JSON. Preview runs the mapping over
-          the first 50 records of the latest run without writing; a run fetched before the mapping
-          existed is parsed by Replay.
-        </p>
-        <SourceMappingEditor
-          sourceId={source.id}
-          parser={parser}
-          entityTypes={entityTypes}
-          hasSample={hasSample}
-          sampleRunId={sampleRun?.id ?? null}
-        >
-          <SchemaOutline schema={jsonSchemaOf('mappingParser')} title="Mapping schema" />
-        </SourceMappingEditor>
-      </section>
+      {aiParser ? (
+        <section id="parser" className={sources.section}>
+          <h2>Parser</h2>
+          <p>
+            An AI model reads each document and proposes records of the target entity type, each
+            with a confidence and the text it read. Candidates at or above the threshold are
+            written; the rest wait in the{' '}
+            <Link href={`/admin/review?sourceId=${encodeURIComponent(source.id)}`}>
+              review queue
+            </Link>
+            . Preview reads one document without writing.
+          </p>
+          <AiParserEditor
+            sourceId={source.id}
+            parser={parser}
+            entityTypes={entityTypes}
+            documents={documents}
+          />
+        </section>
+      ) : (
+        <section id="mapping" className={sources.section}>
+          <h2>Mapping</h2>
+          <p>
+            Maps the fetched records&apos; fields to an entity type: pick a source column per field
+            and the transforms it needs, or edit the document as JSON. Preview runs the mapping over
+            the first 50 records of the latest run without writing; a run fetched before the mapping
+            existed is parsed by Replay.
+          </p>
+          <SourceMappingEditor
+            sourceId={source.id}
+            parser={parser}
+            entityTypes={entityTypes}
+            hasSample={hasSample}
+            sampleRunId={sampleRun?.id ?? null}
+          >
+            <SchemaOutline schema={jsonSchemaOf('mappingParser')} title="Mapping schema" />
+          </SourceMappingEditor>
+        </section>
+      )}
 
       <section id="danger" className={sources.section}>
         <h2>Danger zone</h2>
