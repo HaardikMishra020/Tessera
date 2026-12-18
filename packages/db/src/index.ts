@@ -69,6 +69,14 @@ export {
   type AiUsageRow,
 } from './repositories/ai-usage';
 export {
+  AiGenerationRepository,
+  type AiGenerationInsert,
+  type AiGenerationKind,
+  type AiGenerationPatch,
+  type AiGenerationRow,
+  type AiGenerationStatus,
+} from './repositories/ai-generations';
+export {
   readCurrencySettings,
   TenantSettingsRepository,
   type CurrencySettings,

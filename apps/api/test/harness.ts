@@ -5,6 +5,9 @@ import request from 'supertest';
 import { randomBytes } from 'node:crypto';
 import { ConnectorRegistry, MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk';
 import { SecretBox, type LoadedModule } from '@tessera/core';
+import { PgAiUsageStore } from '@tessera/db';
+import { fakeGateway, type AiFixture, type FakeGateway } from '@tessera/ai/testing';
+import { AI_GATEWAY } from '../src/ai/ai.module';
 import { AppModule } from '../src/app.module';
 import { DATABASE } from '../src/database/database.module';
 import { LOADED_MODULES } from '../src/tenant-modules/module-registry.module';
@@ -21,6 +24,8 @@ export const ADMIN_HOST = 'admin.localhost:3000';
 export interface Harness {
   tdb: TestDatabase;
   app: INestApplication;
+  /** The fake AI gateway when `ai` was given; its provider lists every request it answered. */
+  ai: FakeGateway | null;
   server: Parameters<typeof request>[0];
   /** Sign in and return the Cookie header value. */
   signIn(host: string, email: string, password?: string): Promise<string>;
@@ -48,6 +53,11 @@ export interface HarnessOptions {
   secretBox?: SecretBox;
   /** Modules the API loaded; default none. Tests pass fixture manifests here. */
   modules?: LoadedModule[];
+  /**
+   * A fake AI gateway with these fixtures, recording usage in the test database. Without it the
+   * API uses the gateway `AI_PROVIDER` selects, which tests never call.
+   */
+  ai?: { fixtures: AiFixture[]; defaultMonthlyTokens?: number };
 }
 
 export async function startHarness(options: HarnessOptions = {}): Promise<Harness> {
@@ -60,7 +70,15 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     platformAdminPassword: 'admin-local-password',
     tenantUserPassword: PASSWORD,
   });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  const ai = options.ai
+    ? fakeGateway(options.ai.fixtures, {
+        store: new PgAiUsageStore(tdb.app.db),
+        ...(options.ai.defaultMonthlyTokens !== undefined
+          ? { defaultMonthlyTokens: options.ai.defaultMonthlyTokens }
+          : {}),
+      })
+    : null;
+  let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(DATABASE)
     .useValue(tdb.app)
     .overrideProvider(OBJECT_STORAGE)
@@ -74,8 +92,9 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     .overrideProvider(LOADED_MODULES)
     .useValue(options.modules ?? [])
     .overrideProvider(SECRET_BOX)
-    .useValue(options.secretBox ?? SecretBox.fromKey(randomBytes(32)))
-    .compile();
+    .useValue(options.secretBox ?? SecretBox.fromKey(randomBytes(32)));
+  if (ai) builder = builder.overrideProvider(AI_GATEWAY).useValue(ai.gateway);
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix('api/v1');
   await app.init();
@@ -102,6 +121,7 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
   return {
     tdb,
     app,
+    ai,
     server,
     signIn,
     as,

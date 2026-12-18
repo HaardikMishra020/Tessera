@@ -44,6 +44,20 @@ export class AiUsageRepository {
     return toRow(row);
   }
 
+  /**
+   * The newest row a call with this run id wrote. A configuration proposal passes its own id as
+   * run id (Spec 06, R6.13), so this finds the usage row a generation request caused.
+   */
+  async byRunId(runId: string): Promise<AiUsageRow | null> {
+    const [row] = await this.tx
+      .select()
+      .from(aiUsage)
+      .where(eq(aiUsage.runId, runId))
+      .orderBy(desc(aiUsage.createdAt))
+      .limit(1);
+    return row ? toRow(row) : null;
+  }
+
   /** Rows created in `[from, to)`, newest first. */
   async list(range: { from: Date; to: Date }): Promise<AiUsageRow[]> {
     const rows = await this.tx

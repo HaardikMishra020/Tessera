@@ -37,6 +37,7 @@ import {
   type SemanticCatalog,
   type SemanticModel,
   type SemanticModelDefinition,
+  type SemanticQuery,
 } from '@tessera/semantic';
 import { dimensionSchema, metricSchema, semanticQuerySchema } from '@tessera/schemas';
 import type { z } from 'zod';
@@ -69,6 +70,30 @@ export interface QueryResult {
   cache: 'hit' | 'miss' | 'bypass';
   /** The SQL that ran, for the gate's evidence that widgets hold none (Spec 01 gate). */
   sql?: string;
+}
+
+/**
+ * A validated semantic query in the compiler's shape. Shared with the configuration assistant,
+ * which compiles every proposed widget query without running it (Spec 06, R6.11).
+ */
+export function compilerQuery(q: z.infer<typeof semanticQuerySchema>): SemanticQuery {
+  return {
+    metrics: q.metrics,
+    dimensions: q.dimensions,
+    filters: q.filters,
+    ...(q.time
+      ? {
+          time: {
+            from: q.time.from,
+            to: q.time.to,
+            ...(q.time.field ? { field: q.time.field } : {}),
+            ...(q.time.grain ? { grain: q.time.grain } : {}),
+          },
+        }
+      : {}),
+    ...(q.orderBy ? { orderBy: q.orderBy } : {}),
+    ...(q.limit !== undefined ? { limit: q.limit } : {}),
+  };
 }
 
 function view(row: SemanticDefinitionRow): DefinitionView {
@@ -292,28 +317,10 @@ export class SemanticService {
     currency: CurrencyOptions,
   ): CompiledQuery {
     try {
-      return compile(
-        {
-          metrics: q.metrics,
-          dimensions: q.dimensions,
-          filters: q.filters,
-          ...(q.time
-            ? {
-                time: {
-                  from: q.time.from,
-                  to: q.time.to,
-                  ...(q.time.field ? { field: q.time.field } : {}),
-                  ...(q.time.grain ? { grain: q.time.grain } : {}),
-                },
-              }
-            : {}),
-          ...(q.orderBy ? { orderBy: q.orderBy } : {}),
-          ...(q.limit !== undefined ? { limit: q.limit } : {}),
-        },
-        model,
-        postgresJsonbDialect,
-        { ...this.readOptions(ctx), currency },
-      );
+      return compile(compilerQuery(q), model, postgresJsonbDialect, {
+        ...this.readOptions(ctx),
+        currency,
+      });
     } catch (e) {
       if (e instanceof SemanticQueryError) {
         if (e.code === 'forbidden') throw new ForbiddenError(e.message, e.details);

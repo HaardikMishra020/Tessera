@@ -11,5 +11,6 @@ export * from './mapping-parser';
 export * from './config-objects';
 export * from './money';
 export * from './source';
+export * from './ai-generation';
 export { SCHEMA_REGISTRY, type SchemaName } from './registry';
 export { jsonSchemaOf, type JsonSchema } from './json-schema';

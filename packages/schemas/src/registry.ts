@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { generationRequestSchema, proposalSchema, proposalWireAllSchema } from './ai-generation';
 import { archetypeSchema, entityTypeSchema } from './entity-type';
 import { fieldSchema, semanticFieldTypeSchema } from './field';
 import { configObjectSchema, menuSchema, pageSchema, widgetSchema } from './config-objects';
@@ -7,7 +8,7 @@ import { fxRatesSchema, tenantSettingsSchema } from './money';
 import { dimensionSchema, metricSchema, relationSchema, semanticQuerySchema } from './semantic';
 import { dataSourceInputSchema, scheduleSchema, sourceHealthSchema } from './source';
 
-/** Every schema listed in Spec 01 section 5.1 and Spec 02 section 5.1, by name, for JSON Schema generation and fixture tests. */
+/** Every schema listed in Spec 01 section 5.1, Spec 02 section 5.1 and Spec 06 section 5.1, by name, for JSON Schema generation and fixture tests. */
 export const SCHEMA_REGISTRY = {
   entityType: entityTypeSchema,
   field: fieldSchema,
@@ -27,6 +28,9 @@ export const SCHEMA_REGISTRY = {
   schedule: scheduleSchema,
   sourceHealth: sourceHealthSchema,
   dataSourceInput: dataSourceInputSchema,
+  generationRequest: generationRequestSchema,
+  proposal: proposalSchema,
+  proposalWire: proposalWireAllSchema,
 } satisfies Record<string, z.ZodType>;
 
 export type SchemaName = keyof typeof SCHEMA_REGISTRY;

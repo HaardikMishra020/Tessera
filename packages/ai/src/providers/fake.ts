@@ -23,6 +23,12 @@ export interface AiFixture {
   key: string;
   /** What the fixture is for; ignored by the provider. */
   note?: string;
+  /**
+   * `instruction`: the key covers only the purpose and the instruction, so the fixture answers
+   * whatever context the platform assembles. For demo flows whose context depends on the tenant's
+   * data at the time (Spec 06 T6.4); a fixture keyed on the full input is always preferred.
+   */
+  match?: 'input' | 'instruction';
   responses: FakeResponse[];
   usage?: Partial<ProviderUsage>;
 }
@@ -100,7 +106,8 @@ function checkFixture(value: unknown, where: string): AiFixture {
     typeof f.purpose !== 'string' ||
     typeof f.key !== 'string' ||
     !Array.isArray(f.responses) ||
-    f.responses.length === 0
+    f.responses.length === 0 ||
+    (f.match !== undefined && f.match !== 'input' && f.match !== 'instruction')
   )
     throw new InvariantError(`AI fixture ${where} needs purpose, key and at least one response`);
   return f as AiFixture;
@@ -117,13 +124,15 @@ export class FakeProvider implements ModelProvider {
   /** Every request this provider answered, for assertions in tests. */
   readonly requests: ProviderRequest[] = [];
   private readonly fixtures = new Map<string, AiFixture>();
+  private readonly byInstruction = new Map<string, AiFixture>();
 
   constructor(fixtures: readonly AiFixture[] = []) {
     for (const f of fixtures) this.register(f);
   }
 
   register(fixture: AiFixture): this {
-    this.fixtures.set(`${fixture.purpose}:${fixture.key}`, fixture);
+    const map = fixture.match === 'instruction' ? this.byInstruction : this.fixtures;
+    map.set(`${fixture.purpose}:${fixture.key}`, fixture);
     return this;
   }
 
@@ -138,7 +147,11 @@ export class FakeProvider implements ModelProvider {
           ? { kind: 'pdf', bytes: request.document.bytes }
           : request.document,
     });
-    const fixture = this.fixtures.get(`${request.purpose}:${key}`);
+    const fixture =
+      this.fixtures.get(`${request.purpose}:${key}`) ??
+      this.byInstruction.get(
+        `${request.purpose}:${fixtureKey({ purpose: request.purpose, instruction: request.instruction })}`,
+      );
     if (!fixture) throw new AiFixtureMissing(request.purpose, key);
     const response =
       fixture.responses[Math.min(request.attempt, fixture.responses.length - 1)] ??

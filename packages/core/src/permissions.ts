@@ -102,6 +102,11 @@ export const CORE_PERMISSIONS: readonly PermissionDefinition[] = [
     description: 'Enable and disable modules for the tenant',
     owner: 'core',
   },
+  {
+    key: 'ai.generate',
+    description: 'Ask the assistant to propose configuration for review',
+    owner: 'core',
+  },
 ];
 
 /** Seeded system roles (Spec 01, R1.12). Tenant Admin receives every registered permission at seed time. */

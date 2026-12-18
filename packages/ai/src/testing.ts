@@ -22,12 +22,17 @@ export function fakeFixture(
   input: FixtureInput,
   responses: FakeResponse[],
   usage?: Partial<ProviderUsage>,
+  options: { match?: 'input' | 'instruction' } = {},
 ): AiFixture {
+  const byInstruction = options.match === 'instruction';
   return {
     purpose: input.purpose,
-    key: fixtureKey(input),
+    key: byInstruction
+      ? fixtureKey({ purpose: input.purpose, instruction: input.instruction })
+      : fixtureKey(input),
     responses,
     ...(usage ? { usage } : {}),
+    ...(byInstruction ? { match: 'instruction' as const } : {}),
   };
 }
 

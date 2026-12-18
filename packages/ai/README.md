@@ -56,6 +56,7 @@ A response is `{ "output": <json> }`, `{ "text": "<raw text>" }`, `{ "refusal": 
 
 - Recorded fixtures live in `packages/ai/fixtures/*.json` (one fixture or an array per file); `AI_PROVIDER=fake` loads them (override the folder with `AI_FIXTURES_DIR`).
 - In tests elsewhere, import from `@tessera/ai/testing`: `fakeFixture(input, responses, usage?)` builds a fixture from the same input the test will send, and `fakeGateway(fixtures, { store?, includeRecorded?, defaultMonthlyTokens? })` returns `{ gateway, provider, store }` (an `InMemoryAiUsageStore` unless one is passed; `provider.requests` lists what was sent).
+- A fixture with `"match": "instruction"` is keyed on the purpose and the instruction only (`fixtureKey({ purpose, instruction })`) and answers whatever context comes with it; the provider tries the full-input key first. The configuration assistant's demo fixtures use it because their context is the demo tenant's configuration and sample records at the time of the request (Spec 06, T6.4; `fixtures/assistant-demo.json` lists the instructions). In tests, `fakeFixture(input, responses, usage, { match: 'instruction' })`.
 - To record a new fixture for a demo document, compute its key with `fixtureKey({ purpose, instruction, context, document })` from `@tessera/ai` and write the expected output by hand or from a manual run against a real provider.
 
 ## Tests
