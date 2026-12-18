@@ -1,3 +1,6 @@
+# Fixed project name: every checkout of the repository shares these containers and volumes instead
+# of each folder name creating (and racing to recreate) its own set.
+name: tessera
 services:
   postgres:
     image: postgres:16

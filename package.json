@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "gate:01": "tsx e2e/gate-01.run.ts",
     "lint": "eslint . --ignore-pattern tooling/lint/fixtures && depcruise apps packages modules --config .dependency-cruiser.cjs && pnpm --filter @tessera/schemas json:check",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",

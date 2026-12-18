@@ -4,7 +4,10 @@ import { resolve } from 'node:path';
 
 /**
  * Brings the local database to the seeded state the e2e tests expect (R1.3). Needs Docker.
- * Idempotent: migrate applies nothing new, seed resets the seeded accounts.
+ * Idempotent: migrate applies nothing new, seed resets the seeded accounts. docker-compose.yml
+ * pins the project name `tessera`, so a second checkout reuses the same containers instead of
+ * recreating them. `pnpm gate:01` runs the same steps after `docker compose down -v` for a fresh
+ * environment.
  */
 export default function globalSetup(): void {
   const root = resolve(import.meta.dirname, '..');
