@@ -1,7 +1,7 @@
 # ADR 0011: A generated module index lets the web app render module widgets
 
 Date: 2026-12-18
-Status: Proposed (with Spec 06; accepted when the product owner approves Spec 06)
+Status: Accepted 2026-12-18 with Spec 06
 
 ## Context
 

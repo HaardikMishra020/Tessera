@@ -21,10 +21,10 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 | --- | --------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------- | ---- |
 | 1   | Metadata core                                 | `docs/specs/01-metadata-core.md`                | 16 of 16 tasks, gate pending                                           | [ ]  |
 | 2   | Structured ingestion and demo environment     | `docs/specs/02-structured-ingestion.md`         | 11 of 20 tasks (demo track complete, gate pending; demo track 2 added) | [ ]  |
-| 3   | Unstructured ingestion and APIs               | `docs/specs/03-unstructured-ingestion.md`       | Spec drafted (demo track T3.1 to T3.6), awaiting approval              | [ ]  |
-| 4   | Dashboard and report builder                  | `docs/specs/04-dashboard-builder.md`            | Spec drafted (demo track T4.1 to T4.4), awaiting approval              | [ ]  |
-| 5   | Admin console and onboarding                  | `docs/specs/05-admin-onboarding.md`             | Spec drafted (demo track T5.1 to T5.4), awaiting approval              | [ ]  |
-| 6   | Customer module and AI-assisted configuration | `docs/specs/06-modules-and-ai-configuration.md` | Spec drafted (demo track T6.1 to T6.7), awaiting approval              | [ ]  |
+| 3   | Unstructured ingestion and APIs               | `docs/specs/03-unstructured-ingestion.md`       | Approved; demo track T3.1 to T3.6 in progress                          | [ ]  |
+| 4   | Dashboard and report builder                  | `docs/specs/04-dashboard-builder.md`            | Approved; demo track T4.1 to T4.4 in progress                          | [ ]  |
+| 5   | Admin console and onboarding                  | `docs/specs/05-admin-onboarding.md`             | Approved; demo track T5.1 to T5.4 in progress                          | [ ]  |
+| 6   | Customer module and AI-assisted configuration | `docs/specs/06-modules-and-ai-configuration.md` | Approved; demo track T6.1 to T6.7 in progress                          | [ ]  |
 
 Each increment's spec is written from `docs/specs/TEMPLATE.md` and approved by the product owner before its first task starts. The one-line scope of each pending increment is in `docs/ARCHITECTURE.md`, "MVP build order".
 
@@ -88,7 +88,7 @@ After the demo:
 
 Gate: PDF-extracted records and sheet records aggregate together in one report.
 
-- [~] Spec 03 written and approved (drafted 2026-12-18, awaiting approval)
+- [x] Spec 03 written and approved (2026-12-18)
 
 Demo track:
 
@@ -107,7 +107,7 @@ After the demo: T3.7 to T3.12 (watched folder, large documents, Gmail, WhatsApp,
 
 Gate: an administrator builds and publishes a dashboard with no engineering help.
 
-- [~] Spec 04 written and approved (drafted 2026-12-18, awaiting approval)
+- [x] Spec 04 written and approved (2026-12-18)
 
 Demo track:
 
@@ -124,7 +124,7 @@ After the demo: T4.5 to T4.10 (drill-down, saved reports, exports, pie chart and
 
 Gate: a new tenant is onboarded end to end by configuration, with users, roles and menus.
 
-- [~] Spec 05 written and approved (drafted 2026-12-18, awaiting approval)
+- [x] Spec 05 written and approved (2026-12-18)
 
 Demo track:
 
@@ -141,7 +141,7 @@ After the demo: T5.5 to T5.10 (invitations, Google sign-in, password reset, port
 
 Gate: a customer-specific page ships as a module without changes to the core. MVP complete.
 
-- [~] Spec 06 written and approved (drafted 2026-12-18, awaiting approval)
+- [x] Spec 06 written and approved (2026-12-18)
 
 Demo track:
 
@@ -199,6 +199,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 | 2026-12-18 | T2.11 done: `pnpm gate:02` (`e2e/gate-02.run.ts`) and `e2e/gate-02.spec.ts` run the Spec 02 gate on the seeded demo tenant; passed three times in a row (fresh, `--keep-data`, fresh); evidence in `docs/specs/evidence/02` (11 screenshots, 21 explained queries, schedule change seen on the job scheduler in 3 s); evidence written only under `GATE_EVIDENCE=1`. Demo track complete; Gate 2 awaits a person's review. Suite: 62 files, 571 tests.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 2026-12-18 | T2.11 follow-up: `pnpm test:e2e` runs green on a non-fresh database without `pnpm gate:02`'s setup (48 passed, twice in a row). `e2e/gate-02.spec.ts` starts the REST stand-in when nothing answers on `DEMO_SERVER_PORT`, skips when tenant `demo` is not seeded, and asserts Healthy on the sources list only under `GATE_EVIDENCE=1` (a scheduled run that fired with no stand-in leaves Failing; step 3 asserts Healthy after "Run now"). `e2e/sources.spec.ts` accepts Unknown or Healthy for a just-created scheduled source and waits for the scheduler's immediate run to settle before "Run now", which the overlap guard otherwise skips.                                                                                                                                                                                                                                                                                                                                           |
 | 2026-12-18 | Demo scope selected by the product owner after reviewing the remaining plan: Specs 03 (AI gateway, PDF extraction, review queue), 04 (page builder), 05 (onboarding checklist, custom roles) and 06 (modules per tenant, sample module, AI mapping suggestion, AI configuration with approval queue) drafted with demo tracks and after-the-demo tasks; Spec 02 gains demo track 2 (T2.18 moved up, new T2.20 lineage view); ADRs 0010 (AI gateway: PDF sent to the model, structured outputs, `claude-opus-5-5`, fake provider in tests) and 0011 (generated module index for the web app) proposed. No code; all drafts await approval.                                                                                                                                                                                                                                                                                                                                                     |
+| 2026-12-18 | Specs 03 to 06 and Spec 02 demo track 2 approved by the product owner (instruction to start development, proposed defaults adopted). Groq added as an AI provider for testing beside Anthropic (ADR 0010, Spec 03 R3.8a and R3.8b); ADRs 0010 and 0011 accepted. Development runs in waves of parallel worktree agents.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | 2026-12-18 | T1.14 done: portal renders a published page per key from configuration (draft with `?preview=1` and banner), widgets on the 12-column grid bound to `POST /semantic/query`, one filter state from page filters and filter_bar widgets re-querying without reload and mirrored in the URL (`f.<dim>=a,b`, `d.<dim>=from..to`), menu filtered by the API, 403 shown as the API's refusal, dev-only `/widgets-gallery`. Fixed `executeCompiled` array binding that broke every `in` filter through the API. `e2e/portal.spec.ts` 7 passed in the agent's worktree; unit 355 there.                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 2026-12-18 | T1.15 done: minimum admin console in `apps/web/app/admin` (platform sign-in, tenant list and creation, act-as selector; per-tenant sections for entity types, uploads with mapping preview and replay, semantic definitions, pages and menus with publish and rollback, users and roles, audit log) as JSON forms backed by `jsonSchemaOf` from `@tessera/schemas`; API routes `GET/POST /platform/tenants`, `GET/POST /users`, `PUT /users/:id/roles`, `GET /roles`, `GET /audit`; `provisionTenant` in `@tessera/db` shared by seed and API (migration 0008 makes `app.ensure_records_partition` SECURITY DEFINER); BullMQ job ids fixed (`:` rejected by BullMQ, found by e2e); `e2e/admin.spec.ts` walkthrough. 15 new tests; e2e 16 passed in the agent's worktree.                                                                                                                                                                                                                      |
 | 2026-12-18 | T1.13 done: `@tessera/widgets` registry with six core widget types (kpi_card, table, bar_chart, line_chart, filter_bar, text_block), options schemas, query specs, examples, `WidgetGallery` and `formatValue`; React-free `@tessera/widgets/schemas` subpath wired into the config API as `WIDGET_OPTIONS_VALIDATOR` (options schema plus query spec per widget, R1.31); `ModuleManifest` in `@tessera/core`; `@tessera/platform-bi` manifest with four archetypes, six widget types and the default Viewer page. 94 widget and module tests plus 3 config API cases.                                                                                                                                                                                                                                                                                                                                                                                                                        |

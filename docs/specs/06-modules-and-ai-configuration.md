@@ -1,8 +1,8 @@
 # Spec 06: Customer modules and AI-assisted configuration
 
-Status: Draft, awaiting the product owner's approval
+Status: Approved
 Owner: Product owner
-Approved on: not yet
+Approved on: 2026-12-18 (the product owner asked to start development with the proposed defaults)
 Architecture sections: Module architecture and extension points (manifest, enabling per tenant, boundaries); AI-assisted configuration (configuration generation, generation pipeline, guardrails); Core data model (tenant_modules, ai_generations, config_versions source ai); MVP build order (increment 6). ADRs 0003, 0006, 0009, 0010, 0011.
 
 ## 1. Goal
@@ -28,7 +28,7 @@ In scope (demo track):
 - Tenant module enablement (`tenant_modules`), seeding module pages and menus as drafts, hiding a disabled module's pages, menu entries, widget types and permissions from the tenant.
 - Generated module index for the web app (ADR 0011).
 - Sample customer module `modules/demo-insights` with widget type `variance_card` and page `variance`.
-- AI configuration generation through `AiGateway.run` (Spec 03) for kinds: mapping parser, entity type, metric, dimension, page.
+- AI configuration generation through `AiGateway.run` (Spec 03; Anthropic, Groq or fake provider per ADR 0010) for kinds: mapping parser, entity type, metric, dimension, page.
 - Approval queue (`ai_generations`) with preview, edit, approve, reject.
 - Admin screens: Modules, Assistant, Approvals; "Suggest mapping" on the source mapping section.
 
@@ -140,11 +140,12 @@ The gate scenario in section 2 as `e2e/gate-06.spec.ts` with the fake provider i
 
 ## 8. Open questions
 
-- [ ] Sample module name and content: proposed `demo_insights` with a period-over-period variance card, chosen because it needs a new widget type (a real reason for a module, architecture "Configuration before code"). (Product owner, before T6.3)
-- [ ] Who may approve AI proposals by default: proposed Tenant Admin only. (Product owner, before T6.5)
+- [x] (default adopted 2026-12-18) Sample module name and content: proposed `demo_insights` with a period-over-period variance card, chosen because it needs a new widget type (a real reason for a module, architecture "Configuration before code"). (Product owner, before T6.3)
+- [x] (default adopted 2026-12-18) Who may approve AI proposals by default: proposed Tenant Admin only. (Product owner, before T6.5)
 
 ## 9. Change log
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                   | By    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
 | 2026-12-18 | Created from `docs/ARCHITECTURE.md` and ADRs 0003, 0006 and 0009. Demo track T6.1 to T6.7 holds the features the product owner selected for the demo (modules per tenant, a sample customer module, AI mapping suggestion, AI configuration generation); the approval queue is included because AI output is never published without approval (CLAUDE.md). ADR 0011 proposes the generated module index for the web app. | Agent |
+| 2026-12-18 | Approved by the product owner, who asked to start development with the proposed defaults.                                                                                                                                                                                                                                                                                                                                | Agent |

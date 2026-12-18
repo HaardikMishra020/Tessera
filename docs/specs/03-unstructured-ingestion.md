@@ -1,8 +1,8 @@
 # Spec 03: Unstructured ingestion and the AI gateway
 
-Status: Draft, awaiting the product owner's approval
+Status: Approved
 Owner: Product owner
-Approved on: not yet
+Approved on: 2026-12-18 (the product owner asked to start development with the proposed defaults and a Groq provider for testing)
 Architecture sections: Connector and parser framework (PDF connector, AI extraction parser); AI-assisted configuration (provider abstraction, guardrails); Core data model (parsers kind `ai`, records confidence); MVP build order (increment 3). ADRs 0006, 0010.
 
 ## 1. Goal
@@ -19,7 +19,7 @@ On the demo environment: tenant `demo` has a PDF source with an AI extraction pa
 
 In scope (demo track):
 
-- `@tessera/ai`: the AI gateway (ADR 0010), the fake provider for tests, usage logging and per-tenant limits.
+- `@tessera/ai`: the AI gateway (ADR 0010) with an Anthropic provider (production default), a Groq provider (for the product owner's testing) and a fake provider for automated tests, usage logging and per-tenant limits.
 - PDF connector module: upload one or more PDFs to a PDF source; one raw record per file with the file in object storage.
 - AI extraction parser (parser kind `ai`): prompt template plus target entity type; candidates with confidence and evidence; the shared write pipeline.
 - Review queue: low-confidence or invalid candidates held for approval, correction or rejection.
@@ -46,6 +46,8 @@ Out of scope (and where it is covered instead):
 - R3.6 If a tenant's month-to-date tokens exceed its limit (tenant setting `ai.monthlyTokenLimit`, platform default from `AI_DEFAULT_MONTHLY_TOKENS`), the gateway shall refuse the call before contacting the provider and record `limit_exceeded`.
 - R3.7 The gateway shall never send credentials, secret configuration fields or another tenant's data; fields an entity type marks `sensitive` shall be omitted from any sample it sends.
 - R3.8 With `AI_PROVIDER=fake` the gateway shall return recorded fixtures keyed by purpose and input hash, and fail a test that hits an unrecorded input.
+- R3.8a `AI_PROVIDER` shall select `anthropic`, `groq` or `fake`. Each provider shall declare whether it reads PDFs natively and whether it supports strict JSON Schema output. The gateway shall send a PDF as a document to a provider that reads PDFs natively, and as locally extracted text with page markers to one that does not. It shall refuse at startup a configured model that lacks strict JSON Schema output.
+- R3.8b If the provider cannot read PDFs natively and a document has pages without extractable text, the AI parser shall extract what the text pages hold, then send the document's candidates to the review queue with the reason "this AI provider cannot read scanned pages".
 
 ### 4.2 PDF source
 
@@ -78,14 +80,14 @@ Out of scope (and where it is covered instead):
 
 ### 4.6 Demo
 
-- R3.26 The demo seed shall create a PDF source `Statements` with an AI parser on `transaction`, upload the fixture PDFs, and run them; when no model credentials are present it shall skip the run with a clear message (the fake provider is never used in the demo).
+- R3.26 The demo seed shall create a PDF source `Statements` with an AI parser on `transaction`, upload the fixture PDFs, and run them; when the configured provider has no credentials it shall skip the run with a clear message (the fake provider is never used in the demo).
 - R3.27 `docs/DEMO.md` shall gain a PDF step and its fallback; `pnpm gate:03` shall run the gate with evidence in `docs/specs/evidence/03/`.
 
 ## 5. Design
 
 ### 5.1 Packages and files
 
-- `packages/ai` (new, ADR 0010): `src/gateway.ts` (`AnthropicGateway`), `src/fake.ts` (`FakeGateway`, fixtures in `packages/ai/fixtures/*.json`), `src/prices.ts` (price table, USD per million tokens, read from `AI_PRICES` JSON or the built-in default for `claude-opus-5-5`: input 4, output 20, cache read 0.2), `src/limits.ts`. Depends on `@anthropic-ai/sdk`, `@tessera/core`, `@tessera/schemas`.
+- `packages/ai` (new, ADR 0010): `src/gateway.ts` (`Gateway` over a `ModelProvider`), `src/providers/anthropic.ts`, `src/providers/groq.ts`, `src/providers/fake.ts` (fixtures in `packages/ai/fixtures/*.json`), `src/strict-schema.ts` (JSON Schema to the strict shape both providers accept), `src/pdf-text.ts` (page text with `unpdf` for providers without native PDF), `src/prices.ts` (price table keyed by provider and model, USD per million tokens, from `AI_PRICES` JSON or built-in defaults: `anthropic/claude-opus-5-5` input 4, output 20, cache read 0.2; Groq prices supplied in `AI_PRICES`), `src/limits.ts`. Depends on `@anthropic-ai/sdk`, `groq-sdk`, `unpdf`, `@tessera/core`, `@tessera/schemas`.
 - `packages/core/src/ai.ts`: `AiGateway`, `AiRequest`, `AiResult`, `AiRefusal`, `AiOutputInvalid`, `AiLimitExceeded`.
 - `packages/schemas/src/ai-parser.ts`: `aiParserSchema`; `entityTypeJsonSchema(entityType)` producing the per-record JSON Schema.
 - `packages/db/migrations/0010_ai_usage.sql`: `ai_usage`. `0011_review_queue.sql`: `review_items`; `parsers.kind` already allows `ai`; `records.confidence` exists.
@@ -157,7 +159,7 @@ Events: `review.item_queued`, `review.item_resolved`. Permission: `records.revie
 
 ### Demo track (in this order; parallel where marked)
 
-- [ ] T3.1 `@tessera/ai` gateway and fake provider, `AiGateway` in core, migration 0010 `ai_usage`, price table, limits, lint rule for the SDK import. (R3.1 to R3.8) Tests: fake provider round trip; schema retry then typed failure; refusal mapping; limit refusal before any call; usage row per outcome; isolation test for `ai_usage`; lint fixture.
+- [ ] T3.1 `@tessera/ai` gateway with Anthropic, Groq and fake providers, `AiGateway` in core, migration 0010 `ai_usage`, price table, limits, lint rule for the SDK imports. (R3.1 to R3.8b) Tests: provider request shapes asserted against mocked SDK clients (document block for Anthropic, page-marked text and strict `json_schema` for Groq); strict-schema conversion table tests; contract tests per real provider that run only when its key is set; fake provider round trip; schema retry then typed failure; refusal mapping; limit refusal before any call; usage row per outcome; isolation test for `ai_usage`; lint fixture.
 - [ ] T3.2 PDF connector module and file upload route; raw record per file; preview text; rejection reasons. (R3.9 to R3.12) Tests: upload of the three fixtures; duplicate file creates nothing; bad file rejected with reason while others land; run created. (parallel with T3.1)
 - [ ] T3.3 AI extraction parser in the worker and `aiParserSchema`; confidence on records; preview; replay reuse. (R3.13 to R3.18) Tests: fake-provider extraction of each fixture with the expected candidates; threshold split; evidence stored; replay does not call the gateway again for the same parser version. (after T3.1, T3.2)
 - [ ] T3.4 Review queue: migration 0011, API, approve with correction, reject, audit, cache invalidation. (R3.19 to R3.22) Tests: isolation; approve writes with lineage and audit; corrected values get confidence 1; invalid correction stays pending; permission refusal without `records.review`. (after T3.3)
@@ -172,6 +174,7 @@ Events: `review.item_queued`, `review.item_resolved`. Permission: `records.revie
 - [ ] T3.10 WhatsApp source (ADR), same shape.
 - [ ] T3.11 Webhook and file-drop triggers for any source (`handleEvent` on the connector contract).
 - [ ] T3.12 Review queue bulk actions and reviewer assignment.
+- [ ] T3.13 Scanned pages for providers without native PDF: render pages to images for a vision model.
 
 ## 7. Test plan
 
@@ -179,12 +182,13 @@ Gate scenario as in section 2, run by `pnpm gate:03` with the real provider when
 
 ## 8. Open questions
 
-- [ ] Confidence threshold default: proposed 0.8 per parser, editable. (Product owner, before T3.3)
-- [ ] Model credentials for the demo machine: the product owner signs in with `ant auth login` or sets `ANTHROPIC_API_KEY` in `.env`; the agent never handles the key. (Product owner, before T3.6)
-- [ ] Default monthly token limit per tenant: proposed 2,000,000 tokens. (Product owner, before T3.1)
+- [x] Confidence threshold default: 0.8 per parser, editable (proposed default adopted 2026-12-18).
+- [ ] Model credentials for the demo machine: the product owner sets `AI_PROVIDER=groq` with `GROQ_API_KEY` in `.env` for testing, or signs in with `ant auth login` / sets `ANTHROPIC_API_KEY` for Claude; agents never handle the key. (Product owner, before T3.6)
+- [x] Default monthly token limit per tenant: 2,000,000 tokens (proposed default adopted 2026-12-18).
 
 ## 9. Change log
 
-| Date       | Change                                                                                                                                                                                                                                                                             | By    |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 2026-12-18 | Created from `docs/ARCHITECTURE.md` and ADR 0006. Demo track T3.1 to T3.6 holds the features the product owner selected for the demo (AI gateway, PDF extraction, review queue); the PDF approach (document sent to the model, no local table extraction) is recorded in ADR 0010. | Agent |
+| Date       | Change                                                                                                                                                                                                                                                                                          | By    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 2026-12-18 | Created from `docs/ARCHITECTURE.md` and ADR 0006. Demo track T3.1 to T3.6 holds the features the product owner selected for the demo (AI gateway, PDF extraction, review queue); the PDF approach (document sent to the model, no local table extraction) is recorded in ADR 0010.              | Agent |
+| 2026-12-18 | Approved by the product owner with a Groq provider for testing: R3.8a and R3.8b added, T3.1 and the design list Anthropic, Groq and fake providers, T3.13 added for scanned pages on providers without native PDF; ADR 0010 accepted with the provider section. Open-question defaults adopted. | Agent |

@@ -1,8 +1,8 @@
 # Spec 05: Admin console and onboarding
 
-Status: Draft, awaiting the product owner's approval
+Status: Approved
 Owner: Product owner
-Approved on: not yet
+Approved on: 2026-12-18 (the product owner asked to start development with the proposed defaults)
 Architecture sections: Authentication, users, roles and permissions (roles and permissions, audit log); Configuration-driven UI (portal and admin console); Scheduling, freshness and ingestion monitoring (monitoring in the portal); Product vision section 6, "Expected Outcome"; MVP build order (increment 5).
 
 ## 1. Goal
@@ -96,10 +96,11 @@ The gate scenario in section 2 as `e2e/gate-05.spec.ts` on a tenant created by t
 
 ## 8. Open questions
 
-- [ ] Step 6 counts as done when a module is enabled or an administrator marks it not needed; confirm this reading of "add customer-specific modules if required". (Product owner, before T5.3)
+- [x] (default adopted 2026-12-18) Step 6 counts as done when a module is enabled or an administrator marks it not needed; confirm this reading of "add customer-specific modules if required". (Product owner, before T5.3)
 
 ## 9. Change log
 
 | Date       | Change                                                                                                                                                                                             | By    |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | 2026-12-18 | Created from `docs/ARCHITECTURE.md` and the product vision's eight onboarding steps. Demo track T5.1 to T5.4 holds the onboarding wizard and custom roles the product owner selected for the demo. | Agent |
+| 2026-12-18 | Approved by the product owner, who asked to start development with the proposed defaults.                                                                                                          | Agent |

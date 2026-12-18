@@ -1,8 +1,8 @@
 # Spec 04: Dashboard and report builder
 
-Status: Draft, awaiting the product owner's approval
+Status: Approved
 Owner: Product owner
-Approved on: not yet
+Approved on: 2026-12-18 (the product owner asked to start development with the proposed defaults)
 Architecture sections: Configuration-driven UI (pages, widgets, dynamic filters, saved reports, versioning and publishing); Semantic layer and query engine (query request, drill-down); Core data model (config_objects, exports); MVP build order (increment 4).
 
 ## 1. Goal
@@ -116,3 +116,4 @@ The gate scenario in section 2 as `e2e/gate-04.spec.ts` on the seeded `demo` ten
 | Date       | Change                                                                                                                                                                                                                         | By    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
 | 2026-12-18 | Created from `docs/ARCHITECTURE.md`, "Configuration-driven UI". Demo track T4.1 to T4.4 holds the page builder the product owner selected for the demo; drill-down, saved reports, exports and the rest follow after the demo. | Agent |
+| 2026-12-18 | Approved by the product owner, who asked to start development with the proposed defaults.                                                                                                                                      | Agent |
