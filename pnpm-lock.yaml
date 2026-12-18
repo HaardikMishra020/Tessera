@@ -203,6 +203,25 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  modules/connector-postgres:
+    dependencies:
+      '@tessera/connector-sdk':
+        specifier: workspace:*
+        version: link:../../packages/connector-sdk
+      '@tessera/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      postgres:
+        specifier: ^4.3.0
+        version: 4.3.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@testcontainers/postgresql':
+        specifier: ^12.2.3
+        version: 12.2.3(supports-color@7.2.0)
+
   modules/connector-rest:
     dependencies:
       '@tessera/connector-sdk':
