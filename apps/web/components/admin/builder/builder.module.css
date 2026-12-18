@@ -1,0 +1,266 @@
+/* Page builder (Spec 04, R4.1 to R4.5): palette, 12-column canvas and the inspector column. */
+
+.builder {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 16rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+.toolbar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar h1 {
+  margin: 0 auto 0 0;
+}
+
+.dirty {
+  font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
+}
+
+.dirty[data-dirty='true'] {
+  color: var(--tessera-warning-text);
+  background: var(--tessera-warning-bg);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--tessera-radius-small);
+}
+
+.panel {
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.panel h2 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+.paletteList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.paletteItem {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  text-align: start;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.paletteItem:hover {
+  border-color: var(--tessera-accent);
+  background: var(--tessera-accent-soft);
+}
+
+.paletteDescription {
+  font-size: 0.75rem;
+  color: var(--tessera-text-muted);
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--tessera-text-muted);
+  margin: 0.5rem 0 0;
+}
+
+.canvas {
+  position: relative;
+  display: grid;
+  gap: var(--tessera-gap);
+  padding: var(--tessera-gap);
+  border: 1px dashed var(--tessera-border-strong);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface-raised);
+  user-select: none;
+  min-width: 0;
+}
+
+.guide {
+  grid-row: 1 / -1;
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-accent-soft);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid transparent;
+  border-radius: var(--tessera-radius);
+  touch-action: none;
+  cursor: grab;
+  z-index: 1;
+}
+
+.cell[data-selected='true'] {
+  border-color: var(--tessera-accent);
+}
+
+.cell[data-dragging='true'] {
+  cursor: grabbing;
+  opacity: 0.9;
+  z-index: 2;
+}
+
+.cellBar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.handle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: grab;
+}
+
+.handle:focus-visible,
+.paletteItem:focus-visible,
+.toolButton:focus-visible {
+  outline: 3px solid var(--tessera-focus);
+  outline-offset: 2px;
+}
+
+.cell[data-selected='true'] .handle {
+  color: var(--tessera-accent-text);
+  background: var(--tessera-accent);
+  border-color: var(--tessera-accent);
+}
+
+.cellBody {
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.25rem;
+  pointer-events: none;
+}
+
+.cellBody > :global(.tessera-widget) {
+  height: 100%;
+}
+
+.resize {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  border-right: 4px solid var(--tessera-accent);
+  border-bottom: 4px solid var(--tessera-accent);
+  border-bottom-right-radius: var(--tessera-radius-small);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.placeholder {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px dashed var(--tessera-border-strong);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface);
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
+}
+
+.placeholder strong {
+  color: var(--tessera-text);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  color: var(--tessera-text-muted);
+  font-size: 0.875rem;
+}
+
+.toolButton {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.toolButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.json {
+  grid-column: 1 / -1;
+}
+
+.json pre {
+  background: var(--tessera-surface-raised);
+  padding: 0.75rem;
+  overflow: auto;
+  max-height: 24rem;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  font-size: 0.75rem;
+}
+
+.dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.dl dt {
+  color: var(--tessera-text-muted);
+}
+
+.dl dd {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .builder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

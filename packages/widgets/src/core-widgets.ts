@@ -39,6 +39,7 @@ export const kpiCardWidget: WidgetTypeDefinition<KpiCardOptions> = {
   optionsSchema: kpiCardOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.kpi_card,
   examples: kpiCardExamples,
+  defaultSize: { w: 3, h: 2 },
 };
 
 export const tableWidget: WidgetTypeDefinition<TableOptions> = {
@@ -49,6 +50,7 @@ export const tableWidget: WidgetTypeDefinition<TableOptions> = {
   optionsSchema: tableOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.table,
   examples: tableExamples,
+  defaultSize: { w: 6, h: 5 },
 };
 
 export const barChartWidget: WidgetTypeDefinition<BarChartOptions> = {
@@ -59,6 +61,7 @@ export const barChartWidget: WidgetTypeDefinition<BarChartOptions> = {
   optionsSchema: barChartOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.bar_chart,
   examples: barChartExamples,
+  defaultSize: { w: 6, h: 4 },
 };
 
 export const lineChartWidget: WidgetTypeDefinition<LineChartOptions> = {
@@ -69,6 +72,7 @@ export const lineChartWidget: WidgetTypeDefinition<LineChartOptions> = {
   optionsSchema: lineChartOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.line_chart,
   examples: lineChartExamples,
+  defaultSize: { w: 6, h: 4 },
 };
 
 export const filterBarWidget: WidgetTypeDefinition<FilterBarOptions> = {
@@ -79,6 +83,7 @@ export const filterBarWidget: WidgetTypeDefinition<FilterBarOptions> = {
   optionsSchema: filterBarOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.filter_bar,
   examples: filterBarExamples,
+  defaultSize: { w: 12, h: 2 },
   filterDimensions: (options) => options.filters.map((control) => control.dimension),
 };
 
@@ -90,6 +95,7 @@ export const textBlockWidget: WidgetTypeDefinition<TextBlockOptions> = {
   optionsSchema: textBlockOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.text_block,
   examples: textBlockExamples,
+  defaultSize: { w: 4, h: 2 },
 };
 
 /** Erased to the common definition type so one list can be registered or iterated. */
