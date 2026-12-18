@@ -12,3 +12,12 @@ export type JsonSchema = Record<string, unknown>;
 export function jsonSchemaOf(name: SchemaName): JsonSchema {
   return z.toJSONSchema(SCHEMA_REGISTRY[name], { io: 'input', unrepresentable: 'any' });
 }
+
+/**
+ * The JSON Schema of any Zod schema the caller holds, such as a widget type's options schema,
+ * with the same settings as {@link jsonSchemaOf}, so a generated form (R4.7) is built from the
+ * schema the API validates with. Keeps `z.toJSONSchema` inside this package.
+ */
+export function jsonSchemaOfZod(schema: z.ZodType): JsonSchema {
+  return z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
+}

@@ -9,7 +9,7 @@ import {
   type PointerEvent,
 } from 'react';
 import type { Widget } from '@tessera/schemas';
-import type { WidgetRegistry } from '@tessera/widgets';
+import type { FilterValue, WidgetRegistry } from '@tessera/widgets';
 import {
   GRID_COLUMNS,
   move,
@@ -23,7 +23,7 @@ import {
 } from '@/lib/admin/builder';
 import { gridPlacement, gridRowCount } from '@/lib/portal/grid';
 import styles from './builder.module.css';
-import { WidgetPreview } from './widget-preview';
+import { WidgetPreview, type PreviewState } from './widget-preview';
 
 /** Empty rows kept below the lowest widget so there is always room to drag into. */
 const SPARE_ROWS = 4;
@@ -39,6 +39,10 @@ export interface CanvasProps {
   onSelect: (index: number | null) => void;
   /** Every committed layout change (one per drag, key press or removal) comes through here. */
   onChange: (widgets: Widget[]) => void;
+  /** The live preview's page filter values, merged into each widget's query (R4.9). */
+  filters?: readonly FilterValue[] | undefined;
+  /** Told what each widget's query returned, so the inspector can show refusals and warnings. */
+  onPreviewState?: ((index: number, state: PreviewState | null) => void) | undefined;
 }
 
 interface Drag {
@@ -85,7 +89,15 @@ const STEPS: Record<string, [number, number]> = {
  * deselect. Plain pointer events are used rather than a drag-and-drop library: the grid maths is
  * already in the pure helpers, and pointer capture gives mouse, pen and touch in one path.
  */
-export function Canvas({ widgets, registry, selected, onSelect, onChange }: CanvasProps) {
+export function Canvas({
+  widgets,
+  registry,
+  selected,
+  onSelect,
+  onChange,
+  filters,
+  onPreviewState,
+}: CanvasProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const handleRefs = useRef(new Map<number, HTMLButtonElement>());
   const dragRef = useRef<Drag | null>(null);
@@ -243,7 +255,12 @@ export function Canvas({ widgets, registry, selected, onSelect, onChange }: Canv
               </button>
             </div>
             <div className={styles.cellBody} inert>
-              <WidgetPreview widget={widget} registry={registry} />
+              <WidgetPreview
+                widget={widget}
+                registry={registry}
+                filters={filters}
+                onState={onPreviewState ? (state) => onPreviewState(index, state) : undefined}
+              />
             </div>
             <div
               className={styles.resize}

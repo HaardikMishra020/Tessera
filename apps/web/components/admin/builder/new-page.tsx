@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import { displayNameSchema, keySchema, type Page } from '@tessera/schemas';
 import adminStyles from '../admin.module.css';
-import { Builder } from './builder';
+import { Builder, type BuilderProps } from './builder';
 
-/** The permission a blank page starts with; page settings (T4.3) change it. */
+/** The permission a blank page starts with; page settings change it. */
 const DEFAULT_PERMISSION = 'pages.view';
 
 export function blankPage(key: string, title: string): Page {
@@ -23,15 +23,18 @@ export function blankPage(key: string, title: string): Page {
 /**
  * `/admin/pages/new/build` (R4.1): asks for the page's key and title, validated by the same
  * schemas as the page document, then opens the builder on a blank page. Nothing is stored until
- * the draft is saved (T4.3).
+ * the draft is saved. The other props pass through to the builder.
  */
-export function NewPageBuilder({ existingKeys }: { existingKeys: readonly string[] }) {
+export function NewPageBuilder({
+  existingKeys,
+  ...builder
+}: { existingKeys: readonly string[] } & Omit<BuilderProps, 'initialDocument' | 'draftVersion'>) {
   const [started, setStarted] = useState<Page | null>(null);
   const [key, setKey] = useState('');
   const [title, setTitle] = useState('');
   const [errors, setErrors] = useState<{ key?: string; title?: string }>({});
 
-  if (started) return <Builder initialDocument={started} draftVersion={null} />;
+  if (started) return <Builder initialDocument={started} draftVersion={null} {...builder} />;
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
