@@ -10,6 +10,12 @@ export interface DemoServerOptions {
   mutateBy?: number;
   /** Clock for the mutated movements' dates; injectable for tests. */
   now?: () => Date;
+  /**
+   * Lowest id an appended movement may take. Without it ids continue from the fixtures, so a
+   * restarted stand-in appends the same rows again (same ids, seed and date) and a database that
+   * already holds them finds nothing new; `main.ts` sets it from the clock at start-up.
+   */
+  firstAppendedId?: number;
   log?: (line: string) => void;
 }
 
@@ -59,7 +65,10 @@ export class DemoApiState {
 
   /** New movements with fresh ids and references, dated today, in the same shape as the fixtures. */
   appendMovements(count = this.mutateBy): DemoMovement[] {
-    const startId = this.movements.reduce((max, m) => Math.max(max, m.id), 0) + 1;
+    const startId = Math.max(
+      this.movements.reduce((max, m) => Math.max(max, m.id), 0) + 1,
+      this.options.firstAppendedId ?? 0,
+    );
     const prefix = this.movements[0]?.reference.split('-')[0] ?? 'MV';
     const fresh = generateMovements({
       count,

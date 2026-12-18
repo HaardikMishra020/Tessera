@@ -10,6 +10,8 @@ import { startDemoServer } from './server';
 const fixturesDir = resolve(import.meta.dirname, '../../../fixtures/demo');
 const port = Number(process.env['DEMO_SERVER_PORT'] ?? 4500);
 const mutate = process.argv.includes('--mutate') || process.env['DEMO_SERVER_MUTATE'] === '1';
+/** Seconds since 2026-01-01 at start-up: appended ids differ from any earlier process's. */
+const firstAppendedId = Math.floor(Date.now() / 1000) - Math.floor(Date.UTC(2026, 0, 1) / 1000);
 const log = (line: string): void => console.log(`[@tessera/demo-server] ${line}`);
 
 const fixtures = await loadDemoFixtures(fixturesDir);
@@ -18,6 +20,7 @@ const started = await startDemoServer({
   parties: fixtures.parties,
   movements: fixtures.movements,
   mutate,
+  firstAppendedId,
   log,
 });
 log(

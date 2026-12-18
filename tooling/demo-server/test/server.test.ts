@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   DEMO_PARTIES,
+  DemoApiState,
   generateMovements,
   startDemoServer,
   type DemoMovement,
@@ -68,6 +69,29 @@ describe('demo server', () => {
     await getJson(`${plain.url}/api/movements?page=1`);
     const again = await getJson<MovementsPage>(`${plain.url}/api/movements?page=1`);
     expect(again.body.total).toBe(120);
+  });
+
+  it('appends from firstAppendedId when it is above the fixtures, so a restart repeats no ids', async () => {
+    const state = new DemoApiState({
+      parties: DEMO_PARTIES,
+      movements,
+      mutate: true,
+      mutateBy: 2,
+      firstAppendedId: 5000,
+      now: () => new Date('2026-12-18T12:00:00Z'),
+    });
+    expect(
+      state
+        .appendMovements()
+        .map((m) => m.id)
+        .sort(),
+    ).toEqual([5000, 5001]);
+    expect(
+      state
+        .appendMovements()
+        .map((m) => m.id)
+        .sort(),
+    ).toEqual([5002, 5003]);
   });
 
   it('with --mutate every first-page request appends movements with fresh ids dated today', async () => {
