@@ -1,0 +1,190 @@
+# Spec 03: Unstructured ingestion and the AI gateway
+
+Status: Draft, awaiting the product owner's approval
+Owner: Product owner
+Approved on: not yet
+Architecture sections: Connector and parser framework (PDF connector, AI extraction parser); AI-assisted configuration (provider abstraction, guardrails); Core data model (parsers kind `ai`, records confidence); MVP build order (increment 3). ADRs 0006, 0010.
+
+## 1. Goal
+
+When this increment is done a tenant administrator can add PDF documents as a source (uploaded by hand, later from a watched storage folder), assign an AI extraction parser that turns each document into typed records of an existing entity type, and see those records aggregate with records from sheets, APIs and databases through the same semantic layer. Every AI call goes through one gateway with per-tenant limits and cost logging. Records the model is not confident about wait in a review queue instead of reaching dashboards. The demo shows a PDF becoming rows on a dashboard next to rows from the live sources.
+
+The increment is split into a **demo track** (T3.1 to T3.6), selected by the product owner on 2026-12-18 for the demo, and **after the demo** tasks (T3.7 onwards).
+
+## 2. Gate
+
+On the demo environment: tenant `demo` has a PDF source with an AI extraction parser targeting the `transaction` entity type. Uploading the three fixture PDFs (`fixtures/demo/pdf/*.pdf`: a one-page statement with a table, a two-page statement whose table continues across pages, a scanned statement) creates one raw record per file and a run whose candidate records are either written with their confidence or queued for review. An administrator approves one queued record and corrects and approves another; both reach the record store with lineage to the document. The Overview dashboard's totals include the PDF records, filterable by source like any other record. The gateway's usage page shows each call with tokens and cost. Tenant B sees none of it. (The increment gate in `PROGRESS.md`: "PDF-extracted records and sheet records aggregate together in one report.")
+
+## 3. Scope
+
+In scope (demo track):
+
+- `@tessera/ai`: the AI gateway (ADR 0010), the fake provider for tests, usage logging and per-tenant limits.
+- PDF connector module: upload one or more PDFs to a PDF source; one raw record per file with the file in object storage.
+- AI extraction parser (parser kind `ai`): prompt template plus target entity type; candidates with confidence and evidence; the shared write pipeline.
+- Review queue: low-confidence or invalid candidates held for approval, correction or rejection.
+- Admin screens for the above and for AI usage.
+- Demo seed and fixtures; Spec 03 gate run.
+
+Out of scope (and where it is covered instead):
+
+- Watched storage folder for PDFs (T3.7, same mechanism as T2.14).
+- Documents over 600 pages or 32 MB, splitting (T3.8).
+- Gmail and WhatsApp sources (T3.9, T3.10; ADR needed for each external service).
+- Webhook and file-drop triggers for any source (T3.11).
+- AI-generated configuration (Spec 06); AI mapping suggestion (Spec 06, T6.4).
+
+## 4. Requirements
+
+### 4.1 AI gateway
+
+- R3.1 The platform shall reach a model only through `AiGateway` (interface in `@tessera/core`, implementation in `@tessera/ai`); no other package shall import the provider SDK. A lint rule shall enforce it.
+- R3.2 `AiGateway.extract` shall take a tenant context, a purpose, a document (PDF bytes or text), an instruction, and a JSON Schema for the expected output, and return the parsed output, token usage and the model's stop reason. `AiGateway.generate` shall do the same for configuration generation (used by Spec 06).
+- R3.3 The gateway shall request schema-constrained output, validate the result with the caller's Zod schema, retry once with the validation errors, and then fail with a typed error naming the first problem.
+- R3.4 When the model declines a request, the gateway shall return a typed refusal with its category instead of output; callers record it.
+- R3.5 Every call shall write an `ai_usage` row: tenant, purpose, model, input, output, cache read and cache write tokens, cost in USD from the configured price table, duration, outcome (`ok`, `invalid_output`, `refused`, `limit_exceeded`, `error`).
+- R3.6 If a tenant's month-to-date tokens exceed its limit (tenant setting `ai.monthlyTokenLimit`, platform default from `AI_DEFAULT_MONTHLY_TOKENS`), the gateway shall refuse the call before contacting the provider and record `limit_exceeded`.
+- R3.7 The gateway shall never send credentials, secret configuration fields or another tenant's data; fields an entity type marks `sensitive` shall be omitted from any sample it sends.
+- R3.8 With `AI_PROVIDER=fake` the gateway shall return recorded fixtures keyed by purpose and input hash, and fail a test that hits an unrecorded input.
+
+### 4.2 PDF source
+
+- R3.9 A connector module `connector-pdf` shall register connector `pdf`, whose sources accept files through `POST /sources/:id/files` (multipart, one or more `.pdf`, each at most 32 MB) by a user with `sources.manage`.
+- R3.10 Each accepted file shall be stored in object storage and become one immutable raw record (payload: file name, size, page count, storage key, and a short text preview from local extraction); identical content shall create no new raw record (content hash, R2.4).
+- R3.11 If a file is not a readable PDF, has more than 600 pages or has no extractable content and no images, the upload shall reject that file with a one-sentence reason and accept the others.
+- R3.12 An upload shall start a run (trigger `upload`) and enqueue parsing exactly like a connector run (R2.10).
+
+### 4.3 AI extraction parser
+
+- R3.13 A parser of kind `ai` shall hold: target entity type, an instruction written by the administrator, optional field hints (per field: description, example), and a confidence threshold between 0 and 1 (default 0.8). It is validated by a Zod schema in `@tessera/schemas` and versioned like a mapping parser.
+- R3.14 When parsing a raw record, the AI parser shall send the document and ask for zero or more candidate records, each with field values in the target entity's JSON Schema, a confidence between 0 and 1, and evidence (page number and the quoted source text per field).
+- R3.15 Each candidate shall pass the shared pipeline (validate, normalise, resolve references, deduplicate by natural key) and keep its confidence on the typed record and its lineage to the raw record.
+- R3.16 A candidate below the parser's threshold, or one that fails validation or reference resolution, shall go to the review queue instead of the record store; the run shall count written, queued and rejected separately.
+- R3.17 A parser preview shall run the AI parser on one chosen raw record without writing, showing candidates with confidence, evidence and validation results.
+- R3.18 Replaying a run with an AI parser shall call the model again only for raw records whose stored extraction was made by an older parser version; otherwise it reuses the stored extraction.
+
+### 4.4 Review queue
+
+- R3.19 The system shall store review items per tenant under row-level security: candidate values, confidence, evidence, validation errors, source raw record, parser version, status (`pending`, `approved`, `rejected`), reviewer and time.
+- R3.20 A user with `records.review` (new permission, granted to Tenant Admin and Editor) shall list pending items per source and entity type, open one beside a preview of the document page its evidence cites, edit field values, and approve or reject it with a reason.
+- R3.21 When an item is approved, its (possibly corrected) values shall pass the shared pipeline and be written with confidence 1 if corrected or its original confidence if not, lineage to the raw record, and an audit row with before and after values; if validation fails the item stays pending and shows the errors.
+- R3.22 Approving or rejecting shall invalidate the semantic result cache for the entity type, as any write does.
+
+### 4.5 Admin console
+
+- R3.23 The sources screens (R2.16) shall offer the PDF connector, a file drop for PDF sources, run results with written, queued and rejected counts, and a parser section where the administrator picks a target entity type, writes the instruction, sets field hints and the threshold, previews on a document, and saves.
+- R3.24 The admin console shall show a Review queue page and a per-source count of pending items.
+- R3.25 The admin console shall show AI usage per tenant (platform administrators: all tenants) by month and purpose, with tokens and cost.
+
+### 4.6 Demo
+
+- R3.26 The demo seed shall create a PDF source `Statements` with an AI parser on `transaction`, upload the fixture PDFs, and run them; when no model credentials are present it shall skip the run with a clear message (the fake provider is never used in the demo).
+- R3.27 `docs/DEMO.md` shall gain a PDF step and its fallback; `pnpm gate:03` shall run the gate with evidence in `docs/specs/evidence/03/`.
+
+## 5. Design
+
+### 5.1 Packages and files
+
+- `packages/ai` (new, ADR 0010): `src/gateway.ts` (`AnthropicGateway`), `src/fake.ts` (`FakeGateway`, fixtures in `packages/ai/fixtures/*.json`), `src/prices.ts` (price table, USD per million tokens, read from `AI_PRICES` JSON or the built-in default for `claude-opus-5-5`: input 4, output 20, cache read 0.2), `src/limits.ts`. Depends on `@anthropic-ai/sdk`, `@tessera/core`, `@tessera/schemas`.
+- `packages/core/src/ai.ts`: `AiGateway`, `AiRequest`, `AiResult`, `AiRefusal`, `AiOutputInvalid`, `AiLimitExceeded`.
+- `packages/schemas/src/ai-parser.ts`: `aiParserSchema`; `entityTypeJsonSchema(entityType)` producing the per-record JSON Schema.
+- `packages/db/migrations/0010_ai_usage.sql`: `ai_usage`. `0011_review_queue.sql`: `review_items`; `parsers.kind` already allows `ai`; `records.confidence` exists.
+- `modules/connector-pdf`: manifest, `pdf` connector (no `fetch` beyond files already uploaded; `test` reports storage reachability), local preview extraction with `unpdf`.
+- `apps/api/src/sources/files.controller.ts`; `apps/api/src/review/*`; `apps/api/src/ai-usage/*`.
+- `apps/worker/src/parsers/ai-parser.ts`: the `ai` parser behind the existing parser factory.
+- `apps/web/app/admin/review/**`, `apps/web/app/admin/ai-usage/**`, PDF parts of `components/admin/sources/**`.
+- `fixtures/demo/pdf/*.pdf` with their recorded fake-provider outputs.
+
+### 5.2 Key interfaces
+
+```ts
+// packages/core/src/ai.ts
+export interface AiRequest<T> {
+  purpose: 'extract_records' | 'generate_config' | 'suggest_mapping';
+  instruction: string;
+  document?: { kind: 'pdf'; bytes: Uint8Array } | { kind: 'text'; text: string };
+  context?: string; // samples and definitions, already redacted
+  output: z.ZodType<T>; // validated after the provider's schema constraint
+  outputJsonSchema: Record<string, unknown>;
+  effort?: 'low' | 'medium' | 'high';
+}
+export interface AiResult<T> {
+  output: T;
+  usage: {
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadTokens: number;
+    cacheWriteTokens: number;
+    costUsd: number;
+  };
+  model: string;
+}
+export interface AiGateway {
+  run<T>(ctx: TenantContext, request: AiRequest<T>): Promise<AiResult<T>>; // throws AiRefusal | AiOutputInvalid | AiLimitExceeded
+}
+```
+
+AI parser definition (stored in `parsers.definition`, kind `ai`):
+
+```json
+{
+  "kind": "ai",
+  "entityType": "transaction",
+  "instruction": "Each row of the statement table is one movement. Ignore opening and closing balance rows.",
+  "fieldHints": { "occurred_at": { "description": "Date column of the row" } },
+  "confidenceThreshold": 0.8
+}
+```
+
+Extraction output schema: `{ records: [{ fields: <entity JSON Schema>, confidence: number, evidence: [{ field, page, text }] }] }`.
+
+Tables: `ai_usage (id, tenant_id, purpose, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd numeric(12,6), duration_ms, outcome, run_id null, created_at)`; `review_items (id, tenant_id, source_id, run_id, raw_record_id, parser_id, parser_version, entity_type_id, values jsonb, confidence real, evidence jsonb, errors jsonb, status, reviewed_by, reviewed_at, reason, record_id null, created_at)`. Both RLS in the same migration with isolation tests.
+
+Events: `review.item_queued`, `review.item_resolved`. Permission: `records.review`.
+
+### 5.3 Routes
+
+| Route                                                                            | Permission                                            | Behaviour                                                               |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| `POST /sources/:id/files`                                                        | `sources.manage`                                      | Multipart PDF upload to a `pdf` source; per-file result; starts a run   |
+| `POST /sources/:id/parser/preview`                                               | `sources.manage`                                      | Existing route; for kind `ai` takes `{ rawRecordId }`                   |
+| `GET /review?sourceId=&entityType=&status=`                                      | `records.review`                                      | Review items, newest first                                              |
+| `GET /review/:id`, `GET /review/:id/document?page=`                              | `records.review`                                      | One item; the cited page rendered as an image for the side-by-side view |
+| `POST /review/:id/approve` `{ values? }`, `POST /review/:id/reject` `{ reason }` | `records.review`                                      | Resolve an item (R3.21)                                                 |
+| `GET /ai/usage?month=`                                                           | `audit.view` (tenant), platform admin for all tenants | Usage by purpose with totals                                            |
+
+## 6. Tasks
+
+### Demo track (in this order; parallel where marked)
+
+- [ ] T3.1 `@tessera/ai` gateway and fake provider, `AiGateway` in core, migration 0010 `ai_usage`, price table, limits, lint rule for the SDK import. (R3.1 to R3.8) Tests: fake provider round trip; schema retry then typed failure; refusal mapping; limit refusal before any call; usage row per outcome; isolation test for `ai_usage`; lint fixture.
+- [ ] T3.2 PDF connector module and file upload route; raw record per file; preview text; rejection reasons. (R3.9 to R3.12) Tests: upload of the three fixtures; duplicate file creates nothing; bad file rejected with reason while others land; run created. (parallel with T3.1)
+- [ ] T3.3 AI extraction parser in the worker and `aiParserSchema`; confidence on records; preview; replay reuse. (R3.13 to R3.18) Tests: fake-provider extraction of each fixture with the expected candidates; threshold split; evidence stored; replay does not call the gateway again for the same parser version. (after T3.1, T3.2)
+- [ ] T3.4 Review queue: migration 0011, API, approve with correction, reject, audit, cache invalidation. (R3.19 to R3.22) Tests: isolation; approve writes with lineage and audit; corrected values get confidence 1; invalid correction stays pending; permission refusal without `records.review`. (after T3.3)
+- [ ] T3.5 Admin screens: PDF source and parser section, review queue with document page beside the form, AI usage page. (R3.23 to R3.25) Tests: unit tests for the review form helpers; e2e `e2e/pdf-review.spec.ts` with the fake provider. (after T3.4)
+- [ ] T3.6 Demo seed, `docs/DEMO.md` PDF step, `pnpm gate:03` with evidence. (R3.26, R3.27) Tests: seed idempotence with the fake provider; gate spec. A person ticks the gate.
+
+### After the demo (planned, in order)
+
+- [ ] T3.7 PDFs from a watched object-storage prefix (shares T2.14's mechanism).
+- [ ] T3.8 Large documents: split by page ranges, merge candidates, progress per part.
+- [ ] T3.9 Gmail source (ADR for the OAuth app and data handling), each message one raw record, AI parser.
+- [ ] T3.10 WhatsApp source (ADR), same shape.
+- [ ] T3.11 Webhook and file-drop triggers for any source (`handleEvent` on the connector contract).
+- [ ] T3.12 Review queue bulk actions and reviewer assignment.
+
+## 7. Test plan
+
+Gate scenario as in section 2, run by `pnpm gate:03` with the real provider when credentials are present (evidence states which provider ran) and with the fake provider in CI. Fixtures: three PDFs written for the demo (no real customer documents), each with a recorded fake output and, for the scanned one, at least one candidate below the threshold so the queue is never empty.
+
+## 8. Open questions
+
+- [ ] Confidence threshold default: proposed 0.8 per parser, editable. (Product owner, before T3.3)
+- [ ] Model credentials for the demo machine: the product owner signs in with `ant auth login` or sets `ANTHROPIC_API_KEY` in `.env`; the agent never handles the key. (Product owner, before T3.6)
+- [ ] Default monthly token limit per tenant: proposed 2,000,000 tokens. (Product owner, before T3.1)
+
+## 9. Change log
+
+| Date       | Change                                                                                                                                                                                                                                                                             | By    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 2026-12-18 | Created from `docs/ARCHITECTURE.md` and ADR 0006. Demo track T3.1 to T3.6 holds the features the product owner selected for the demo (AI gateway, PDF extraction, review queue); the PDF approach (document sent to the model, no local table extraction) is recorded in ADR 0010. | Agent |
