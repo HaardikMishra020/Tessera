@@ -152,6 +152,11 @@ export class IngestionRepository {
       .orderBy(rawRecords.seq);
   }
 
+  async rawRecordById(id: string): Promise<RawRecordRow | null> {
+    const [row] = await this.tx.select().from(rawRecords).where(eq(rawRecords.id, id)).limit(1);
+    return row ?? null;
+  }
+
   async activeParserFor(sourceId: string): Promise<ParserRow | null> {
     const [row] = await this.tx
       .select()
@@ -192,6 +197,40 @@ export class IngestionRepository {
       .where(and(eq(parsers.id, id), eq(parsers.version, expectedVersion)))
       .returning();
     return row ?? null;
+  }
+
+  /**
+   * Model extractions an AI parser stored on earlier successful runs of a source (Spec 03 R3.18):
+   * per raw record, the newest one made by the given parser id and version. Run metadata keeps
+   * them under `aiExtractions`, keyed by raw record id.
+   */
+  async storedAiExtractions(
+    sourceId: string,
+    rawRecordIds: readonly string[],
+    parserId: string,
+    parserVersion: number,
+  ): Promise<Map<string, unknown>> {
+    const found = new Map<string, unknown>();
+    if (rawRecordIds.length === 0) return found;
+    const rows = await this.tx.execute<{ raw_record_id: string; extraction: unknown }>(sql`
+      SELECT e.key AS raw_record_id, e.value AS extraction
+      FROM connector_runs r
+      CROSS JOIN LATERAL jsonb_each(
+        CASE WHEN jsonb_typeof(r.metadata->'aiExtractions') = 'object'
+          THEN r.metadata->'aiExtractions' ELSE '{}'::jsonb END
+      ) e
+      WHERE r.source_id = ${sourceId}
+        AND r.status = 'succeeded'
+        AND e.key IN (${sql.join(
+          rawRecordIds.map((id) => sql`${id}`),
+          sql`, `,
+        )})
+        AND e.value->>'parserId' = ${parserId}
+        AND e.value->>'parserVersion' = ${String(parserVersion)}
+      ORDER BY r.started_at DESC`);
+    for (const row of rows)
+      if (!found.has(row.raw_record_id)) found.set(row.raw_record_id, row.extraction);
+    return found;
   }
 
   /** Remove earlier rejections of a run's raw records before a replay writes fresh ones. */

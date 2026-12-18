@@ -23,16 +23,20 @@
     "db:seed": "pnpm --filter @tessera/db seed",
     "demo": "tsx scripts/demo.ts",
     "demo:seed": "tsx --env-file-if-exists=.env scripts/demo-seed.ts",
-    "demo:pdfs": "tsx scripts/make-demo-pdfs.ts"
+    "demo:pdfs": "tsx scripts/make-demo-pdfs.ts",
+    "ai:fixtures": "tsx scripts/ai-fixtures.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
+    "@tessera/ai": "workspace:*",
     "@tessera/connector-sdk": "workspace:*",
     "@tessera/core": "workspace:*",
     "@tessera/db": "workspace:*",
     "@tessera/demo-server": "workspace:*",
     "@tessera/lint": "workspace:*",
+    "@tessera/parser-sdk": "workspace:*",
+    "@tessera/schemas": "workspace:*",
     "@tessera/widgets": "workspace:*",
     "@types/node": "^26.6.12",
     "bullmq": "^6.7.15",

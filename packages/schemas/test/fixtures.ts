@@ -83,6 +83,27 @@ export const FIXTURES: Record<SchemaName, { valid: unknown[]; invalid: unknown[]
       },
     ],
   },
+  aiParser: {
+    valid: [
+      {
+        kind: 'ai',
+        entityType: 'transaction',
+        instruction: 'Each row of the table is one record. Ignore balance rows.',
+        fieldHints: {
+          occurred_at: { description: 'Date column of the row', example: '2026-11-03' },
+        },
+        confidenceThreshold: 0.75,
+      },
+      { kind: 'ai', entityType: 'transaction', instruction: 'One record per row.' },
+    ],
+    invalid: [
+      { kind: 'ai', entityType: 'transaction', instruction: '   ' },
+      { kind: 'ai', entityType: 'transaction', instruction: 'x', confidenceThreshold: 1.5 },
+      { kind: 'mapping', entityType: 'transaction', instruction: 'x' },
+      { kind: 'ai', entityType: 'transaction', instruction: 'x', fieldHints: { Amount: {} } },
+      { kind: 'ai', entityType: 'transaction', instruction: 'x', columns: [] },
+    ],
+  },
   mappingParser: {
     valid: [
       {

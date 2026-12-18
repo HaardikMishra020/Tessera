@@ -8,6 +8,7 @@ export * from './entity-type';
 export * from './archetypes';
 export * from './semantic';
 export * from './mapping-parser';
+export * from './ai-parser';
 export * from './config-objects';
 export * from './money';
 export * from './source';
