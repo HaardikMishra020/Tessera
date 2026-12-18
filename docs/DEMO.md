@@ -118,15 +118,10 @@ Expect the Overview KPI "Records" to rise by the rows added, the bar by category
 
 ## 8. What is not in the demo yet
 
-Completed after the demo track (`docs/specs/02-structured-ingestion.md`, "After the demo"):
+Each increment's spec lists what comes after its demo track ("After the demo"). In short:
 
-- T2.12 per-tenant data keys wrapped by the master key; key rotation.
-- T2.13 MySQL and SQL Server dialects of the database connector.
-- T2.14 Excel from a watched object-storage prefix.
-- T2.15 run failure classification, backoff, source health history and alerting events.
-- T2.16 schema drift detection between a source and its mapping.
-- T2.17 Google Sheets incremental strategy.
-- T2.18 currency-aware money aggregation (the demo sums GBP and EUR as one number formatted in GBP).
-- T2.19 admin forms beyond the demo path: schedule presets, run detail with rejected rows, source pause and archive.
-
-Later increments: PDF, email and chat sources with AI parsers (Spec 03); drag-and-drop page builder, drill-down, saved reports and exports (Spec 04); self-service onboarding (Spec 05); module marketplace and AI-generated configuration (Spec 06).
+- **Structured ingestion (Spec 02):** T2.12 per-tenant data keys and key rotation; T2.13 MySQL and SQL Server dialects; T2.14 Excel from a watched object-storage prefix; T2.15 run failure classification, backoff, health history and alerts; T2.16 schema drift detection; T2.17 Google Sheets incremental strategy; T2.19 admin forms beyond the demo path. There is no screen yet to set a tenant's reporting currency or edit rate tables; the demo seed sets GBP with EUR rates, and a tenant without them sees totals split by currency.
+- **Unstructured ingestion (Spec 03):** T3.7 PDFs from a watched prefix; T3.8 large documents split by page ranges; T3.9 Gmail and T3.10 WhatsApp sources; T3.11 webhook and file-drop triggers; T3.12 review queue bulk actions and assignment; T3.13 scanned pages for providers without native PDF reading (on Groq, scanned pages go to review).
+- **Dashboard builder (Spec 04):** T4.5 drill-down; T4.6 saved reports; T4.7 CSV and Excel exports; T4.8 pie chart and date presets; T4.9 version history with rollback in the builder; T4.10 page templates.
+- **Admin console and onboarding (Spec 05):** T5.5 invitations with email verification; T5.6 Google sign-in; T5.7 password reset; T5.8 ingestion monitoring in the portal; T5.9 admin forms beyond the onboarding path; T5.10 tenant settings and suspension.
+- **Modules and AI configuration (Spec 06):** T6.8 module versions and upgrades; T6.9 module settings forms; T6.10 AI generation of menus and saved reports; T6.11 multi-turn refinement of a proposal; T6.12 the first real customer module, once the pilot tenants are named.
