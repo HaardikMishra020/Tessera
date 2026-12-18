@@ -20,7 +20,11 @@
       }
     }
   },
-  "required": ["kind", "key", "items"],
+  "required": [
+    "kind",
+    "key",
+    "items"
+  ],
   "$defs": {
     "__schema0": {
       "type": "object",
@@ -52,7 +56,9 @@
           }
         }
       },
-      "required": ["label"]
+      "required": [
+        "label"
+      ]
     }
   }
 }

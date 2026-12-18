@@ -26,5 +26,10 @@
       "pattern": "^[a-z][a-z0-9_]*$"
     }
   },
-  "required": ["key", "name", "entityType", "field"]
+  "required": [
+    "key",
+    "name",
+    "entityType",
+    "field"
+  ]
 }
