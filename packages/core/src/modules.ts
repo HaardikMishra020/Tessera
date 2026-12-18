@@ -28,6 +28,7 @@ export interface ModuleDescriptor {
   key: string;
   name: string;
   version: string;
+  description: string | null;
   platform: boolean;
   contributes: ModuleContributionKeys;
 }
@@ -51,6 +52,7 @@ function describe(manifest: ModuleManifest): ModuleDescriptor {
     key: manifest.key,
     name: manifest.name,
     version: manifest.version,
+    description: manifest.description ?? null,
     platform: manifest.platform === true,
     contributes: {
       widgetTypes: keysOf(manifest.widgetTypes),

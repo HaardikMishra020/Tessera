@@ -1,0 +1,8 @@
+{
+  "name": "@fixture/with-web",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.tsx"
+  }
+}

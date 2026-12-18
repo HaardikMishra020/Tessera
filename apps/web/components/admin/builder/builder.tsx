@@ -24,7 +24,9 @@ import {
   type History,
   type HistoryAction,
 } from '@/lib/admin/builder';
+import { useHiddenWidgetTypes } from '@/components/portal/widget-availability';
 import { portalWidgetRegistry } from '@/components/portal/widget-registry';
+import { availableWidgetTypes } from '@/lib/portal/widget-types';
 import styles from './builder.module.css';
 import { Canvas } from './canvas';
 import { Palette } from './palette';
@@ -148,7 +150,8 @@ function reducer(state: History<Page>, action: HistoryAction<Page>): History<Pag
  */
 export function Builder({ initialDocument, draftVersion, inspector }: BuilderProps) {
   const registry = portalWidgetRegistry();
-  const types = useMemo(() => registry.list(), [registry]);
+  const hidden = useHiddenWidgetTypes();
+  const types = useMemo(() => availableWidgetTypes(registry.list(), hidden), [registry, hidden]);
   const [history, dispatch] = useReducer(reducer, initialDocument, createHistory);
   const [selected, setSelected] = useState<number | null>(null);
   // T4.3 sets this after a successful save; the draft last written decides "unsaved".

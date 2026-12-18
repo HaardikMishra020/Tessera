@@ -1,0 +1,7 @@
+{
+  "name": "@fixture/sdk",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

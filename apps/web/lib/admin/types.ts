@@ -151,3 +151,38 @@ export interface AuditPage {
   limit: number;
   offset: number;
 }
+
+/** What a module contributes, by kind (`GET /modules`, Spec 06). */
+export interface ModuleContributionKeys {
+  widgetTypes: string[];
+  archetypes: string[];
+  pages: string[];
+  menus: string[];
+  connectors: string[];
+  permissions: string[];
+}
+
+/** One loaded module with its state for the tenant (`GET /modules`). */
+export interface ModuleView {
+  key: string;
+  name: string;
+  version: string;
+  description: string | null;
+  platform: boolean;
+  enabled: boolean;
+  canDisable: boolean;
+  contributes: ModuleContributionKeys;
+}
+
+/** An object the first enable seeded as a draft, or found already there (R6.3). */
+export interface SeededObjectView {
+  kind: 'page' | 'menu';
+  key: string;
+  outcome: 'seeded' | 'exists';
+  objectId: string;
+}
+
+export interface ModuleEnableResult {
+  module: ModuleView;
+  seeded: SeededObjectView[];
+}

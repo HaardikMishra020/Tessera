@@ -89,9 +89,25 @@ describe('dependency-cruiser boundary rules on fixtures', () => {
       out = err.stdout ?? '';
       if (!out) throw new Error(`depcruise produced no report: ${err.stderr ?? ''}`, { cause: e });
     }
-    const report = JSON.parse(out) as { summary: { violations: { rule: { name: string } }[] } };
+    const report = JSON.parse(out) as {
+      modules: { source: string; dependencies: { resolved: string }[] }[];
+      summary: { violations: { from: string; rule: { name: string } }[] };
+    };
     const fired = new Set(report.summary.violations.map((v) => v.rule.name));
     expect(fired).toContain('no-core-to-modules');
     expect(fired).toContain('no-module-to-module');
+
+    // ADR 0011: a hand-written module import in apps/web is refused; the generated index is not.
+    const coreToModules = report.summary.violations
+      .filter((v) => v.rule.name === 'no-core-to-modules')
+      .map((v) => v.from.replace(/\\/g, '/'));
+    expect(coreToModules).toContain('tooling/lint/fixtures/apps/web/imports-module.ts');
+    expect(coreToModules).not.toContain('tooling/lint/fixtures/apps/web/generated/modules.ts');
+    const generated = report.modules.find((m) =>
+      m.source.replace(/\\/g, '/').endsWith('apps/web/generated/modules.ts'),
+    );
+    expect(generated?.dependencies.map((d) => d.resolved.replace(/\\/g, '/'))).toEqual([
+      'tooling/lint/fixtures/modules/alpha/index.ts',
+    ]);
   });
 });

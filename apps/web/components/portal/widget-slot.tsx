@@ -6,6 +6,7 @@ import type { FilterValue, WidgetRegistry, WidgetTypeDefinition } from '@tessera
 import { mergeFilters } from '@/lib/portal/filters';
 import { gridPlacement } from '@/lib/portal/grid';
 import { useWidgetQuery } from './use-widget-query';
+import { useHiddenWidgetTypes } from './widget-availability';
 
 export interface WidgetSlotProps {
   widget: Widget;
@@ -40,13 +41,38 @@ export function WidgetErrorCard({
   );
 }
 
+/**
+ * A widget whose type belongs to a module the tenant has not enabled (Spec 06, R6.4). Neutral, not
+ * an error: the page is fine, the module is switched off. Its query is never run.
+ */
+export function WidgetUnavailableCard({
+  placement,
+}: {
+  placement: ReturnType<typeof gridPlacement>;
+}) {
+  return (
+    <section
+      className="tessera-widget tessera-widget--unavailable"
+      style={placement}
+      data-widget-state="unavailable"
+    >
+      <p className="tessera-widget__message">This widget is not available.</p>
+    </section>
+  );
+}
+
 interface Resolved {
   definition: WidgetTypeDefinition;
   options: unknown;
   controlled: string[];
 }
 
-function resolve(widget: Widget, registry: WidgetRegistry): Resolved | { error: string } {
+function resolve(
+  widget: Widget,
+  registry: WidgetRegistry,
+  hidden: ReadonlySet<string>,
+): Resolved | { error: string } | { unavailable: true } {
+  if (hidden.has(widget.type)) return { unavailable: true };
   if (!registry.has(widget.type)) return { error: `Unknown widget type "${widget.type}"` };
   const definition = registry.get(widget.type);
   const parsed = definition.optionsSchema.safeParse(widget.options);
@@ -70,15 +96,17 @@ function resolve(widget: Widget, registry: WidgetRegistry): Resolved | { error: 
  * run without the page filters, so a selection never narrows its own choices.
  */
 export function WidgetSlot({ widget, index, registry, filters, onFilterChange }: WidgetSlotProps) {
-  const resolved = useMemo(() => resolve(widget, registry), [widget, registry]);
+  const hidden = useHiddenWidgetTypes();
+  const resolved = useMemo(() => resolve(widget, registry, hidden), [widget, registry, hidden]);
   const isFilterSource = 'definition' in resolved && resolved.controlled.length > 0;
   const query = useMemo(() => {
-    if (!widget.query || 'error' in resolved) return undefined;
+    if (!widget.query || !('definition' in resolved)) return undefined;
     return isFilterSource ? widget.query : mergeFilters(widget.query, filters);
   }, [widget.query, resolved, isFilterSource, filters]);
   const result = useWidgetQuery(query);
   const placement = gridPlacement(widget);
 
+  if ('unavailable' in resolved) return <WidgetUnavailableCard placement={placement} />;
   if ('error' in resolved) {
     return (
       <WidgetErrorCard

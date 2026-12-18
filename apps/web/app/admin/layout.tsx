@@ -4,7 +4,9 @@ import { SignInForm } from '@/app/(portal)/sign-in/sign-in-form';
 import styles from '@/components/admin/admin.module.css';
 import { HydrationMarker } from '@/components/admin/hydration-marker';
 import { AdminSignOutButton } from '@/components/admin/sign-out-button';
+import { WidgetAvailabilityProvider } from '@/components/portal/widget-availability';
 import { actingTenant, adminSession, hasPermission } from '@/lib/admin/session';
+import { loadHiddenWidgetTypes } from '@/lib/modules';
 
 /** Sections of the console and the permission that opens each (the platform administrator holds all). */
 const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
@@ -16,6 +18,7 @@ const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/pages', label: 'Pages', permissions: ['pages.edit'] },
   { href: '/admin/menus', label: 'Menus', permissions: ['pages.edit'] },
   { href: '/admin/users', label: 'Users and roles', permissions: ['users.manage', 'roles.manage'] },
+  { href: '/admin/modules', label: 'Modules', permissions: ['modules.manage'] },
   { href: '/admin/audit', label: 'Audit log', permissions: ['audit.view'] },
 ];
 
@@ -49,6 +52,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   const tenant = actingTenant(session);
   const sections = SECTIONS.filter((s) => s.permissions.some((p) => hasPermission(session, p)));
+  // The builder palette leaves out widget types of modules the tenant has not enabled (R6.2).
+  const hiddenWidgetTypes = tenant ? await loadHiddenWidgetTypes() : null;
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -78,7 +83,11 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               ))
             : null}
         </nav>
-        <main className={styles.main}>{children}</main>
+        <main className={styles.main}>
+          <WidgetAvailabilityProvider hiddenWidgetTypes={hiddenWidgetTypes}>
+            {children}
+          </WidgetAvailabilityProvider>
+        </main>
       </div>
       <HydrationMarker />
     </div>

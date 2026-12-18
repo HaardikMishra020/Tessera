@@ -140,6 +140,26 @@ function collectMenuPermissions(items: MenuItem[], path: string, into: [string, 
 }
 
 /**
+ * A page may use a module's widget type only while the tenant has that module enabled (Spec 06,
+ * R6.2, R6.4): saving or publishing one with a disabled module's type is refused. Seeding runs
+ * inside the enable, so the module's own pages always pass.
+ */
+function refuseHiddenWidgetTypes(document: ConfigObject, contributions: TenantContributions): void {
+  if (document.kind !== 'page') return;
+  const issues = document.widgets.flatMap((widget, i): Issue[] =>
+    contributions.allowsWidgetType(widget.type)
+      ? []
+      : [
+          {
+            path: `widgets.${i}.type`,
+            message: `widget type "${widget.type}" belongs to a module that is not enabled for this tenant`,
+          },
+        ],
+  );
+  if (issues.length > 0) throw new ValidationError('Widget type not available', issues);
+}
+
+/**
  * Pages, menus, filter sets and rate tables (R1.30, R1.32, R1.35; R2.22). Every object has a draft that editors
  * change and preview, and a published version that the portal renders. Publishing copies the
  * draft; rolling back makes an older version the published one and the new draft. Each step
@@ -223,6 +243,7 @@ export class ConfigService {
     this.registry.require(ctx, 'pages.edit');
     const document = this.validate(kind, key, body);
     return tenantScope(this.database.db, ctx, async (tx) => {
+      refuseHiddenWidgetTypes(document, await tenantContributions(tx, ctx.tenantId, this.modules));
       const repo = new ConfigObjectRepository(tx, ctx.tenantId);
       const current = await repo.byKey(kind, key);
       const currentVersion = current?.draftVersion ?? 0;
@@ -281,6 +302,7 @@ export class ConfigService {
           publishedVersion: current.publishedVersion,
         });
       const document = this.validate(kind, key, current.draft);
+      refuseHiddenWidgetTypes(document, await tenantContributions(tx, ctx.tenantId, this.modules));
       const row = await repo.publish(current.id, current.draftVersion);
       if (!row)
         throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {

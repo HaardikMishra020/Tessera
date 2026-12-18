@@ -10,8 +10,9 @@ export interface PaletteProps {
 
 /**
  * The widget types the tenant may use (R4.2), with the name and description from the registry.
- * Choosing one adds it to the canvas at the first free spot with the type's default size. Until
- * Spec 06 (R6.2) filters module types per tenant, this is the core registry.
+ * Choosing one adds it to the canvas at the first free spot with the type's default size. The
+ * builder passes the core and module types minus those of modules the tenant has not enabled
+ * (Spec 06, R6.2).
  */
 export function Palette({ types, onAdd }: PaletteProps) {
   return (

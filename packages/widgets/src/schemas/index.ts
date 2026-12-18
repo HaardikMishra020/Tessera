@@ -5,3 +5,4 @@
 export * from './options';
 export * from './query-spec';
 export * from './validate';
+export * from './widget-type';

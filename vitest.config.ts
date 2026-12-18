@@ -11,7 +11,7 @@ export default defineConfig({
   // apps/web's tsconfig says `jsx: preserve` for Next.js; tests compile JSX themselves.
   oxc: { jsx: { runtime: 'automatic' } },
   test: {
-    include: ['{apps,packages,modules,tooling}/**/*.test.{ts,tsx}'],
+    include: ['{apps,packages,modules,tooling,scripts}/**/*.test.{ts,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/.next/**', 'e2e/**'],
     passWithNoTests: false,
     environment: 'node',
