@@ -15,6 +15,34 @@ export interface ConnectorTestResult {
   message: string;
 }
 
+/** One file handed to a connector that accepts files (Spec 03, R3.9). */
+export interface IncomingFile {
+  name: string;
+  contentType: string;
+  bytes: Uint8Array;
+}
+
+/**
+ * What a connector makes of one incoming file: a summary that becomes part of the raw record's
+ * payload, or a one-sentence reason the file is refused (R3.11). Never throws for a bad file.
+ */
+export type FileInspection =
+  | { ok: true; contentType: string; summary: Record<string, unknown> }
+  | { ok: false; reason: string };
+
+/**
+ * The optional file capability of a connector: sources of a connector that declares it accept
+ * files through `POST /sources/:id/files`. The host stores each accepted file in object storage
+ * and records one raw record per distinct file content.
+ */
+export interface ConnectorFileIntake {
+  /** Accepted file name extensions, lower case with the dot, for example `.pdf`. */
+  extensions: readonly string[];
+  /** Largest accepted file in bytes. */
+  maxBytes: number;
+  inspect(file: IncomingFile): Promise<FileInspection>;
+}
+
 export interface ConnectorStream {
   key: string;
   name: string;
@@ -38,6 +66,8 @@ export interface ConnectorDefinition<TConfig = unknown> {
   discoverStreams?(config: TConfig): Promise<ConnectorStream[]>;
   describeSchema?(config: TConfig, stream: string): Promise<{ columns: string[] }>;
   fetch(config: TConfig, stream: string, checkpoint: unknown | null): AsyncIterable<FetchPage>;
+  /** Present when sources of this connector receive files by upload (Spec 03, R3.9). */
+  files?: ConnectorFileIntake;
 }
 
 /**

@@ -13,6 +13,7 @@
     "@nestjs/common": "^12.7.2",
     "@nestjs/core": "^12.7.2",
     "@tessera/connector-google-sheets": "workspace:*",
+    "@tessera/connector-pdf": "workspace:*",
     "@tessera/connector-postgres": "workspace:*",
     "@tessera/connector-rest": "workspace:*",
     "@tessera/connector-sdk": "workspace:*",
