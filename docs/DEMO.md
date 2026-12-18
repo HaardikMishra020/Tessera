@@ -89,6 +89,28 @@ The two stand-ins change on demand, so a run has something to pick up:
 
 Expect the Overview KPI "Records" to rise by the rows added, the bar by category and the table by counterparty to move, and the new rows to sit in the current month of the line chart.
 
+## 4e. Modules and the configuration assistant
+
+Spec 06: the platform is configured for every customer and extended where a customer needs something unique. Run it after section 4, signed in as `admin@demo.local` on `http://demo.localhost:3000`, with a Viewer window open beside it. `@tessera/demo-insights` must be listed in `TESSERA_MODULES` (it is in `.env.example`). The assistant answers from the recorded fixtures of `packages/ai/fixtures/assistant-demo.json` when `AI_PROVIDER=fake` (the default in `.env.example`, and what `pnpm gate:06` uses); the instructions below are the recorded ones, so type them exactly. With `AI_PROVIDER=anthropic` a live model answers the same requests and its proposals differ from run to run.
+
+1. **Modules** — open Modules. The platform modules (`platform_bi` and the connectors) are always on; `demo_insights` is a customer module, Disabled. Press Enable: the screen lists page `variance` and menu `demo_insights` as "Seeded as drafts, not published". Say: a module is a package loaded from configuration; enabling it per tenant seeds its pages and menus as drafts, never published, and writes an audit row.
+2. **The module's widget type** — open Pages, then `variance` in the builder: the palette now offers `variance_card` beside the core widget types. Press Publish. The menu `demo_insights` is published with `POST /api/v1/config/menus/demo_insights/publish` (the console has no button for a module's menu yet).
+3. **Viewer sees variance** — in the Viewer window the menu now shows Variance. Open it and set the period to `2026-06-01` to `2026-08-31`: each card shows the metric for the period, the change in amount and percentage against the previous period (or the same period last year) and the comparison value. Say: the card runs two semantic queries, the period and its comparison; it never holds SQL.
+4. **Disable and re-enable** — back on Modules press Disable and confirm: the Viewer's menu entry and the page disappear (the page answers Not found), `variance_card` leaves the builder palette, and Overview is unchanged. Enable again: nothing is seeded a second time and the page returns as it was, still published. Say: disabling hides a module, it never deletes its configuration or data.
+5. **Mapping suggestion** — open Assistant, choose "Mapping", source `Movements API`, leave the text empty and ask. The proposal opens in Approvals with the mapping and the parser preview on the source's sample rows. Approve: it becomes the source's parser (records change on the next run or a replay). `pnpm demo:seed` resets the parsers to the demo mapping afterwards; or show Reject with a reason instead, which keeps the proposal readable for audit. On a source without a parser the same request is the "Suggest a mapping" button in the source's mapping section.
+6. **Ask for a dashboard** — on Assistant choose "Auto" and type `a dashboard of spending by counterparty region per month with the top five categories`. The proposal holds a new metric `largest_amount` and a page `spending_by_region`, "Validation passed", and the page previewed on the builder grid with live data; the table waits for approval because it uses the new metric. Press Edit, change one widget's title in the JSON, Save and validate. Approve: the metric and a draft page are created and linked; nothing is published. Open the page in the builder and Publish. Its history reads "Proposed by the assistant (proposal …), approved by admin@demo.local". The Viewer opens `/spending_by_region`.
+7. **Refusal** — ask "Auto" with `a page only the finance team can see, with a new permission for them and the demo insights module switched on`. The proposal is Invalid: the reasons say the assistant never creates or changes permissions or modules, and there is no Approve button.
+8. **Isolation** — as `admin@tenant-a.local` on `http://tenant-a.localhost:3000`: `demo_insights` is Disabled on Modules, and none of the demo tenant's proposals or pages exist.
+
+Talking points:
+
+- **Configuration first, modules for the rest.** The variance card needed a new widget type, which is a real reason for code; it ships as a module through the manifest contract with no change to the core, and the web app finds it through the generated module index (ADR 0011).
+- **AI output is configuration.** The assistant proposes objects validated by the same Zod schemas and services as human work, previewed on the tenant's own data. It sees the tenant's configuration and, for a mapping, up to 20 redacted sample rows; never credentials, users or other tenants.
+- **Nothing without approval.** A proposal waits in the queue; approval creates drafts through the human services, attributed to the assistant and the approver; publishing stays a person's step. Permissions, modules, users, roles, schedules and secrets are refused outright.
+- **Every request is kept.** Instruction, context summary, model output, validation, usage and the reviewer are stored per proposal, and the audit log has `ai.generate`, `ai.edit`, `ai.approve` and `ai.reject` rows.
+
+After `pnpm gate:06` the module has already been enabled once and is left disabled: enabling it again restores the published page without seeding. For a first-enable demo start from a clean slate (`docker compose down -v`, then `pnpm demo`). Running the dashboard request again proposes an update of the existing page and metric.
+
 ## 5. Talking points
 
 - **No domain nouns in the core.** "Transaction", "party", "region", "total amount" are rows in `entity_types`, `semantic_definitions` and `config_objects`. A lint rule refuses business nouns in `apps/` and `packages/`. A new customer is configuration or a module, never a fork.
@@ -115,6 +137,10 @@ Expect the Overview KPI "Records" to rise by the rows added, the bar by category
 ## 7. Gate 2 evidence
 
 `pnpm gate:02` (`e2e/gate-02.run.ts`) replays sections 4 and 4a of this script against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed`, starts the REST stand-in with `--mutate`, then runs `e2e/gate-02.spec.ts` on one worker and writes screenshots, counts, the scheduler check, the cross-tenant checks and the compiled SQL of every widget query into `docs/specs/evidence/02/` (`README.md`, `query-log.md`). A person reviews that folder and ticks Gate 2 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the committed evidence.
+
+## 7e. Gate 6 evidence
+
+`pnpm gate:06` (`e2e/gate-06.run.ts`) replays section 4e against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed`, then runs `e2e/gate-06.spec.ts` on one worker and writes screenshots, the proposals as JSON (`proposal-mapping.json`, `proposal-dashboard.json`, `proposal-refused.json`), the page's version history with its attribution (`page-history.json`), the audit rows of the run (`audit-rows.json`) and `README.md` into `docs/specs/evidence/06/`. The gate runs on the fake AI provider with the recorded fixtures by default, and the README states which provider and model answered; `E2E_AI_PROVIDER=anthropic pnpm gate:06` runs it on a live model with looser assertions (stop any API already running, since Playwright reuses it with its own provider). The gate restores the seeded `Movements API` mapping after approving the suggested one and leaves `demo_insights` disabled. A person reviews that folder and ticks Gate 6 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the committed evidence.
 
 ## 8. What is not in the demo yet
 
