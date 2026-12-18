@@ -1,0 +1,351 @@
+/* Sources screens (R2.16): list, wizard, source page. Colours and radii come from app/tokens.css. */
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--tessera-surface-raised);
+  color: var(--tessera-text-muted);
+  border: 1px solid var(--tessera-border);
+}
+
+.healthy {
+  background: var(--tessera-success-bg);
+  color: var(--tessera-success);
+  border-color: transparent;
+}
+
+.warning {
+  background: var(--tessera-warning-bg);
+  color: var(--tessera-warning-text);
+  border-color: transparent;
+}
+
+.failing {
+  background: var(--tessera-danger-bg);
+  color: var(--tessera-danger);
+  border-color: transparent;
+}
+
+.running {
+  background: var(--tessera-accent-soft);
+  color: var(--tessera-accent);
+  border-color: transparent;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.headerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  margin: -0.5rem 0 1rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text-muted);
+}
+
+.sectionNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 1.5rem;
+  border-bottom: 1px solid var(--tessera-border);
+}
+
+.sectionNav a {
+  padding: 0.5rem 0.75rem;
+  color: var(--tessera-text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  border-bottom: 2px solid transparent;
+}
+
+.sectionNav a:hover {
+  color: var(--tessera-text);
+  border-bottom-color: var(--tessera-border-strong);
+}
+
+.section {
+  margin: 0 0 2.5rem;
+  scroll-margin-top: 72px;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 0.875rem;
+}
+
+.steps li {
+  counter-increment: step;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--tessera-border);
+  color: var(--tessera-text-muted);
+  background: var(--tessera-surface);
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--tessera-surface-raised);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.steps li[aria-current='step'] {
+  border-color: var(--tessera-accent);
+  color: var(--tessera-accent);
+  font-weight: 600;
+}
+
+.steps li[aria-current='step']::before {
+  background: var(--tessera-accent);
+  color: var(--tessera-accent-text);
+}
+
+.cardButton {
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cardButton[aria-pressed='true'] {
+  border-color: var(--tessera-accent);
+  box-shadow: 0 0 0 2px var(--tessera-accent-soft);
+}
+
+.cardButton strong {
+  font-size: 0.9375rem;
+}
+
+.cardButton span {
+  font-size: 0.8125rem;
+  color: var(--tessera-text-muted);
+  line-height: 1.4;
+}
+
+.configForm {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text-muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font: inherit;
+  min-width: 0;
+}
+
+.field textarea {
+  font-family: var(--tessera-font-mono);
+  font-size: 0.8125rem;
+  min-height: 6rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text);
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--tessera-text-subtle);
+}
+
+.fieldset {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface-raised);
+  min-width: 0;
+}
+
+.fieldset legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tessera-text-muted);
+  padding: 0 0.25rem;
+}
+
+.pairs {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.pair input {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font-size: 0.8125rem;
+  min-width: 0;
+}
+
+.linkButton {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--tessera-radius-small);
+  background: none;
+  color: var(--tessera-accent);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  background: var(--tessera-accent-soft);
+}
+
+.views {
+  display: inline-flex;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  overflow: hidden;
+  width: max-content;
+}
+
+.views button {
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
+.views button + button {
+  border-left: 1px solid var(--tessera-border-strong);
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--tessera-accent-soft);
+  color: var(--tessera-accent);
+  font-weight: 600;
+}
+
+.jsonText {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 16rem;
+  font-family: var(--tessera-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+}
+
+.jsonInvalid {
+  border-color: var(--tessera-danger);
+}
+
+.result {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--tessera-radius-small);
+  border: 1px solid var(--tessera-border);
+  border-left-width: 4px;
+  font-size: 0.875rem;
+  background: var(--tessera-surface);
+}
+
+.resultOk {
+  border-color: var(--tessera-success);
+  background: var(--tessera-success-bg);
+}
+
+.resultFailed {
+  border-color: var(--tessera-danger);
+  background: var(--tessera-danger-bg);
+}
+
+.scheduleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+
+.danger {
+  border: 1px solid var(--tessera-danger);
+  border-radius: var(--tessera-radius);
+  padding: 1rem;
+  background: var(--tessera-surface);
+}
+
+.danger p {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text-muted);
+}
+
+.muted {
+  color: var(--tessera-text-muted);
+  font-size: 0.875rem;
+}
+
+.error {
+  color: var(--tessera-danger);
+}
+
+.wrap {
+  overflow-x: auto;
+}
+
+.cell {
+  max-width: 18rem;
+  overflow-wrap: anywhere;
+}

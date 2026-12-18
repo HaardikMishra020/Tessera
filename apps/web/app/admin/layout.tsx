@@ -10,6 +10,7 @@ import { actingTenant, adminSession, hasPermission } from '@/lib/admin/session';
 const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/entity-types', label: 'Entity types', permissions: ['entity_types.manage'] },
   { href: '/admin/uploads', label: 'Uploads', permissions: ['records.upload', 'sources.manage'] },
+  { href: '/admin/sources', label: 'Sources', permissions: ['sources.manage'] },
   { href: '/admin/semantic', label: 'Semantic', permissions: ['semantic.manage'] },
   { href: '/admin/pages', label: 'Pages', permissions: ['pages.edit'] },
   { href: '/admin/menus', label: 'Menus', permissions: ['pages.edit'] },
