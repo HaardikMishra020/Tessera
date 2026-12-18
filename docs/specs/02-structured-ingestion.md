@@ -135,7 +135,7 @@ Jobs: `connector.run { tenantId, sourceId, runId, trigger }` on the `ingestion` 
 
 ### Demo track (built first, in this order; parallel where marked)
 
-- [ ] T2.1 Connector contract and registry in `@tessera/connector-sdk`; `ModuleManifest.connectors`; core module loader (ADR 0009). (R2.1, R2.2, R2.3) Tests: registry accept/reject; loader loads a fixture module; manifest validation.
+- [x] T2.1 Connector contract and registry in `@tessera/connector-sdk`; `ModuleManifest.connectors`; core module loader (ADR 0009). (R2.1, R2.2, R2.3) Tests: registry accept/reject; loader loads a fixture module; manifest validation.
 - [ ] T2.2 Secrets at rest in `@tessera/core`: `SecretBox`, field encryption, masking, master key from env. (R2.6) Tests: round trip, tamper detection, masking, missing key error. (parallel with T2.3)
 - [ ] T2.3 Data sources: schedule and source schemas, migration 0009, repository, API routes of 5.3, parser per source with Spec 01 routes delegating. (R2.4 to R2.9, R2.11) Tests: isolation; CRUD with secret masking and keep-on-write; run request and 409; schedule update event.
 - [ ] T2.4 Worker: `connector.run` processor, scheduler reconciler, health and checkpoint updates, parse after fetch. (R2.7 to R2.11) Tests: processor with a fake connector (pages, checkpoint, dedup, parse, health); reconciler creates, updates and removes schedulers from source rows; overlapping run skipped.
