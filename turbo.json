@@ -3,6 +3,17 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"] },
     "typecheck": { "dependsOn": ["^typecheck"] },
-    "dev": { "cache": false, "persistent": true }
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "env": [
+        "PORT",
+        "WEB_PORT",
+        "API_PORT",
+        "WORKER_PORT",
+        "DEMO_SERVER_PORT",
+        "DEMO_SERVER_MUTATE"
+      ]
+    }
   }
 }

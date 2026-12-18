@@ -31,14 +31,16 @@ run('pnpm db:seed');
 run('pnpm demo:seed');
 
 const webPort = process.env['WEB_PORT'] ?? '3000';
+// Next.js takes its port from PORT; `next dev` has no flag in the web package so WEB_PORT is honoured.
+process.env['PORT'] ??= webPort;
 const baseDomain = process.env['TENANT_BASE_DOMAIN'] ?? 'localhost';
 const platformHost = process.env['PLATFORM_HOST'] ?? `admin.${baseDomain}`;
 console.log(
   [
     '',
     '[demo] starting the web app, API, worker and demo server. Open:',
-    `  http://demo.${baseDomain}:${webPort}            viewer@demo.local / admin@demo.local (SEED_TENANT_USER_PASSWORD=${process.env['SEED_TENANT_USER_PASSWORD'] ?? ''})`,
-    `  http://${platformHost}:${webPort}           ${process.env['SEED_PLATFORM_ADMIN_EMAIL'] ?? ''} (SEED_PLATFORM_ADMIN_PASSWORD=${process.env['SEED_PLATFORM_ADMIN_PASSWORD'] ?? ''})`,
+    `  http://demo.${baseDomain}:${webPort}            viewer@demo.local / admin@demo.local (password: SEED_TENANT_USER_PASSWORD in .env)`,
+    `  http://${platformHost}:${webPort}           ${process.env['SEED_PLATFORM_ADMIN_EMAIL'] ?? ''} (password: SEED_PLATFORM_ADMIN_PASSWORD in .env)`,
     `  http://tenant-a.${baseDomain}:${webPort}        admin@tenant-a.local, for the isolation step`,
     `  http://localhost:${process.env['DEMO_SERVER_PORT'] ?? '4500'}/api/movements?page=1   the REST stand-in`,
     '',
