@@ -8,6 +8,7 @@ import {
   type TenantContext,
 } from '@tessera/core';
 import {
+  DataSourceRepository,
   EntityTypeRepository,
   IngestionRepository,
   PgAuditWriter,
@@ -15,9 +16,11 @@ import {
   PgRecordStore,
   tenantScope,
   type DatabaseHandle,
+  type DataSourceRow,
   type EntityTypeRow,
   type ParserRow,
   type RawRecordRow,
+  type TenantTransaction,
 } from '@tessera/db';
 import {
   MappingParser,
@@ -54,6 +57,7 @@ export interface ParserView {
   kind: ParserRow['kind'];
   version: number;
   status: ParserRow['status'];
+  entityTypeId: string;
   definition: MappingDefinition;
   updatedAt: string;
 }
@@ -64,6 +68,7 @@ function toView(row: ParserRow): ParserView {
     kind: row.kind,
     version: row.version,
     status: row.status,
+    entityTypeId: row.entityTypeId,
     definition: mappingParserSchema.parse(row.definition),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -78,11 +83,19 @@ function localeOf(d: MappingDefinition): NormaliseLocale {
   };
 }
 
+/** The entity type a Spec 01 upload source feeds, held in its configuration. */
+function uploadEntityTypeId(source: DataSourceRow): string | null {
+  if (source.connectorType !== 'upload') return null;
+  const config = source.config as { entityTypeId?: unknown } | null;
+  return typeof config?.entityTypeId === 'string' ? config.entityTypeId : null;
+}
+
 /**
- * The mapping parser of an entity type's upload source (R1.22 to R1.24). Saving validates the
- * definition against the entity type, bumps the parser version, and returns a preview of the
- * latest upload's first rows mapped and validated; nothing is written until a replay or the next
- * upload runs through the worker.
+ * The mapping parser of a data source (R1.22 to R1.24, generalised by Spec 02 R2.10 from "the
+ * upload source of an entity type" to any source). Saving validates the definition against the
+ * entity type it targets, bumps the parser version, and returns a preview of the latest run's
+ * first rows mapped and validated; nothing is written until a replay or the next run goes through
+ * the worker. The Spec 01 entity-type routes resolve the entity type's upload source and delegate.
  */
 @Injectable()
 export class ParsersService {
@@ -96,16 +109,23 @@ export class ParsersService {
     this.registry = auth.registry;
   }
 
-  async get(ctx: TenantContext, entityTypeKey: string): Promise<ParserView | null> {
+  get(ctx: TenantContext, entityTypeKey: string): Promise<ParserView | null> {
     this.registry.require(ctx, 'sources.manage');
     return tenantScope(this.database.db, ctx, async (tx) => {
-      const { source } = await this.sourceOf(tx, ctx, entityTypeKey);
-      const row = await new IngestionRepository(tx, ctx.tenantId).activeParserFor(source.id);
-      return row ? toView(row) : null;
+      const { source } = await this.uploadSourceOf(tx, ctx, entityTypeKey);
+      return this.currentParser(tx, ctx, source.id);
     });
   }
 
-  async save(
+  getBySource(ctx: TenantContext, sourceId: string): Promise<ParserView | null> {
+    this.registry.require(ctx, 'sources.manage');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      await this.sourceOrThrow(tx, ctx, sourceId);
+      return this.currentParser(tx, ctx, sourceId);
+    });
+  }
+
+  save(
     ctx: TenantContext,
     entityTypeKey: string,
     body: unknown,
@@ -113,50 +133,27 @@ export class ParsersService {
   ): Promise<{ parser: ParserView; preview: MappingPreview }> {
     this.registry.require(ctx, 'sources.manage');
     return tenantScope(this.database.db, ctx, async (tx) => {
-      const { type, source } = await this.sourceOf(tx, ctx, entityTypeKey);
-      const definition = this.validate(type, body);
-      const ingestion = new IngestionRepository(tx, ctx.tenantId);
-      const current = await ingestion.activeParserFor(source.id);
-      let row: ParserRow;
-      if (current) {
-        if (expectedVersion !== null && expectedVersion !== current.version) {
-          throw new ConflictError('The mapping was changed by someone else', {
-            currentVersion: current.version,
-          });
-        }
-        const updated = await ingestion.updateParser(current.id, current.version, definition);
-        if (!updated) throw new ConflictError('The mapping was changed by someone else');
-        row = updated;
-      } else {
-        row = await ingestion.insertParser({
-          kind: 'mapping',
-          entityTypeId: type.id,
-          sourceId: source.id,
-          definition,
-        });
-      }
-      await new PgAuditWriter(tx).write(ctx, {
-        action: current ? 'parsers.update' : 'parsers.create',
-        targetType: 'parser',
-        targetId: row.id,
-        before: current?.definition ?? null,
-        after: definition,
-      });
-      await new PgOutboxAppender(tx).append(
-        createEvent(ctx, 'parsers.changed', {
-          parserId: row.id,
-          sourceId: source.id,
-          entityTypeId: type.id,
-          version: row.version,
-        }),
-      );
-      const preview = await this.previewWith(tx, ctx, type, source.id, definition, null);
-      return { parser: toView(row), preview };
+      const { type, source } = await this.uploadSourceOf(tx, ctx, entityTypeKey);
+      return this.saveFor(tx, ctx, source, type, body, expectedVersion);
     });
   }
 
-  /** Map and validate without saving (R1.23). `runId` picks an upload; default is the latest. */
-  async preview(
+  saveBySource(
+    ctx: TenantContext,
+    sourceId: string,
+    body: unknown,
+    expectedVersion: number | null,
+  ): Promise<{ parser: ParserView; preview: MappingPreview }> {
+    this.registry.require(ctx, 'sources.manage');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const source = await this.sourceOrThrow(tx, ctx, sourceId);
+      const type = await this.targetTypeOf(tx, ctx, source, body);
+      return this.saveFor(tx, ctx, source, type, body, expectedVersion);
+    });
+  }
+
+  /** Map and validate without saving (R1.23). `runId` picks a run; default is the latest with raw records. */
+  preview(
     ctx: TenantContext,
     entityTypeKey: string,
     body: unknown,
@@ -164,22 +161,41 @@ export class ParsersService {
   ): Promise<MappingPreview> {
     this.registry.require(ctx, 'sources.manage');
     return tenantScope(this.database.db, ctx, async (tx) => {
-      const { type, source } = await this.sourceOf(tx, ctx, entityTypeKey);
+      const { type, source } = await this.uploadSourceOf(tx, ctx, entityTypeKey);
       return this.previewWith(tx, ctx, type, source.id, this.validate(type, body), runId);
     });
   }
 
-  /** Re-run every raw record of an upload through the current parser version (R1.24). */
+  previewBySource(
+    ctx: TenantContext,
+    sourceId: string,
+    body: unknown,
+    runId: string | null,
+  ): Promise<MappingPreview> {
+    this.registry.require(ctx, 'sources.manage');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const source = await this.sourceOrThrow(tx, ctx, sourceId);
+      const type = await this.targetTypeOf(tx, ctx, source, body);
+      return this.previewWith(tx, ctx, type, sourceId, this.validate(type, body), runId);
+    });
+  }
+
+  /**
+   * Re-run every raw record of a run (or of its whole source) through the current parser version
+   * (R1.24). When `sourceId` is given the run must belong to that source.
+   */
   async replay(
     ctx: TenantContext,
     runId: string,
     wholeSource: boolean,
+    sourceId?: string,
   ): Promise<{ replayRunId: string; parserId: string; parserVersion: number }> {
     this.registry.require(ctx, 'sources.manage');
     const result = await tenantScope(this.database.db, ctx, async (tx) => {
       const ingestion = new IngestionRepository(tx, ctx.tenantId);
       const run = await ingestion.runById(runId);
-      if (!run) throw new NotFoundError('Upload', runId);
+      if (!run || (sourceId !== undefined && run.sourceId !== sourceId))
+        throw new NotFoundError('Run', runId);
       const parser = await ingestion.activeParserFor(run.sourceId);
       if (!parser)
         throw new ValidationError('This source has no parser to replay with', [
@@ -222,11 +238,83 @@ export class ParsersService {
     };
   }
 
-  private async sourceOf(
-    tx: Parameters<Parameters<typeof tenantScope>[2]>[0],
+  private async currentParser(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    sourceId: string,
+  ): Promise<ParserView | null> {
+    const row = await new IngestionRepository(tx, ctx.tenantId).activeParserFor(sourceId);
+    return row ? toView(row) : null;
+  }
+
+  private async saveFor(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    source: DataSourceRow,
+    type: EntityTypeRow,
+    body: unknown,
+    expectedVersion: number | null,
+  ): Promise<{ parser: ParserView; preview: MappingPreview }> {
+    const definition = this.validate(type, body);
+    const ingestion = new IngestionRepository(tx, ctx.tenantId);
+    const current = await ingestion.activeParserFor(source.id);
+    let row: ParserRow;
+    if (current) {
+      if (current.entityTypeId !== type.id)
+        throw new ValidationError('A source feeds one entity type', [
+          { path: 'entityType', message: 'the existing parser targets another entity type' },
+        ]);
+      if (expectedVersion !== null && expectedVersion !== current.version) {
+        throw new ConflictError('The mapping was changed by someone else', {
+          currentVersion: current.version,
+        });
+      }
+      const updated = await ingestion.updateParser(current.id, current.version, definition);
+      if (!updated) throw new ConflictError('The mapping was changed by someone else');
+      row = updated;
+    } else {
+      row = await ingestion.insertParser({
+        kind: 'mapping',
+        entityTypeId: type.id,
+        sourceId: source.id,
+        definition,
+      });
+    }
+    await new PgAuditWriter(tx).write(ctx, {
+      action: current ? 'parsers.update' : 'parsers.create',
+      targetType: 'parser',
+      targetId: row.id,
+      before: current?.definition ?? null,
+      after: definition,
+    });
+    await new PgOutboxAppender(tx).append(
+      createEvent(ctx, 'parsers.changed', {
+        parserId: row.id,
+        sourceId: source.id,
+        entityTypeId: type.id,
+        version: row.version,
+      }),
+    );
+    const preview = await this.previewWith(tx, ctx, type, source.id, definition, null);
+    return { parser: toView(row), preview };
+  }
+
+  private async sourceOrThrow(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    sourceId: string,
+  ): Promise<DataSourceRow> {
+    const source = await new DataSourceRepository(tx, ctx.tenantId).byId(sourceId);
+    if (!source) throw new NotFoundError('Data source', sourceId);
+    return source;
+  }
+
+  /** The Spec 01 shape: an entity type's one upload source, created on first use. */
+  private async uploadSourceOf(
+    tx: TenantTransaction,
     ctx: TenantContext,
     entityTypeKey: string,
-  ): Promise<{ type: EntityTypeRow; source: { id: string } }> {
+  ): Promise<{ type: EntityTypeRow; source: DataSourceRow }> {
     const type = await new EntityTypeRepository(tx, ctx.tenantId).byKey(entityTypeKey);
     if (!type) throw new NotFoundError('Entity type', entityTypeKey);
     const source = await new IngestionRepository(tx, ctx.tenantId).uploadSourceFor(
@@ -234,6 +322,36 @@ export class ParsersService {
       type.key,
     );
     return { type, source };
+  }
+
+  /**
+   * Which entity type a mapping for this source targets: fixed for an upload source, otherwise
+   * the `entityType` key the mapping names.
+   */
+  private async targetTypeOf(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    source: DataSourceRow,
+    body: unknown,
+  ): Promise<EntityTypeRow> {
+    const types = new EntityTypeRepository(tx, ctx.tenantId);
+    const fixed = uploadEntityTypeId(source);
+    if (fixed) {
+      const type = await types.byId(fixed);
+      if (!type) throw new NotFoundError('Entity type', fixed);
+      return type;
+    }
+    const key = (body as { entityType?: unknown } | null)?.entityType;
+    if (typeof key !== 'string')
+      throw new ValidationError('Invalid mapping', [
+        { path: 'entityType', message: 'the entity type key the mapping targets is required' },
+      ]);
+    const type = await types.byKey(key);
+    if (!type)
+      throw new ValidationError('Mapping targets an unknown entity type', [
+        { path: 'entityType', message: `no entity type ${key}` },
+      ]);
+    return type;
   }
 
   private validate(type: EntityTypeRow, body: unknown): MappingDefinition {
@@ -260,7 +378,7 @@ export class ParsersService {
   }
 
   private async previewWith(
-    tx: Parameters<Parameters<typeof tenantScope>[2]>[0],
+    tx: TenantTransaction,
     ctx: TenantContext,
     type: EntityTypeRow,
     sourceId: string,
@@ -268,10 +386,12 @@ export class ParsersService {
     runId: string | null,
   ): Promise<MappingPreview> {
     const ingestion = new IngestionRepository(tx, ctx.tenantId);
-    // Default to the latest upload: a replay run holds no raw records of its own.
+    // Default to the latest run that fetched something: a replay run holds no raw records of its own.
     const previewRunId =
       runId ??
-      (await ingestion.listRuns(sourceId, 50)).find((r) => r.trigger === 'upload')?.id ??
+      (await ingestion.listRuns(sourceId, 50)).find(
+        (r) => r.trigger !== 'replay' && r.status !== 'skipped',
+      )?.id ??
       null;
     const all: RawRecordRow[] = previewRunId ? await ingestion.rawRecordsOfRun(previewRunId) : [];
     const raws = all.slice(0, PREVIEW_ROWS);

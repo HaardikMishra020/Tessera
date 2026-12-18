@@ -2,11 +2,14 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing';
 import request from 'supertest';
-import { MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk';
+import { randomBytes } from 'node:crypto';
+import { ConnectorRegistry, MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk';
+import { SecretBox } from '@tessera/core';
 import { AppModule } from '../src/app.module';
 import { DATABASE } from '../src/database/database.module';
 import { JOB_QUEUE, MemoryJobQueue, type JobQueue } from '../src/queue/job-queue';
 import { MemoryQueryCache, QUERY_CACHE, type QueryCache } from '../src/semantic/query-cache';
+import { CONNECTOR_REGISTRY, SECRET_BOX } from '../src/sources/connectors.module';
 import { OBJECT_STORAGE } from '../src/storage/storage.module';
 
 export const PASSWORD = 'tenant-local-password';
@@ -38,10 +41,16 @@ export interface HarnessOptions {
   storage?: ObjectStorage;
   queue?: JobQueue;
   cache?: QueryCache;
+  /** Connectors the API knows; default none. Tests register fakes here. */
+  connectors?: ConnectorRegistry;
+  /** Secret box for data source configuration; default a throwaway key. */
+  secretBox?: SecretBox;
 }
 
 export async function startHarness(options: HarnessOptions = {}): Promise<Harness> {
   process.env['PLATFORM_HOST'] = 'admin.localhost';
+  // No modules are loaded in tests: connectors come from `options.connectors`.
+  process.env['TESSERA_MODULES'] = '';
   const tdb = await startTestDatabase();
   await seed(tdb.admin, tdb.app.db, {
     platformAdminEmail: 'admin@tessera.local',
@@ -57,6 +66,10 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     .useValue(options.queue ?? new MemoryJobQueue())
     .overrideProvider(QUERY_CACHE)
     .useValue(options.cache ?? new MemoryQueryCache())
+    .overrideProvider(CONNECTOR_REGISTRY)
+    .useValue(options.connectors ?? new ConnectorRegistry())
+    .overrideProvider(SECRET_BOX)
+    .useValue(options.secretBox ?? SecretBox.fromKey(randomBytes(32)))
     .compile();
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix('api/v1');

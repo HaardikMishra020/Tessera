@@ -14,7 +14,7 @@ import {
 import { entityTypes } from './entity-types';
 import { tenants } from './tenancy';
 
-/** Mirror of migrations/0005_ingestion_and_records.sql. */
+/** Mirror of migrations/0005_ingestion_and_records.sql and 0009_sources_scheduling.sql. */
 
 export const dataSources = pgTable(
   'data_sources',
@@ -30,10 +30,19 @@ export const dataSources = pgTable(
     status: text('status', { enum: ['active', 'paused', 'archived'] })
       .notNull()
       .default('active'),
+    stream: text('stream').notNull().default('default'),
+    checkpoint: jsonb('checkpoint'),
+    lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+    health: text('health', { enum: ['healthy', 'warning', 'failing', 'unknown'] })
+      .notNull()
+      .default('unknown'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('data_sources_tenant_idx').on(t.tenantId)],
+  (t) => [
+    index('data_sources_tenant_idx').on(t.tenantId),
+    index('data_sources_tenant_status_idx').on(t.tenantId, t.status),
+  ],
 );
 
 export const connectorRuns = pgTable(
@@ -49,7 +58,7 @@ export const connectorRuns = pgTable(
     trigger: text('trigger', {
       enum: ['schedule', 'manual', 'event', 'upload', 'replay'],
     }).notNull(),
-    status: text('status', { enum: ['running', 'succeeded', 'failed'] })
+    status: text('status', { enum: ['running', 'succeeded', 'failed', 'skipped'] })
       .notNull()
       .default('running'),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),

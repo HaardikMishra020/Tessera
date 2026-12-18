@@ -40,6 +40,24 @@ export interface ConnectorDefinition<TConfig = unknown> {
   fetch(config: TConfig, stream: string, checkpoint: unknown | null): AsyncIterable<FetchPage>;
 }
 
+/**
+ * Narrow a module manifest contribution (the core knows it only as `{ key }`) to a connector
+ * definition. Both hosts use this when registering `manifest.connectors` (ADR 0009).
+ */
+export function isConnectorDefinition(contribution: {
+  key: string;
+}): contribution is ConnectorDefinition {
+  const c = contribution as Partial<ConnectorDefinition>;
+  return (
+    typeof c.key === 'string' &&
+    typeof c.name === 'string' &&
+    typeof c.fetch === 'function' &&
+    typeof c.test === 'function' &&
+    c.configSchema !== undefined &&
+    Array.isArray(c.secretFields)
+  );
+}
+
 /** The default stream key for connectors that expose exactly one stream. */
 export const DEFAULT_STREAM = 'default';
 

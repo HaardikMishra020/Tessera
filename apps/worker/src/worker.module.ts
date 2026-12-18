@@ -5,10 +5,19 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
+import type { ConnectorRegistry } from '@tessera/connector-sdk';
+import { SecretBox } from '@tessera/core';
 import { createDatabase, type DatabaseHandle } from '@tessera/db';
 import { Queue, Worker, type Job } from 'bullmq';
 import { Redis } from 'ioredis';
 import { createServer, type Server } from 'node:http';
+import { loadConnectorRegistry } from './connectors';
+import {
+  ConnectorRunError,
+  markConnectorRunFailed,
+  processConnectorRun,
+  type ConnectorRunJob,
+} from './processors/connector-run';
 import { createEventBus, drainOutbox } from './processors/outbox-drain';
 import { bumpRecordVersions } from './processors/result-cache';
 import {
@@ -19,10 +28,13 @@ import {
   type ParserFactory,
 } from './processors/upload-parse';
 import { parserFactory } from './parsers';
+import { reconcileSchedules, type SchedulerQueue } from './scheduler';
 
 export const DATABASE = Symbol('DATABASE');
 export const INGESTION_QUEUE = 'ingestion';
 export const MAINTENANCE_QUEUE = 'maintenance';
+/** How often the scheduler reconciles job schedulers with data_sources (R2.7: within one minute). */
+export const SCHEDULE_RECONCILE_MS = 60_000;
 
 const log = (line: string): void => console.log(`[@tessera/worker] ${line}`);
 
@@ -46,16 +58,23 @@ function startHealthServer(port: number): Promise<Server> {
   });
 }
 
+type IngestionJob = Job<ParseJob | ConnectorRunJob>;
+
 /**
- * Runs the BullMQ workers for the ingestion queue (upload.parse, records.replay) and the
- * maintenance queue (outbox.drain as a repeatable job). Same packages as the API, no controllers.
+ * Runs the BullMQ workers for the ingestion queue (upload.parse, records.replay, connector.run)
+ * and the maintenance queue (outbox.drain as a repeatable job), plus the schedule reconciler that
+ * keeps one job scheduler per scheduled data source. Same packages as the API, no controllers.
+ * Connector modules come from TESSERA_MODULES (ADR 0009); the secret box from TESSERA_MASTER_KEY.
  */
 @Injectable()
 export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
   private workers: Worker[] = [];
+  private ingestion: Queue | null = null;
   private maintenance: Queue | null = null;
   private redis: Redis | null = null;
   private health: Server | null = null;
+  private reconcileTimer: NodeJS.Timeout | null = null;
+  private reconciling: Promise<void> | null = null;
   private readonly factory: ParserFactory = parserFactory;
 
   constructor(@Inject(DATABASE) private readonly database: DatabaseHandle) {}
@@ -65,31 +84,27 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
     if (!url) throw new Error('REDIS_URL is required');
     const connection = { url };
     const db = this.database.db;
-    const bus = createEventBus(db, log);
+    const registry = await loadConnectorRegistry(process.env, log);
+    const secretBox = SecretBox.fromEnv();
     const redis = new Redis(url, { maxRetriesPerRequest: 2 });
     this.redis = redis;
+    this.ingestion = new Queue(INGESTION_QUEUE, { connection });
+    const scheduler: SchedulerQueue = this.ingestion;
 
     this.workers.push(
       new Worker(
         INGESTION_QUEUE,
-        async (job: Job<ParseJob>) => {
-          try {
-            const result = await processParseJob(job.data, { db, parserFactory: this.factory });
-            await bumpRecordVersions(redis, job.data.tenantId, result.writtenEntityTypeIds);
-            log(
-              `${job.name} run=${job.data.runId} raw=${result.rawRecords} created=${result.created} merged=${result.merged} rejected=${result.rejected}`,
-            );
-            return result;
-          } catch (e) {
-            if (e instanceof ParseJobError)
-              await markRunFailed(db, job.data.tenantId, e.runId, e.message);
-            throw e;
-          }
-        },
+        (job: IngestionJob) =>
+          job.name === 'connector.run'
+            ? this.runConnector(job as Job<ConnectorRunJob>, registry, secretBox, redis)
+            : this.runParse(job as Job<ParseJob>, redis),
         { connection, concurrency: Number(process.env['WORKER_CONCURRENCY'] ?? 4) },
       ),
     );
 
+    const bus = createEventBus(db, log);
+    // A schedule change (PUT /sources/:id/schedule) reaches the queue as soon as its event drains.
+    bus.on('sources.changed', () => this.reconcile(scheduler));
     this.maintenance = new Queue(MAINTENANCE_QUEUE, { connection });
     await this.maintenance.upsertJobScheduler(
       'outbox.drain',
@@ -117,17 +132,88 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
       );
     log(`listening on queues ${INGESTION_QUEUE}, ${MAINTENANCE_QUEUE}`);
 
+    await this.reconcile(scheduler);
+    this.reconcileTimer = setInterval(
+      () => void this.reconcile(scheduler),
+      Number(process.env['SCHEDULE_RECONCILE_MS'] ?? SCHEDULE_RECONCILE_MS),
+    );
+
     const healthPort = Number(process.env['WORKER_PORT'] ?? 4001);
     this.health = await startHealthServer(healthPort);
     log(`health endpoint on http://localhost:${healthPort}/healthz`);
   }
 
   async onModuleDestroy(): Promise<void> {
+    if (this.reconcileTimer) clearInterval(this.reconcileTimer);
+    await this.reconciling;
     await new Promise<void>((done) => (this.health ? this.health.close(() => done()) : done()));
     await Promise.all(this.workers.map((w) => w.close()));
+    await this.ingestion?.close();
     await this.maintenance?.close();
     await this.redis?.quit();
     await this.database.close();
+  }
+
+  private async runParse(job: Job<ParseJob>, redis: Redis): Promise<unknown> {
+    const db = this.database.db;
+    try {
+      const result = await processParseJob(job.data, { db, parserFactory: this.factory });
+      await bumpRecordVersions(redis, job.data.tenantId, result.writtenEntityTypeIds);
+      log(
+        `${job.name} run=${job.data.runId} raw=${result.rawRecords} created=${result.created} merged=${result.merged} rejected=${result.rejected}`,
+      );
+      return result;
+    } catch (e) {
+      if (e instanceof ParseJobError)
+        await markRunFailed(db, job.data.tenantId, e.runId, e.message);
+      throw e;
+    }
+  }
+
+  private async runConnector(
+    job: Job<ConnectorRunJob>,
+    registry: ConnectorRegistry,
+    secretBox: SecretBox,
+    redis: Redis,
+  ): Promise<unknown> {
+    const db = this.database.db;
+    try {
+      const result = await processConnectorRun(job.data, {
+        db,
+        registry,
+        secretBox,
+        parserFactory: this.factory,
+      });
+      await bumpRecordVersions(redis, job.data.tenantId, result.writtenEntityTypeIds);
+      log(
+        `connector.run source=${job.data.sourceId} run=${result.runId ?? '-'} ${result.status}${
+          result.reason ? ` (${result.reason})` : ''
+        } fetched=${result.fetched} new=${result.newRawRecords} created=${result.created} merged=${result.merged} rejected=${result.rejected} health=${result.health}`,
+      );
+      return result;
+    } catch (e) {
+      if (e instanceof ConnectorRunError) await markConnectorRunFailed(db, job.data, e);
+      throw e;
+    }
+  }
+
+  /** One reconciliation at a time; a trigger during a run is folded into the next tick. */
+  private reconcile(queue: SchedulerQueue): Promise<void> {
+    if (this.reconciling) return this.reconciling;
+    this.reconciling = reconcileSchedules(this.database.db, queue, log)
+      .then((r) => {
+        if (r.created.length + r.updated.length + r.removed.length > 0)
+          log(
+            `schedules reconciled created=${r.created.length} updated=${r.updated.length} removed=${r.removed.length} unchanged=${r.unchanged}`,
+          );
+      })
+      .catch((e: unknown) =>
+        log(`schedule reconciliation failed: ${e instanceof Error ? e.message : String(e)}`),
+      )
+      .finally(() => {
+        this.reconciling = null;
+      });
+    return this.reconciling;
   }
 }
 

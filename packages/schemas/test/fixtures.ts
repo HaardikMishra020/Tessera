@@ -301,4 +301,42 @@ export const FIXTURES: Record<SchemaName, { valid: unknown[]; invalid: unknown[]
       { kind: 'filter_set', key: 'defaults', name: 'Defaults', filters: [] },
     ],
   },
+  schedule: {
+    valid: [
+      { kind: 'manual' },
+      { kind: 'interval', everyMinutes: 15, timezone: 'Europe/London', paused: false },
+      { kind: 'cron', expression: '0 6 * * 1-5', timezone: 'America/New_York' },
+      { kind: 'cron', expression: '*/5 * * * *', paused: true },
+    ],
+    invalid: [
+      { kind: 'interval', everyMinutes: 4 },
+      { kind: 'interval', everyMinutes: 1441 },
+      { kind: 'interval', everyMinutes: 15, timezone: 'Mars/Olympus' },
+      { kind: 'cron', expression: '0 6 * *' },
+      { kind: 'cron', expression: 'rm -rf *' },
+      { kind: 'hourly' },
+    ],
+  },
+  sourceHealth: {
+    valid: ['healthy', 'warning', 'failing', 'unknown'],
+    invalid: ['ok', 'Healthy', 1],
+  },
+  dataSourceInput: {
+    valid: [
+      { name: 'Shared sheet', connector: 'google_sheets', config: { url: 'https://x.test' } },
+      {
+        name: 'Accounts API',
+        connector: 'rest',
+        stream: 'items',
+        config: { url: 'https://api.test', auth: { kind: 'bearer', token: 't' } },
+        schedule: { kind: 'interval', everyMinutes: 30 },
+      },
+    ],
+    invalid: [
+      { name: '', connector: 'rest', config: {} },
+      { name: 'X', connector: 'REST', config: {} },
+      { name: 'X', connector: 'rest', stream: 'Items', config: {} },
+      { name: 'X', connector: 'rest', config: {}, schedule: { kind: 'interval' } },
+    ],
+  },
 };

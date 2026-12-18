@@ -1,11 +1,14 @@
-import { createEvent, systemContext } from '@tessera/core';
+import { createEvent, systemContext, type TenantContext } from '@tessera/core';
 import {
   IngestionRepository,
   PgOutboxAppender,
   PgRecordStore,
   tenantScope,
+  type ConnectorRunRow,
   type Database,
   type ParserRow,
+  type RawRecordRow,
+  type TenantTransaction,
 } from '@tessera/db';
 import {
   writeCandidates,
@@ -42,6 +45,72 @@ export interface ParseDeps {
   parserFactory: ParserFactory;
 }
 
+export interface ParseStepInput {
+  /** The run that records the counts and that lineage and rejections point at. */
+  run: ConnectorRunRow;
+  parserRow: ParserRow;
+  /** The raw records to parse, in arrival order. */
+  raws: readonly RawRecordRow[];
+  /** Runs whose earlier rejections of these raw records are cleared before fresh ones are written. */
+  clearRejectionsOf: readonly string[];
+}
+
+export interface ParseStepResult extends Omit<WriteReport, 'rejections'> {
+  writtenEntityTypeIds: string[];
+}
+
+/**
+ * The parse step shared by `upload.parse`, `records.replay` and `connector.run` (R1.21, R1.24,
+ * R2.10): run the raw records through the parser into the write pipeline inside the caller's
+ * tenant transaction and announce `records.written` per entity type in that same transaction.
+ * The caller records the counts on its run, because what "fetched" means differs per job.
+ */
+export async function parseRawRecords(
+  tx: TenantTransaction,
+  ctx: TenantContext,
+  input: ParseStepInput,
+  parserFactory: ParserFactory,
+): Promise<ParseStepResult> {
+  const ingestion = new IngestionRepository(tx, ctx.tenantId);
+  const { parser, locale } = parserFactory(input.parserRow);
+  const candidates: CandidateRecord[] = [];
+  for (const raw of input.raws) {
+    const produced = await parser.parse({
+      id: raw.id,
+      payload: raw.payload,
+      externalId: raw.externalId,
+    });
+    for (const c of produced) candidates.push({ ...c, rawRecordId: raw.id });
+  }
+  for (const runId of new Set(input.clearRejectionsOf))
+    await ingestion.clearRejectionsForRun(runId);
+  const report = await writeCandidates(candidates, new PgRecordStore(tx, ctx.tenantId), {
+    locale,
+    parserId: input.parserRow.id,
+    runId: input.run.id,
+  });
+  // Same event the API's direct write publishes, inside the same transaction as the records.
+  const writtenEntityTypeIds =
+    report.created + report.merged > 0 ? [...new Set(candidates.map((c) => c.entityTypeId))] : [];
+  const outbox = new PgOutboxAppender(tx);
+  for (const entityTypeId of writtenEntityTypeIds) {
+    await outbox.append(
+      createEvent(ctx, 'records.written', {
+        entityTypeId,
+        created: report.created,
+        merged: report.merged,
+        runId: input.run.id,
+      }),
+    );
+  }
+  return {
+    created: report.created,
+    merged: report.merged,
+    rejected: report.rejected,
+    writtenEntityTypeIds,
+  };
+}
+
 /**
  * `upload.parse` and `records.replay`: run every raw record of a run (or a whole source) through
  * the parser into the write pipeline, and record the counts on the run (R1.21, R1.24). Everything
@@ -73,46 +142,23 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
         skipped: 'no_parser',
       };
     }
-    const { parser, locale } = deps.parserFactory(parserRow);
     const raws = job.wholeSource
       ? await ingestion.rawRecordsOfSource(run.sourceId)
       : await ingestion.rawRecordsOfRun(job.sourceRunId ?? run.id);
     try {
-      const candidates: CandidateRecord[] = [];
-      for (const raw of raws) {
-        const produced = await parser.parse({
-          id: raw.id,
-          payload: raw.payload,
-          externalId: raw.externalId,
-        });
-        for (const c of produced) candidates.push({ ...c, rawRecordId: raw.id });
-      }
-      if (job.wholeSource) {
-        for (const r of raws) await ingestion.clearRejectionsForRun(r.runId);
-      } else {
-        await ingestion.clearRejectionsForRun(job.sourceRunId ?? run.id);
-      }
-      const report = await writeCandidates(candidates, new PgRecordStore(tx, job.tenantId), {
-        locale,
-        parserId: parserRow.id,
-        runId: run.id,
-      });
-      // Same event the API's direct write publishes, inside the same transaction as the records.
-      const writtenEntityTypeIds =
-        report.created + report.merged > 0
-          ? [...new Set(candidates.map((c) => c.entityTypeId))]
-          : [];
-      const outbox = new PgOutboxAppender(tx);
-      for (const entityTypeId of writtenEntityTypeIds) {
-        await outbox.append(
-          createEvent(ctx, 'records.written', {
-            entityTypeId,
-            created: report.created,
-            merged: report.merged,
-            runId: run.id,
-          }),
-        );
-      }
+      const report = await parseRawRecords(
+        tx,
+        ctx,
+        {
+          run,
+          parserRow,
+          raws,
+          clearRejectionsOf: job.wholeSource
+            ? raws.map((r) => r.runId)
+            : [job.sourceRunId ?? run.id],
+        },
+        deps.parserFactory,
+      );
       await ingestion.updateRun(run.id, {
         status: 'succeeded',
         finishedAt: new Date(),
@@ -133,7 +179,7 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
         merged: report.merged,
         rejected: report.rejected,
         parserId: parserRow.id,
-        writtenEntityTypeIds,
+        writtenEntityTypeIds: report.writtenEntityTypeIds,
       };
     } catch (e) {
       // Mark the failure in a way that survives the rollback of this transaction: rethrow after

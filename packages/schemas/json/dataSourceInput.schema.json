@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "connector": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "stream": {
+      "default": "default",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "config": {},
+    "schedule": {
+      "default": {
+        "kind": "manual",
+        "paused": false
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "manual"
+            },
+            "paused": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "interval"
+            },
+            "everyMinutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 1440
+            },
+            "timezone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "paused": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "everyMinutes"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cron"
+            },
+            "expression": {
+              "type": "string",
+              "minLength": 9,
+              "maxLength": 120,
+              "allOf": [
+                {
+                  "pattern": "^(\\S+\\s+){4,5}\\S+$"
+                },
+                {
+                  "pattern": "^[0-9*,/\\-?LW#A-Za-z\\s]+$"
+                }
+              ]
+            },
+            "timezone": {
+              "default": "UTC",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "paused": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "expression"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "name",
+    "connector",
+    "config"
+  ]
+}
