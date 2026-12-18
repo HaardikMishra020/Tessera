@@ -3,6 +3,7 @@ import {
   ARCHETYPES,
   SCHEMA_REGISTRY,
   entityTypeSchema,
+  jsonSchemaOfZod,
   semanticQuerySchema,
   type SchemaName,
 } from '../src/index';
@@ -47,5 +48,14 @@ describe('defaults', () => {
     const q = semanticQuerySchema.parse({ metrics: ['x'] });
     expect(q.dimensions).toEqual([]);
     expect(q.filters).toEqual([]);
+  });
+});
+
+describe('jsonSchemaOfZod (T4.3)', () => {
+  it('gives the input JSON Schema of any Zod schema, defaults included', () => {
+    expect(jsonSchemaOfZod(semanticQuerySchema)).toMatchObject({
+      type: 'object',
+      properties: { metrics: { type: 'array', default: [] }, limit: { type: 'integer' } },
+    });
   });
 });

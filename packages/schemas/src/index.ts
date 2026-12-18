@@ -14,4 +14,4 @@ export * from './money';
 export * from './source';
 export * from './onboarding';
 export { SCHEMA_REGISTRY, type SchemaName } from './registry';
-export { jsonSchemaOf, type JsonSchema } from './json-schema';
+export { jsonSchemaOf, jsonSchemaOfZod, type JsonSchema } from './json-schema';

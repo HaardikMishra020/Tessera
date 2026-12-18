@@ -6,6 +6,7 @@ import styles from '@/components/admin/admin.module.css';
 import { Builder } from '@/components/admin/builder/builder';
 import { tenantGate } from '@/components/admin/tenant-gate';
 import { adminGetOptional } from '@/lib/admin/api';
+import { loadBuilderContext } from '@/lib/admin/builder-context';
 import { adminSession } from '@/lib/admin/session';
 import type { ConfigObjectView } from '@/lib/admin/types';
 
@@ -46,5 +47,13 @@ export default async function BuildPagePage({ params }: { params: Promise<{ key:
       </>
     );
   }
-  return <Builder initialDocument={parsed.data} draftVersion={draft.draftVersion} />;
+  const context = await loadBuilderContext(session);
+  return (
+    <Builder
+      initialDocument={parsed.data}
+      draftVersion={draft.draftVersion}
+      publishedVersion={draft.publishedVersion}
+      {...context}
+    />
+  );
 }
