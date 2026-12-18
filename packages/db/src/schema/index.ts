@@ -7,3 +7,4 @@ export * from './ingestion';
 export * from './semantic';
 export * from './config-objects';
 export * from './modules';
+export * from './ai';

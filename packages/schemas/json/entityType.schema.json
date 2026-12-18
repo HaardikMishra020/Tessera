@@ -106,6 +106,9 @@
                 }
               }
             }
+          },
+          "sensitive": {
+            "type": "boolean"
           }
         },
         "required": [

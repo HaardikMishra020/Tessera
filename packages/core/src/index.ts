@@ -13,3 +13,4 @@ export * from './module-manifest';
 export * from './module-loader';
 export * from './secrets';
 export * from './modules';
+export * from './ai';

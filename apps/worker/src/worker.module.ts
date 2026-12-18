@@ -6,8 +6,9 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import type { ConnectorRegistry } from '@tessera/connector-sdk';
-import { SecretBox } from '@tessera/core';
-import { createDatabase, type DatabaseHandle } from '@tessera/db';
+import { createAiGatewayFromEnv } from '@tessera/ai';
+import { SecretBox, type AiGateway } from '@tessera/core';
+import { createDatabase, PgAiUsageStore, type DatabaseHandle } from '@tessera/db';
 import { Queue, Worker, type Job } from 'bullmq';
 import { Redis } from 'ioredis';
 import { createServer, type Server } from 'node:http';
@@ -31,6 +32,8 @@ import { parserFactory } from './parsers';
 import { reconcileSchedules, type SchedulerQueue } from './scheduler';
 
 export const DATABASE = Symbol('DATABASE');
+/** The AI gateway (Spec 03, T3.1); the AI extraction parser (T3.3) receives it from here. */
+export const AI_GATEWAY = Symbol('AI_GATEWAY');
 export const INGESTION_QUEUE = 'ingestion';
 export const MAINTENANCE_QUEUE = 'maintenance';
 /** How often the scheduler reconciles job schedulers with data_sources (R2.7: within one minute). */
@@ -226,6 +229,13 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
         if (!url) throw new Error('DATABASE_URL is required');
         return createDatabase(url, { max: Number(process.env['DATABASE_POOL_SIZE'] ?? 8) });
       },
+    },
+    {
+      // AI_PROVIDER picks anthropic, groq or fake; a bad provider or Groq model fails startup.
+      provide: AI_GATEWAY,
+      inject: [DATABASE],
+      useFactory: (database: DatabaseHandle): AiGateway =>
+        createAiGatewayFromEnv(new PgAiUsageStore(database.db)),
     },
     WorkerRuntime,
   ],
