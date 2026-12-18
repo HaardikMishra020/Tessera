@@ -33,7 +33,8 @@ These are enforced in review and, where possible, by lint and tests. The full li
 - Widgets and pages never hold SQL. All data access from the UI goes through the semantic query API.
 - Configuration objects are validated by the Zod schemas in `packages/schemas`. No parallel validation elsewhere.
 - AI output is configuration, validated by those same schemas, and never published without an approval step.
-- Modules extend through the manifest contract. No module imports another module.
+- Modules extend through the manifest contract. No module imports another module. Cross-module needs go through `EventBus` events from `@tessera/core`, published inside the producer's transaction.
+- Every permission check uses `PermissionRegistry.require(ctx, key)` with a key registered at startup; every state change writes an audit row through `AuditWriter` in the same transaction.
 - Every store is used through its repository or dialect interface, never through a direct client in feature code.
 
 ## Working on a task

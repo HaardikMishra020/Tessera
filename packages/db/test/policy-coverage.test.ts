@@ -14,7 +14,11 @@ const PLATFORM_TABLES = new Set([
   'schema_migrations',
 ]);
 /** Platform tables keyed by tenant_id that hold no tenant data and are read by the platform itself, so no policy. */
-const KEYED_BY_TENANT_BUT_PLATFORM_LEVEL = new Set(['tenant_routing']);
+const KEYED_BY_TENANT_BUT_PLATFORM_LEVEL = new Set([
+  'tenant_routing',
+  // Drained for every tenant by the worker in one pass; payloads carry ids only (migration 0002 header).
+  'event_outbox',
+]);
 
 let tdb: TestDatabase;
 beforeAll(async () => {

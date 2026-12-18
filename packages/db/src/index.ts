@@ -12,4 +12,6 @@ export type { TenantScopeContext, TenantTransaction } from './tenant-scope';
 export { resolveTenantRoute } from './routing';
 export type { TenantRoute } from './routing';
 export { migrate, ensureApplicationRole, MIGRATIONS_DIR } from './migrate';
+export { PgAuditWriter } from './audit-writer';
+export { PgOutboxAppender, PgOutboxDrainer, PgOutboxStore } from './outbox-store';
 export * as schema from './schema';

@@ -13,6 +13,7 @@
     "seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts"
   },
   "dependencies": {
+    "@tessera/core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.3.0"
   },

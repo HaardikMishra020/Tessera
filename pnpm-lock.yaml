@@ -111,6 +111,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@tessera/core':
+        specifier: workspace:*
+        version: link:../core
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(postgres@4.3.0)

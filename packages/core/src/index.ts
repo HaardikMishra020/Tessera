@@ -1,5 +1,10 @@
 /**
- * @tessera/core
- * Populated by later tasks of Spec 01. See docs/specs/01-metadata-core.md.
+ * @tessera/core: tenant context, permissions, domain errors, audit and domain events.
+ * Depends on nothing else in the repository. Postgres implementations of AuditWriter and
+ * OutboxStore live in @tessera/db.
  */
-export const PACKAGE_NAME = '@tessera/core' as const;
+export * from './errors';
+export * from './tenant-context';
+export * from './permissions';
+export * from './audit';
+export * from './events';
