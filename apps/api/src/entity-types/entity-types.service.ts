@@ -13,6 +13,7 @@ import {
   tenantScope,
   type DatabaseHandle,
   type EntityTypeRow,
+  type TenantTransaction,
 } from '@tessera/db';
 import { createEvent } from '@tessera/core';
 import {
@@ -73,27 +74,43 @@ export class EntityTypesService {
   async create(ctx: TenantContext, body: unknown): Promise<EntityTypeRow> {
     this.registry.require(ctx, 'entity_types.manage');
     const definition = this.parseDefinition(this.expandArchetype(body));
-    return tenantScope(this.database.db, ctx, async (tx) => {
-      const repo = new EntityTypeRepository(tx, ctx.tenantId);
-      if (await repo.byKey(definition.key))
-        throw new ConflictError(`Entity type ${definition.key} already exists`);
-      await this.checkReferences(repo, definition);
-      const row = await repo.insert(definition);
-      await new PgAuditWriter(tx).write(ctx, {
-        action: 'entity_types.create',
-        targetType: 'entity_type',
-        targetId: row.id,
-        after: definition,
-      });
-      await new PgOutboxAppender(tx).append(
-        createEvent(ctx, 'entity_types.changed', {
-          entityTypeId: row.id,
-          key: row.key,
-          version: row.version,
-        }),
-      );
-      return row;
+    return tenantScope(this.database.db, ctx, (tx) => this.insertIn(tx, ctx, definition));
+  }
+
+  /**
+   * Creates an entity type inside the caller's transaction, with the checks, audit row and event
+   * of `create`: for the approval of an AI proposal, which creates several objects in one
+   * transaction (Spec 06, R6.16).
+   */
+  async createIn(tx: TenantTransaction, ctx: TenantContext, body: unknown): Promise<EntityTypeRow> {
+    this.registry.require(ctx, 'entity_types.manage');
+    return this.insertIn(tx, ctx, this.parseDefinition(this.expandArchetype(body)));
+  }
+
+  private async insertIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    definition: EntityType,
+  ): Promise<EntityTypeRow> {
+    const repo = new EntityTypeRepository(tx, ctx.tenantId);
+    if (await repo.byKey(definition.key))
+      throw new ConflictError(`Entity type ${definition.key} already exists`);
+    await this.checkReferences(repo, definition);
+    const row = await repo.insert(definition);
+    await new PgAuditWriter(tx).write(ctx, {
+      action: 'entity_types.create',
+      targetType: 'entity_type',
+      targetId: row.id,
+      after: definition,
     });
+    await new PgOutboxAppender(tx).append(
+      createEvent(ctx, 'entity_types.changed', {
+        entityTypeId: row.id,
+        key: row.key,
+        version: row.version,
+      }),
+    );
+    return row;
   }
 
   async update(
@@ -103,37 +120,64 @@ export class EntityTypesService {
     expectedVersion: number,
   ): Promise<EntityTypeRow> {
     this.registry.require(ctx, 'entity_types.manage');
+    const definition = this.parseUpdate(key, body);
+    return tenantScope(this.database.db, ctx, (tx) =>
+      this.replaceIn(tx, ctx, key, definition, expectedVersion),
+    );
+  }
+
+  /** `update` inside the caller's transaction (see `createIn`). */
+  async updateIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    key: string,
+    body: unknown,
+    expectedVersion: number,
+  ): Promise<EntityTypeRow> {
+    this.registry.require(ctx, 'entity_types.manage');
+    return this.replaceIn(tx, ctx, key, this.parseUpdate(key, body), expectedVersion);
+  }
+
+  private parseUpdate(key: string, body: unknown): EntityType {
     const definition = this.parseDefinition(body);
     if (definition.key !== key)
       throw new ValidationError('The key of an entity type cannot change', [
         { path: 'key', message: `expected ${key}` },
       ]);
-    return tenantScope(this.database.db, ctx, async (tx) => {
-      const repo = new EntityTypeRepository(tx, ctx.tenantId);
-      const current = await repo.byKey(key);
-      if (!current) throw new NotFoundError('Entity type', key);
-      await this.checkReferences(repo, definition);
-      const row = await repo.update(current.id, expectedVersion, definition);
-      if (!row)
-        throw new ConflictError(`Entity type ${key} was changed by someone else`, {
-          currentVersion: current.version,
-        });
-      await new PgAuditWriter(tx).write(ctx, {
-        action: 'entity_types.update',
-        targetType: 'entity_type',
-        targetId: row.id,
-        before: current.definition,
-        after: definition,
+    return definition;
+  }
+
+  private async replaceIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    key: string,
+    definition: EntityType,
+    expectedVersion: number,
+  ): Promise<EntityTypeRow> {
+    const repo = new EntityTypeRepository(tx, ctx.tenantId);
+    const current = await repo.byKey(key);
+    if (!current) throw new NotFoundError('Entity type', key);
+    await this.checkReferences(repo, definition);
+    const row = await repo.update(current.id, expectedVersion, definition);
+    if (!row)
+      throw new ConflictError(`Entity type ${key} was changed by someone else`, {
+        currentVersion: current.version,
       });
-      await new PgOutboxAppender(tx).append(
-        createEvent(ctx, 'entity_types.changed', {
-          entityTypeId: row.id,
-          key: row.key,
-          version: row.version,
-        }),
-      );
-      return row;
+    await new PgAuditWriter(tx).write(ctx, {
+      action: 'entity_types.update',
+      targetType: 'entity_type',
+      targetId: row.id,
+      before: current.definition,
+      after: definition,
     });
+    await new PgOutboxAppender(tx).append(
+      createEvent(ctx, 'entity_types.changed', {
+        entityTypeId: row.id,
+        key: row.key,
+        version: row.version,
+      }),
+    );
+    return row;
   }
 
   async archive(ctx: TenantContext, key: string): Promise<void> {

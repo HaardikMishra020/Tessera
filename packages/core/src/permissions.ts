@@ -107,6 +107,11 @@ export const CORE_PERMISSIONS: readonly PermissionDefinition[] = [
     description: 'Ask the assistant to propose configuration for review',
     owner: 'core',
   },
+  {
+    key: 'ai.approve',
+    description: "Review, edit, approve or reject the assistant's proposals",
+    owner: 'core',
+  },
 ];
 
 /** Seeded system roles (Spec 01, R1.12). Tenant Admin receives every registered permission at seed time. */

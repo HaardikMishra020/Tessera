@@ -3,6 +3,7 @@ import {
   ConflictError,
   createEvent,
   ForbiddenError,
+  InvariantError,
   NotFoundError,
   ValidationError,
   type ModuleManifest,
@@ -66,7 +67,15 @@ export interface ConfigVersionView {
   state: ConfigVersionState;
   document: ConfigObject;
   sourceVersion: number | null;
-  author: { type: ConfigObjectVersionRow['actorType']; id: string | null };
+  /**
+   * Who wrote the version. For an AI version (`type` 'ai'), `id` is the user who approved the
+   * proposal and `generationId` the proposal it came from (Spec 06, R6.16); otherwise null.
+   */
+  author: {
+    type: ConfigObjectVersionRow['actorType'];
+    id: string | null;
+    generationId: string | null;
+  };
   createdAt: string;
 }
 
@@ -114,7 +123,7 @@ function versionView(row: ConfigObjectVersionRow): ConfigVersionView {
     state: row.state,
     document: row.document,
     sourceVersion: row.sourceVersion,
-    author: { type: row.actorType, id: row.actorId },
+    author: { type: row.actorType, id: row.actorId, generationId: row.generationId },
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -242,48 +251,83 @@ export class ConfigService {
   ): Promise<ConfigObjectView> {
     this.registry.require(ctx, 'pages.edit');
     const document = this.validate(kind, key, body);
-    return tenantScope(this.database.db, ctx, async (tx) => {
-      refuseHiddenWidgetTypes(document, await tenantContributions(tx, ctx.tenantId, this.modules));
-      const repo = new ConfigObjectRepository(tx, ctx.tenantId);
-      const current = await repo.byKey(kind, key);
-      const currentVersion = current?.draftVersion ?? 0;
-      if (expectedVersion !== null && expectedVersion !== currentVersion)
-        throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
-          currentVersion,
-        });
-      const name = nameOf(document);
-      const row = current
-        ? await repo.updateDraft(current.id, current.draftVersion, { name, draft: document })
-        : await repo.insert({ kind, key, name, draft: document });
-      if (!row)
-        throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
-          currentVersion,
-        });
-      await repo.appendVersion({
-        objectId: row.id,
-        version: row.draftVersion,
-        state: 'draft',
-        document,
-        actorType: ctx.actorType,
-        actorId: ctx.actorId,
+    return tenantScope(this.database.db, ctx, (tx) =>
+      this.writeDraft(tx, ctx, kind, key, document, expectedVersion, null),
+    );
+  }
+
+  /**
+   * `save` inside the caller's transaction, with the same checks, history row, audit row and
+   * event: for the approval of an AI proposal, which creates several objects in one transaction
+   * (Spec 06, R6.16). The context is the AI actor acting for the approver; `generationId` names
+   * the proposal on the version row. It writes the draft only; publishing stays a human step.
+   */
+  async saveDraftIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+    body: unknown,
+    expectedVersion: number | null,
+    generationId: string,
+  ): Promise<ConfigObjectView> {
+    this.registry.require(ctx, 'pages.edit');
+    if (ctx.actorType !== 'ai' || ctx.actorId === null)
+      throw new InvariantError('A proposal draft is written by an AI actor with its approver');
+    const document = this.validate(kind, key, body);
+    return this.writeDraft(tx, ctx, kind, key, document, expectedVersion, generationId);
+  }
+
+  private async writeDraft(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    kind: ConfigObjectKind,
+    key: string,
+    document: ConfigObject,
+    expectedVersion: number | null,
+    generationId: string | null,
+  ): Promise<ConfigObjectView> {
+    refuseHiddenWidgetTypes(document, await tenantContributions(tx, ctx.tenantId, this.modules));
+    const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+    const current = await repo.byKey(kind, key);
+    const currentVersion = current?.draftVersion ?? 0;
+    if (expectedVersion !== null && expectedVersion !== currentVersion)
+      throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
+        currentVersion,
       });
-      await new PgAuditWriter(tx).write(ctx, {
-        action: 'config.save',
-        targetType: 'config_object',
-        targetId: row.id,
-        before: current?.draft ?? null,
-        after: document,
+    const name = nameOf(document);
+    const row = current
+      ? await repo.updateDraft(current.id, current.draftVersion, { name, draft: document })
+      : await repo.insert({ kind, key, name, draft: document });
+    if (!row)
+      throw new ConflictError(`${this.label(kind)} ${key} was changed by someone else`, {
+        currentVersion,
       });
-      await new PgOutboxAppender(tx).append(
-        createEvent(ctx, 'config.changed', {
-          objectId: row.id,
-          kind,
-          key,
-          draftVersion: row.draftVersion,
-        }),
-      );
-      return { ...summary(row), state: 'draft', version: row.draftVersion, document };
+    await repo.appendVersion({
+      objectId: row.id,
+      version: row.draftVersion,
+      state: 'draft',
+      document,
+      actorType: ctx.actorType,
+      actorId: ctx.actorId,
+      generationId,
     });
+    await new PgAuditWriter(tx).write(ctx, {
+      action: 'config.save',
+      targetType: 'config_object',
+      targetId: row.id,
+      before: current?.draft ?? null,
+      after: document,
+    });
+    await new PgOutboxAppender(tx).append(
+      createEvent(ctx, 'config.changed', {
+        objectId: row.id,
+        kind,
+        key,
+        draftVersion: row.draftVersion,
+      }),
+    );
+    return { ...summary(row), state: 'draft', version: row.draftVersion, document };
   }
 
   /** Copies the draft into the published version. The draft is validated again so a stale one never goes live. */
@@ -292,7 +336,7 @@ export class ConfigService {
     kind: ConfigObjectKind,
     key: string,
   ): Promise<ConfigObjectView> {
-    this.registry.require(ctx, 'pages.publish');
+    this.requirePublisher(ctx);
     return tenantScope(this.database.db, ctx, async (tx) => {
       const repo = new ConfigObjectRepository(tx, ctx.tenantId);
       const current = await repo.byKey(kind, key);
@@ -328,7 +372,7 @@ export class ConfigService {
     key: string,
     body: unknown,
   ): Promise<ConfigObjectView> {
-    this.registry.require(ctx, 'pages.publish');
+    this.requirePublisher(ctx);
     const parsed = rollbackBodySchema.safeParse(body);
     if (!parsed.success)
       throw new ValidationError('Invalid rollback request', issuesOf(parsed.error));
@@ -592,6 +636,16 @@ export class ConfigService {
       },
     });
     return { ...menu, items: visible };
+  }
+
+  /** `pages.publish`, and never an AI actor: AI output is published only by a person (R6.16). */
+  private requirePublisher(ctx: TenantContext): void {
+    if (ctx.actorType === 'ai')
+      throw new ForbiddenError('Configuration is never published by AI', {
+        permission: 'pages.publish',
+        tenantId: ctx.tenantId,
+      });
+    this.registry.require(ctx, 'pages.publish');
   }
 
   private canPreview(ctx: TenantContext): boolean {

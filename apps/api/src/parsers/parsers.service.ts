@@ -189,6 +189,29 @@ export class ParsersService {
     });
   }
 
+  /**
+   * Saves a mapping parser for a source inside the caller's transaction, with the validation,
+   * version bump, audit row and event of `saveBySource`: for the approval of an AI mapping proposal,
+   * which writes in one transaction with its other objects (Spec 06, R6.16, R6.18). No preview is
+   * computed: the approver saw it on the proposal. Records change only on a replay or the next run.
+   */
+  async saveMappingIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    sourceId: string,
+    body: unknown,
+  ): Promise<ParserView> {
+    this.registry.require(ctx, 'sources.manage');
+    if (isAiBody(body))
+      throw new ValidationError('Only a mapping parser is saved this way', [
+        { path: 'kind', message: 'expected a mapping parser' },
+      ]);
+    const source = await this.sourceOrThrow(tx, ctx, sourceId);
+    const type = await this.targetTypeOf(tx, ctx, source, body);
+    const definition = this.validate(type, body);
+    return (await this.saveFor(tx, ctx, source, type, definition, null)).parser;
+  }
+
   /** Map and validate without saving (R1.23). `runId` picks a run; default is the latest with raw records. */
   preview(
     ctx: TenantContext,

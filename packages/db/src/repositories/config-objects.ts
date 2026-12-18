@@ -32,7 +32,10 @@ export interface ConfigObjectVersionRow {
   /** For a rollback: the version whose document was restored. */
   sourceVersion: number | null;
   actorType: ActorType;
+  /** The acting user; for an AI version (`actorType` 'ai'), the user who approved the proposal. */
   actorId: string | null;
+  /** The AI proposal an approval created this version from (migration 0015); null otherwise. */
+  generationId: string | null;
   createdAt: Date;
 }
 
@@ -64,6 +67,7 @@ function toVersionRow(r: typeof configObjectVersions.$inferSelect): ConfigObject
     sourceVersion: r.sourceVersion,
     actorType: r.actorType,
     actorId: r.actorId,
+    generationId: r.generationId,
     createdAt: r.createdAt,
   };
 }
@@ -182,6 +186,8 @@ export class ConfigObjectRepository {
     sourceVersion?: number;
     actorType: ActorType;
     actorId: string | null;
+    /** Only for an AI actor: the proposal the version comes from. */
+    generationId?: string | null;
   }): Promise<ConfigObjectVersionRow> {
     const [row] = await this.tx
       .insert(configObjectVersions)
@@ -194,6 +200,7 @@ export class ConfigObjectRepository {
         sourceVersion: input.sourceVersion ?? null,
         actorType: input.actorType,
         actorId: input.actorId,
+        generationId: input.generationId ?? null,
       })
       .returning();
     if (!row) throw new Error('insert returned no row');
