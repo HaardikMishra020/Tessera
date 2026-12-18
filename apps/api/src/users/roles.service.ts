@@ -12,6 +12,7 @@ import { PgAuditWriter, RoleRepository, tenantScope, type DatabaseHandle } from 
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
 import { DATABASE } from '../database/database.module';
+import { ModulesService } from '../tenant-modules/modules.service';
 
 const roleName = z
   .string()
@@ -65,23 +66,23 @@ export class RolesService {
   constructor(
     @Inject(DATABASE) private readonly database: DatabaseHandle,
     @Inject(AuthService) auth: AuthService,
+    @Inject(ModulesService) private readonly modules: ModulesService,
   ) {
     this.registry = auth.registry;
   }
 
   /**
    * The permissions a role in this tenant may carry: the one place that decides it, for the listing
-   * and for validation alike. Per-tenant module enablement (T6.1) filters here, taking the tenant
-   * as a parameter; both callers already hold the TenantContext.
+   * and for validation alike. Permissions of modules the tenant has not enabled are left out (R6.2).
    */
-  grantablePermissions(): PermissionDefinition[] {
-    return this.registry.list();
+  grantablePermissions(ctx: TenantContext): Promise<PermissionDefinition[]> {
+    return this.modules.permissionsForTenant(ctx);
   }
 
-  listPermissions(ctx: TenantContext): PermissionGroup[] {
+  async listPermissions(ctx: TenantContext): Promise<PermissionGroup[]> {
     this.registry.require(ctx, 'roles.manage');
     const groups = new Map<string, PermissionView[]>();
-    for (const p of this.grantablePermissions()) {
+    for (const p of await this.grantablePermissions(ctx)) {
       const list = groups.get(p.owner) ?? [];
       list.push({ key: p.key, description: p.description });
       groups.set(p.owner, list);
@@ -99,7 +100,8 @@ export class RolesService {
     this.registry.require(ctx, 'roles.manage');
     const parsed = createRoleSchema.safeParse(body);
     if (!parsed.success) throw new ValidationError('Invalid role', issuesOf(parsed.error));
-    const permissions = this.checkPermissions(ctx, parsed.data.permissions, []);
+    const grantable = await this.grantableKeys(ctx);
+    const permissions = this.checkPermissions(ctx, grantable, parsed.data.permissions, []);
     const name = parsed.data.name;
     return tenantScope(this.database.db, ctx, async (tx) => {
       const repo = new RoleRepository(tx, ctx.tenantId);
@@ -120,6 +122,7 @@ export class RolesService {
     if (!uuid.safeParse(id).success) throw new NotFoundError('Role', id);
     const parsed = updateRoleSchema.safeParse(body);
     if (!parsed.success) throw new ValidationError('Invalid role', issuesOf(parsed.error));
+    const grantable = await this.grantableKeys(ctx);
     return tenantScope(this.database.db, ctx, async (tx) => {
       const repo = new RoleRepository(tx, ctx.tenantId);
       const before = await repo.byId(id);
@@ -128,7 +131,7 @@ export class RolesService {
       const permissions =
         parsed.data.permissions === undefined
           ? undefined
-          : this.checkPermissions(ctx, parsed.data.permissions, before.permissions);
+          : this.checkPermissions(ctx, grantable, parsed.data.permissions, before.permissions);
       if (name !== undefined && (await repo.nameTaken(name, id))) throw this.nameConflict(name);
       const after = await repo.update(id, {
         ...(name === undefined ? {} : { name }),
@@ -166,11 +169,11 @@ export class RolesService {
    */
   private checkPermissions(
     ctx: TenantContext,
+    grantable: ReadonlySet<string>,
     requested: readonly string[],
     current: readonly string[],
   ): string[] {
     const unique = [...new Set(requested)].sort();
-    const grantable = new Set(this.grantablePermissions().map((p) => p.key));
     const unknown = unique.filter((k) => !grantable.has(k));
     if (unknown.length > 0) {
       throw new ValidationError(
@@ -190,6 +193,10 @@ export class RolesService {
       );
     }
     return unique;
+  }
+
+  private async grantableKeys(ctx: TenantContext): Promise<Set<string>> {
+    return new Set((await this.grantablePermissions(ctx)).map((p) => p.key));
   }
 
   private nameConflict(name: string): ConflictError {

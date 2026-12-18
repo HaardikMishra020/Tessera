@@ -32,6 +32,8 @@ export const manifest: PdfManifest = {
   key: 'connector_pdf',
   name: 'PDF connector',
   version: '0.1.0',
+  // Platform module: enabled for every tenant, never disabled (Spec 06, R6.1).
+  platform: true,
   connectors: [pdfConnector],
 };
 

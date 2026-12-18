@@ -10,7 +10,7 @@ export class RolesController {
 
   /** Registered permissions grouped by owner ('core' first, then module keys). */
   @Get('permissions')
-  listPermissions(@Ctx() ctx: TenantContext): PermissionGroup[] {
+  listPermissions(@Ctx() ctx: TenantContext): Promise<PermissionGroup[]> {
     return this.service.listPermissions(ctx);
   }
 
