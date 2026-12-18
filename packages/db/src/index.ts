@@ -62,6 +62,7 @@ export {
   type ConfigVersionState,
 } from './repositories/config-objects';
 export { TenantModuleRepository, type TenantModuleRow } from './repositories/tenant-modules';
+export { OnboardingRepository, type OnboardingState } from './repositories/onboarding';
 export {
   AiUsageRepository,
   PgAiUsageStore,

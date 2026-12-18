@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { displayNameSchema, isoCurrencySchema, keySchema } from './common';
+import { onboardingSettingsSchema } from './onboarding';
 
 /** A calendar date, `YYYY-MM-DD`, that exists. */
 const isoDateSchema = z
@@ -73,5 +74,7 @@ export const tenantSettingsSchema = z.looseObject({
    * converted into it; without one, money results are split by currency.
    */
   reportingCurrency: isoCurrencySchema.optional(),
+  /** Onboarding steps an administrator marked "not needed" (Spec 05, R5.2). */
+  onboarding: onboardingSettingsSchema.optional(),
 });
 export type TenantSettings = z.infer<typeof tenantSettingsSchema>;

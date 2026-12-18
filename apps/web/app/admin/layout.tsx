@@ -8,6 +8,7 @@ import { actingTenant, adminSession, hasPermission } from '@/lib/admin/session';
 
 /** Sections of the console and the permission that opens each (the platform administrator holds all). */
 const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
+  { href: '/admin/onboarding', label: 'Onboarding', permissions: ['users.manage'] },
   { href: '/admin/entity-types', label: 'Entity types', permissions: ['entity_types.manage'] },
   { href: '/admin/uploads', label: 'Uploads', permissions: ['records.upload', 'sources.manage'] },
   { href: '/admin/records', label: 'Records', permissions: ['semantic.query'] },

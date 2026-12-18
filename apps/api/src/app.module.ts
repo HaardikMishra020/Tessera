@@ -10,6 +10,7 @@ import { EntityTypesModule } from './entity-types/entity-types.module';
 import { HealthModule } from './health/health.module';
 import { ModuleRegistryModule } from './tenant-modules/module-registry.module';
 import { ModulesModule } from './tenant-modules/modules.module';
+import { OnboardingModule } from './onboarding/onboarding.module';
 import { ParsersModule } from './parsers/parsers.module';
 import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
@@ -49,6 +50,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     AuditModule,
     ModulesModule,
+    OnboardingModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

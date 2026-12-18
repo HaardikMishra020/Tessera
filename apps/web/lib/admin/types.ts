@@ -151,3 +151,33 @@ export interface AuditPage {
   limit: number;
   offset: number;
 }
+
+/** One step of `GET /onboarding` (Spec 05, section 5.2). */
+export interface OnboardingStepView {
+  key: string;
+  position: number;
+  title: string;
+  description: string;
+  status: 'todo' | 'done' | 'not_needed';
+  detail: string;
+  evidence: Record<string, number>;
+  href: string;
+  surface: 'admin' | 'portal';
+  optional: boolean;
+  notNeeded: { actorType: string; actorId: string | null; at: string } | null;
+}
+
+export interface OnboardingView {
+  tenant: { slug: string; name: string; status: 'active' | 'suspended' } | null;
+  steps: OnboardingStepView[];
+  completed: number;
+  total: number;
+}
+
+/** One row of `GET /platform/onboarding`. */
+export interface TenantOnboardingProgress {
+  tenantId: string;
+  slug: string;
+  completed: number;
+  total: number;
+}
