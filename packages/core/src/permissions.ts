@@ -90,6 +90,11 @@ export const CORE_PERMISSIONS: readonly PermissionDefinition[] = [
   { key: 'records.upload', description: 'Upload files into an entity type', owner: 'core' },
   { key: 'records.export', description: 'Export query results', owner: 'core' },
   {
+    key: 'records.review',
+    description: 'Approve, correct or reject candidate records held for review',
+    owner: 'core',
+  },
+  {
     key: 'sources.manage',
     description: 'Configure data sources, parsers and schedules',
     owner: 'core',
@@ -120,6 +125,7 @@ export const SYSTEM_ROLE_PERMISSIONS: Readonly<Record<'Viewer' | 'Editor', reado
     'semantic.manage',
     'records.upload',
     'records.export',
+    'records.review',
   ],
 };
 

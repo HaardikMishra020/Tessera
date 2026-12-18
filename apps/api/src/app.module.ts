@@ -15,6 +15,7 @@ import { OnboardingModule } from './onboarding/onboarding.module';
 import { ParsersModule } from './parsers/parsers.module';
 import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
+import { ReviewModule } from './review/review.module';
 import { QueryCacheModule } from './semantic/query-cache';
 import { SemanticModule } from './semantic/semantic.module';
 import { ConnectorsModule } from './sources/connectors.module';
@@ -43,6 +44,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     EntityTypesModule,
     RecordsModule,
+    ReviewModule,
     UploadsModule,
     ParsersModule,
     SourcesModule,

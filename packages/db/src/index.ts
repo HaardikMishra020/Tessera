@@ -78,6 +78,15 @@ export {
   type AiGenerationStatus,
 } from './repositories/ai-generations';
 export {
+  ReviewItemRepository,
+  type PendingReviewCount,
+  type ReviewItemFilter,
+  type ReviewItemListRow,
+  type ReviewItemQueueInput,
+  type ReviewItemRow,
+  type ReviewStatus,
+} from './repositories/review-items';
+export {
   readCurrencySettings,
   TenantSettingsRepository,
   type CurrencySettings,

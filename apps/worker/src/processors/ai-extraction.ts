@@ -3,6 +3,7 @@ import {
   IngestionRepository,
   PgOutboxAppender,
   PgRecordStore,
+  ReviewItemRepository,
   type ParserRow,
   type RawRecordRow,
   type TenantTransaction,
@@ -131,8 +132,10 @@ export interface AiParseResult {
   rejected: number;
   queued: number;
   held: HeldCandidate[];
+  /** Review items created by this parse; a replay that holds the same candidates creates none. */
+  reviewItemsCreated: number;
   writtenEntityTypeIds: string[];
-  /** Merged into the run's metadata: extractions made now, held candidates and a summary. */
+  /** Merged into the run's metadata: extractions made now, the held count and a summary. */
   metadata: Record<string, unknown>;
 }
 
@@ -140,7 +143,8 @@ export interface AiParseResult {
  * The AI parser's parse step inside the caller's tenant transaction (R3.14 to R3.18): resolve an
  * extraction per raw record (from `prepared`, from an earlier run with the same parser version, or
  * from the gateway), write the accepted candidates through the shared pipeline with confidence and
- * lineage, hold the rest for review, and announce `records.written` like a mapping parse.
+ * lineage, queue the rest as review items (T3.4, R3.19), and announce `records.written` like a
+ * mapping parse and `review.item_queued` per new item, all in the caller's transaction.
  */
 export async function parseWithAi(
   tx: TenantTransaction,
@@ -201,6 +205,23 @@ export async function parseWithAi(
       }),
     );
 
+  // Held candidates become review items in the same transaction as the written records. A replay
+  // with the same parser version holds the same candidates; the unique key skips those.
+  const queuedItems = await new ReviewItemRepository(tx, ctx.tenantId).queue(
+    report.held.map((held) => ({ sourceId: input.sourceId, runId: input.runId, held })),
+  );
+  for (const item of queuedItems)
+    await outbox.append(
+      createEvent(ctx, 'review.item_queued', {
+        reviewItemId: item.id,
+        sourceId: item.sourceId,
+        entityTypeId: item.entityTypeId,
+        rawRecordId: item.rawRecordId,
+        reason: item.reason,
+        runId: input.runId,
+      }),
+    );
+
   const fresh = [...ready].filter(([, p]) => !p.reused);
   const reused = ready.size - fresh.length;
   const last = fresh.at(-1)?.[1].extraction;
@@ -210,10 +231,11 @@ export async function parseWithAi(
     rejected: 0,
     queued: report.queued,
     held: report.held,
+    reviewItemsCreated: queuedItems.length,
     writtenEntityTypeIds,
     metadata: {
       queued: report.queued,
-      heldCandidates: report.held,
+      reviewItemsCreated: queuedItems.length,
       aiExtractions: Object.fromEntries(fresh.map(([id, p]) => [id, p.extraction])),
       ai: {
         provider: last?.provider ?? deps?.gateway.provider ?? null,

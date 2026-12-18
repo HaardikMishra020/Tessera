@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { Gateway, type ModelProvider, type ProviderRequest } from '@tessera/ai';
 import { fakeFixture, fakeGateway } from '@tessera/ai/testing';
 import { MemoryObjectStorage } from '@tessera/connector-sdk';
 import { InMemoryAiUsageStore, systemContext, type AiGateway } from '@tessera/core';
@@ -8,7 +9,8 @@ import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing'
 import {
   extractionInstruction,
   writeCandidates,
-  type HeldCandidate,
+  type CandidateError,
+  type Evidence,
   type StoredAiExtraction,
 } from '@tessera/parser-sdk';
 import { aiParserSchema, ARCHETYPES, MANUAL_SCHEDULE, type AiParserInput } from '@tessera/schemas';
@@ -154,7 +156,7 @@ async function runRow(runId: string) {
       error: string | null;
       metadata: {
         queued?: number;
-        heldCandidates?: HeldCandidate[];
+        reviewItemsCreated?: number;
         aiExtractions?: Record<string, StoredAiExtraction>;
         ai?: { calls: number; reused: number; provider: string; candidates: number };
       };
@@ -162,6 +164,41 @@ async function runRow(runId: string) {
   >`SELECT status, written, merged, rejected, error, metadata FROM connector_runs WHERE id = ${runId}`;
   if (!row) throw new Error(`run ${runId} missing`);
   return row;
+}
+
+interface ReviewItem {
+  id: string;
+  run_id: string | null;
+  source_id: string;
+  raw_record_id: string;
+  candidate_index: number;
+  entity_type_id: string;
+  parser_id: string | null;
+  parser_version: number;
+  values: Record<string, unknown>;
+  confidence: number;
+  evidence: Evidence[];
+  page: number | null;
+  reason: string;
+  reason_text: string;
+  errors: CandidateError[];
+  status: string;
+}
+
+/** The review items queued for these raw records (T3.4), in extraction order. */
+async function reviewItemsOf(rawIds: readonly string[]): Promise<ReviewItem[]> {
+  if (rawIds.length === 0) return [];
+  return tdb.admin<ReviewItem[]>`
+    SELECT id, run_id, source_id, raw_record_id, candidate_index, entity_type_id, parser_id,
+           parser_version, "values", confidence, evidence, page, reason, reason_text, errors, status
+    FROM review_items WHERE raw_record_id IN ${tdb.admin(rawIds)}
+    ORDER BY parser_version, raw_record_id, candidate_index`;
+}
+
+async function queuedEvents(): Promise<number> {
+  const [row] = await tdb.admin<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM event_outbox WHERE type = 'review.item_queued'`;
+  return row?.n ?? 0;
 }
 
 async function recordsOf(sourceRawIds: readonly string[]) {
@@ -289,24 +326,33 @@ describe('AI extraction parser (T3.3)', () => {
 
     const run = await runRow(scannedUpload.runId);
     expect(run.metadata.queued).toBe(1);
-    const [held] = run.metadata.heldCandidates ?? [];
+    expect(run.metadata.reviewItemsCreated).toBe(1);
+    // T3.4: the held candidate is a review item, queued in the parse's own transaction.
+    const items = await reviewItemsOf(scannedUpload.rawIds);
+    expect(items).toHaveLength(1);
+    const [held] = items;
     expect(held).toMatchObject({
-      rawRecordId: scannedUpload.rawIds[0],
-      index: 3,
-      entityTypeId: targetTypeId,
-      parserVersion: 1,
-      confidence: 0.55,
+      run_id: scannedUpload.runId,
+      source_id: scannedSourceId,
+      raw_record_id: scannedUpload.rawIds[0],
+      candidate_index: 3,
+      entity_type_id: targetTypeId,
+      parser_version: 1,
       page: 1,
       reason: 'below_threshold',
       errors: [],
+      status: 'pending',
     });
+    expect(held?.confidence).toBeCloseTo(0.55, 6);
+    expect(held?.parser_id).not.toBeNull();
     expect(held?.values).toMatchObject({ reference: 'ST-904' });
     expect(held?.evidence.find((e) => e.field === 'amount')?.page).toBe(1);
-    expect(held?.reasonText).toMatch(/below the parser's threshold of 0\.8/);
+    expect(held?.reason_text).toMatch(/below the parser's threshold of 0\.8/);
   });
 
   it('replays with the same parser version without calling the model again (R3.18)', async () => {
     const before = demo.provider.requests.length;
+    const eventsBefore = await queuedEvents();
     const replayId = await replayRun(scannedSourceId, scannedUpload.runId);
     const result = await runJob(
       { tenantId, runId: replayId, sourceRunId: scannedUpload.runId },
@@ -317,7 +363,13 @@ describe('AI extraction parser (T3.3)', () => {
     const run = await runRow(replayId);
     expect(run.metadata.ai).toMatchObject({ calls: 0, reused: 1 });
     expect(run.metadata.aiExtractions).toEqual({});
-    expect(run.metadata.heldCandidates).toHaveLength(1);
+    // The same candidate is held again, but the pending item is not duplicated (T3.4).
+    expect(run.metadata.queued).toBe(1);
+    expect(run.metadata.reviewItemsCreated).toBe(0);
+    const items = await reviewItemsOf(scannedUpload.rawIds);
+    expect(items).toHaveLength(1);
+    expect(items[0]?.run_id).toBe(scannedUpload.runId);
+    expect(await queuedEvents()).toBe(eventsBefore);
   });
 
   it('a new parser version calls the model again and applies its threshold', async () => {
@@ -376,9 +428,11 @@ describe('AI extraction parser (T3.3)', () => {
     const up = await upload(sourceId, [{ name: 'unknown.pdf', bytes }]);
     const result = await runJob({ tenantId, runId: up.runId }, depsWith(gateway.gateway));
     expect(result).toMatchObject({ created: 0, queued: 1, rejected: 0 });
-    const run = await runRow(up.runId);
-    expect(run.metadata.heldCandidates?.[0]).toMatchObject({
+    const [item] = await reviewItemsOf(up.rawIds);
+    expect(item).toMatchObject({
       reason: 'invalid',
+      status: 'pending',
+      values: { reference: 'ST-7001', counterparty: 'Nobody Plc' },
       errors: [{ field: 'counterparty', message: 'no party record with natural key "Nobody Plc"' }],
     });
     const [rejected] = await tdb.admin<
@@ -386,6 +440,49 @@ describe('AI extraction parser (T3.3)', () => {
     >`SELECT count(*)::int AS n FROM rejected_records WHERE raw_record_id = ${up.rawIds[0] ?? ''}`;
     expect(rejected?.n).toBe(0);
     expect(await healthOf(sourceId)).toBe('healthy');
+  });
+
+  it('queues every candidate of a scanned document under a text-only provider (R3.8b)', async () => {
+    // A provider without native PDF input gets page-marked text; the scanned page has none, so
+    // the gateway reports it unreadable and every candidate of the document waits for review.
+    const recorded = JSON.parse(
+      readFileSync(
+        resolve(ROOT, 'packages/ai/fixtures/demo-statement-2026-09-scanned.json'),
+        'utf8',
+      ),
+    ) as { responses: { output: unknown }[] };
+    const requests: ProviderRequest[] = [];
+    const textOnly: ModelProvider = {
+      name: 'fake',
+      model: 'text-only',
+      capabilities: { nativePdf: false, strictSchema: true, vision: false },
+      async complete(request) {
+        requests.push(request);
+        return {
+          kind: 'output',
+          text: JSON.stringify(recorded.responses[0]?.output),
+          model: 'text-only',
+          stopReason: 'end_turn',
+          usage: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        };
+      },
+    };
+    const gateway = new Gateway({ provider: textOnly, store: new InMemoryAiUsageStore() });
+    const sourceId = await newSource();
+    const up = await upload(sourceId, [
+      { name: 'statement-2026-09-scanned.pdf', bytes: pdf('statement-2026-09-scanned.pdf') },
+    ]);
+    const result = await runJob({ tenantId, runId: up.runId }, depsWith(gateway));
+    expect(requests[0]?.document?.kind).toBe('text');
+    expect(result).toMatchObject({ created: 0, queued: 6 });
+    const items = await reviewItemsOf(up.rawIds);
+    expect(items).toHaveLength(6);
+    expect(items.every((i) => i.reason === 'unreadable_pages' && i.status === 'pending')).toBe(
+      true,
+    );
+    expect(items[0]?.reason_text).toMatch(/this AI provider cannot read scanned pages/);
+    expect(items.map((i) => i.candidate_index)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect((await runRow(up.runId)).metadata).toMatchObject({ queued: 6, reviewItemsCreated: 6 });
   });
 
   it('fails the run with a readable reason when the model refuses, writing nothing', async () => {
@@ -418,6 +515,7 @@ describe('AI extraction parser (T3.3)', () => {
     expect(run.status).toBe('failed');
     expect(run.error).toMatch(/^refused\.pdf: The AI model declined/);
     expect(await recordsOf(up.rawIds)).toHaveLength(0);
+    expect(await reviewItemsOf(up.rawIds)).toEqual([]);
     expect(await healthOf(sourceId)).toBe('failing');
   });
 

@@ -8,6 +8,7 @@ import {
 } from '@tessera/schemas';
 import { DEFAULT_LOCALE, type NormaliseLocale } from './normalise';
 import {
+  prepareCandidate,
   writeCandidates,
   type CandidateError,
   type CandidateRecord,
@@ -146,9 +147,8 @@ export interface AiCandidate extends CandidateRecord {
 export type HoldReason = 'below_threshold' | 'unreadable_pages' | 'invalid';
 
 /**
- * A candidate that did not reach the record store and waits for review (R3.16, R3.8b). This is
- * the shape the review queue (T3.4) takes over; until then it is kept in the run's metadata under
- * `heldCandidates`.
+ * A candidate that did not reach the record store and waits for review (R3.16, R3.8b). The
+ * worker queues each one as a review item (`review_items`, T3.4).
  */
 export interface HeldCandidate {
   rawRecordId: string;
@@ -349,4 +349,54 @@ export async function writeAiCandidates(
     accepted,
     held,
   };
+}
+
+/** A held candidate a reviewer approved, with the values to write (Spec 03, R3.21). */
+export interface ReviewedCandidate {
+  entityTypeId: string;
+  rawRecordId: string;
+  parserId: string | null;
+  /** Field values in the shape the model gives them (or a reviewer's correction of them). */
+  values: Record<string, unknown>;
+  confidence: number;
+}
+
+export type ReviewedWriteResult =
+  | {
+      ok: true;
+      recordId: string;
+      /** False when the values merged into an existing record with the same natural key. */
+      created: boolean;
+      /** The normalised values that were written. */
+      data: Record<string, unknown>;
+    }
+  | { ok: false; errors: CandidateError[] };
+
+/**
+ * Write one approved candidate through the shared pipeline (validate, normalise, resolve
+ * references, deduplicate by natural key) with its confidence and lineage to the raw record. A
+ * candidate that fails is not written anywhere (not to `rejected_records` either): the review item
+ * stays pending with the errors (R3.21).
+ */
+export async function writeReviewedCandidate(
+  candidate: ReviewedCandidate,
+  store: RecordStore,
+  locale: NormaliseLocale = DEFAULT_LOCALE,
+): Promise<ReviewedWriteResult> {
+  const result = await prepareCandidate(
+    {
+      entityTypeId: candidate.entityTypeId,
+      data: candidate.values,
+      confidence: candidate.confidence,
+      rawRecordId: candidate.rawRecordId,
+    },
+    store,
+    locale,
+  );
+  if (!result.ok) return { ok: false, errors: result.rejection.errors };
+  const { prepared } = result;
+  const counts = await store.upsert([prepared], candidate.parserId);
+  const recordId = await store.recordIdByNaturalKey(prepared.entityTypeId, prepared.naturalKeyHash);
+  if (!recordId) throw new Error('the approved record was not found after its write');
+  return { ok: true, recordId, created: counts.created > 0, data: prepared.data };
 }

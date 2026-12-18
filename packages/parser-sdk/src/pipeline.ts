@@ -206,6 +206,60 @@ async function resolveReferences(
   }
 }
 
+/** Caches one batch shares while it validates: entity types by id and reference targets by key. */
+interface PrepareCaches {
+  types: Map<string, EntityType | null>;
+  targets: Map<string, (EntityType & { id: string }) | null>;
+}
+
+function newCaches(): PrepareCaches {
+  return { types: new Map(), targets: new Map() };
+}
+
+/** The outcome of validating, normalising and resolving one candidate. */
+export type PrepareResult =
+  { ok: true; prepared: PreparedRecord } | { ok: false; rejection: RejectedCandidate };
+
+async function prepareWith(
+  candidate: CandidateRecord,
+  store: RecordStore,
+  locale: NormaliseLocale,
+  caches: PrepareCaches,
+): Promise<PrepareResult> {
+  const v = await validateAndNormalise(candidate, store, locale, caches.types);
+  if (v.kind === 'rejected')
+    return { ok: false, rejection: { candidate: v.candidate, errors: v.errors } };
+  if (v.errors.length === 0) await resolveReferences(v, store, caches.targets);
+  if (v.errors.length > 0) return { ok: false, rejection: { candidate, errors: v.errors } };
+  const hash = naturalKeyHash(candidate.entityTypeId, v.entityType.naturalKey, v.data);
+  const timeValue = v.entityType.timeField ? v.data[v.entityType.timeField] : undefined;
+  const validFrom = typeof timeValue === 'string' ? new Date(timeValue).toISOString() : null;
+  return {
+    ok: true,
+    prepared: {
+      entityTypeId: candidate.entityTypeId,
+      data: v.data,
+      naturalKeyHash: hash,
+      confidence: candidate.confidence,
+      rawRecordId: candidate.rawRecordId,
+      validFrom,
+    },
+  };
+}
+
+/**
+ * Validate, normalise and resolve the references of one candidate without writing it: the first
+ * half of the pipeline, for a caller that writes a single record itself (the review queue's
+ * approval, Spec 03 R3.21).
+ */
+export async function prepareCandidate(
+  candidate: CandidateRecord,
+  store: RecordStore,
+  locale: NormaliseLocale = DEFAULT_LOCALE,
+): Promise<PrepareResult> {
+  return prepareWith(candidate, store, locale, newCaches());
+}
+
 /**
  * The validate → normalise → deduplicate pipeline (R1.18 to R1.20). Rejections never stop the
  * batch; they are written to rejected_records with their errors and reported back.
@@ -216,8 +270,7 @@ export async function writeCandidates(
   options: WriteOptions = {},
 ): Promise<WriteReport> {
   const locale = options.locale ?? DEFAULT_LOCALE;
-  const typeCache = new Map<string, EntityType | null>();
-  const targetCache = new Map<string, (EntityType & { id: string }) | null>();
+  const caches = newCaches();
   const rejections: RejectedCandidate[] = [];
   const prepared: PreparedRecord[] = [];
   // Natural-key duplicates inside one batch merge in memory first, so one upsert statement never
@@ -225,34 +278,19 @@ export async function writeCandidates(
   const byHash = new Map<string, PreparedRecord>();
 
   for (const candidate of candidates) {
-    const v = await validateAndNormalise(candidate, store, locale, typeCache);
-    if (v.kind === 'rejected') {
-      rejections.push({ candidate: v.candidate, errors: v.errors });
+    const result = await prepareWith(candidate, store, locale, caches);
+    if (!result.ok) {
+      rejections.push(result.rejection);
       continue;
     }
-    if (v.errors.length === 0) await resolveReferences(v, store, targetCache);
-    if (v.errors.length > 0) {
-      rejections.push({ candidate, errors: v.errors });
-      continue;
-    }
-    const hash = naturalKeyHash(candidate.entityTypeId, v.entityType.naturalKey, v.data);
-    const timeValue = v.entityType.timeField ? v.data[v.entityType.timeField] : undefined;
-    const validFrom = typeof timeValue === 'string' ? new Date(timeValue).toISOString() : null;
-    const existing = byHash.get(hash);
+    const row = result.prepared;
+    const existing = byHash.get(row.naturalKeyHash);
     if (existing) {
-      existing.data = { ...existing.data, ...v.data };
-      existing.confidence = Math.min(existing.confidence, candidate.confidence);
+      existing.data = { ...existing.data, ...row.data };
+      existing.confidence = Math.min(existing.confidence, row.confidence);
       continue;
     }
-    const row: PreparedRecord = {
-      entityTypeId: candidate.entityTypeId,
-      data: v.data,
-      naturalKeyHash: hash,
-      confidence: candidate.confidence,
-      rawRecordId: candidate.rawRecordId,
-      validFrom,
-    };
-    byHash.set(hash, row);
+    byHash.set(row.naturalKeyHash, row);
     prepared.push(row);
   }
 
