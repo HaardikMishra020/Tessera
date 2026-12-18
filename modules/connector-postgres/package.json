@@ -1,0 +1,21 @@
+{
+  "name": "@tessera/connector-postgres",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tessera/connector-sdk": "workspace:*",
+    "@tessera/core": "workspace:*",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.3"
+  }
+}
