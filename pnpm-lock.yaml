@@ -159,7 +159,11 @@ importers:
 
   packages/parser-sdk: {}
 
-  packages/schemas: {}
+  packages/schemas:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/semantic:
     devDependencies:

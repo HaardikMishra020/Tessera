@@ -1,5 +1,12 @@
 /**
- * @tessera/schemas
- * Populated by later tasks of Spec 01. See docs/specs/01-metadata-core.md.
+ * @tessera/schemas: the one place every configuration object is validated (CLAUDE.md hard rule).
+ * JSON Schema copies are generated into json/ by `pnpm --filter @tessera/schemas json`.
  */
-export const PACKAGE_NAME = '@tessera/schemas' as const;
+export * from './common';
+export * from './field';
+export * from './entity-type';
+export * from './archetypes';
+export * from './semantic';
+export * from './mapping-parser';
+export * from './config-objects';
+export { SCHEMA_REGISTRY, type SchemaName } from './registry';

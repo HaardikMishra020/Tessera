@@ -1,3 +1,16 @@
 # @tessera/schemas
 
-Zod schemas for every configuration object (entity types, parsers, metrics, pages, widgets, menus, semantic queries). TypeScript types are inferred from these schemas; JSON Schema is generated from them for the AI pipeline. No runtime behaviour beyond validation.
+Zod schemas for every configuration object. This is the only place configuration is validated (CLAUDE.md hard rule); the API, the admin console, the AI gateway and the module loader all call these.
+
+| Schema                                                                              | Validates                                                                                    |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `fieldSchema`, `semanticFieldTypeSchema`                                            | A field of an entity type and the platform type catalogue                                    |
+| `entityTypeSchema`, `archetypeSchema`                                               | Tenant entity types; the four templates in `ARCHETYPES` (party, item, transaction, document) |
+| `mappingParserSchema`, `transformSchema`                                            | The declarative CSV mapping parser definition and its transform steps                        |
+| `metricSchema`, `dimensionSchema`, `relationSchema`                                 | Semantic layer definitions                                                                   |
+| `semanticQuerySchema`, `filterSchema`                                               | The request every widget sends                                                               |
+| `pageSchema`, `widgetSchema`, `menuSchema`, `filterSetSchema`, `configObjectSchema` | Configuration objects with draft and published versions                                      |
+
+`SCHEMA_REGISTRY` lists them by name. `pnpm --filter @tessera/schemas json` regenerates the JSON Schema copies in `json/` (used by generated admin forms); `json:check` fails when they are stale and runs as part of `pnpm lint`.
+
+Cross-object references (a metric's entity type, a dimension's field) are checked against the tenant's stored definitions by the services that persist them, not here: a schema validates one document.
