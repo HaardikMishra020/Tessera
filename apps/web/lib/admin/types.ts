@@ -113,7 +113,8 @@ export interface ConfigVersionView {
   state: 'draft' | 'published' | 'rolled_back';
   document: unknown;
   sourceVersion: number | null;
-  author: { type: string; id: string | null };
+  /** `generationId` names the assistant proposal an AI version came from (Spec 06, T6.5). */
+  author: { type: string; id: string | null; generationId?: string | null };
   createdAt: string;
 }
 

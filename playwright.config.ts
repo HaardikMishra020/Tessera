@@ -23,6 +23,8 @@ export default defineConfig({
       url: `http://localhost:${process.env['API_PORT'] ?? '4000'}/api/v1/health`,
       reuseExistingServer: !process.env['CI'],
       timeout: 120_000,
+      // The assistant suites answer from the recorded fixtures, never a real model (Spec 06).
+      env: { AI_PROVIDER: 'fake' },
     },
     {
       command: `pnpm --filter @tessera/web exec next dev --port ${WEB_PORT}`,
@@ -36,6 +38,7 @@ export default defineConfig({
       url: `http://localhost:${process.env['WORKER_PORT'] ?? '4001'}/healthz`,
       reuseExistingServer: !process.env['CI'],
       timeout: 120_000,
+      env: { AI_PROVIDER: 'fake' },
     },
   ],
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],

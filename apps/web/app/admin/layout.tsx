@@ -21,6 +21,8 @@ const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/users', label: 'Users and roles', permissions: ['users.manage', 'roles.manage'] },
   { href: '/admin/roles', label: 'Roles', permissions: ['roles.manage'] },
   { href: '/admin/modules', label: 'Modules', permissions: ['modules.manage'] },
+  { href: '/admin/assistant', label: 'Assistant', permissions: ['ai.generate'] },
+  { href: '/admin/approvals', label: 'Approvals', permissions: ['ai.approve', 'ai.generate'] },
   { href: '/admin/audit', label: 'Audit log', permissions: ['audit.view'] },
 ];
 

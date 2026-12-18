@@ -12,7 +12,7 @@ import { SourceSettings } from '@/components/admin/sources/source-settings';
 import sources from '@/components/admin/sources/sources.module.css';
 import { tenantGate } from '@/components/admin/tenant-gate';
 import { adminGet, adminGetOptional } from '@/lib/admin/api';
-import { adminSession } from '@/lib/admin/session';
+import { adminSession, hasPermission } from '@/lib/admin/session';
 import {
   formatTime,
   scheduleSummary,
@@ -141,6 +141,7 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
           entityTypes={entityTypes}
           hasSample={hasSample}
           sampleRunId={sampleRun?.id ?? null}
+          canSuggest={hasPermission(session, 'ai.generate')}
         >
           <SchemaOutline schema={jsonSchemaOf('mappingParser')} title="Mapping schema" />
         </SourceMappingEditor>

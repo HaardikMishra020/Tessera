@@ -1,0 +1,89 @@
+/* Assistant and approval queue (Spec 06, R6.9 to R6.18). */
+
+.muted {
+  color: var(--tessera-text-muted);
+  font-size: 0.875rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  border: 1px solid var(--tessera-border-strong);
+  background: var(--tessera-surface);
+}
+
+.badge[data-status='proposed'] {
+  background: var(--tessera-accent-soft);
+}
+
+.badge[data-status='invalid'],
+.badge[data-status='failed'] {
+  color: var(--tessera-warning-text);
+  background: var(--tessera-warning-bg);
+}
+
+.object {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface-raised);
+}
+
+.object h3 {
+  margin: 0 0 0.5rem;
+}
+
+.object[data-has-issues='true'] {
+  border-color: var(--tessera-warning-text);
+}
+
+.issues {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+  color: var(--tessera-warning-text);
+}
+
+.issueText {
+  color: var(--tessera-warning-text);
+}
+
+.preview {
+  margin: 1rem 0 0;
+}
+
+.preview figcaption {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.cellTitle {
+  font-size: 0.75rem;
+  color: var(--tessera-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.json {
+  max-height: 24rem;
+  overflow: auto;
+  font-size: 0.8125rem;
+}
+
+.actionsPanel {
+  margin: 1.5rem 0;
+}
+
+.links {
+  padding-left: 1.25rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
