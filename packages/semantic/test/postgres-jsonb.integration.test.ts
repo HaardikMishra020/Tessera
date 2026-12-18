@@ -4,8 +4,8 @@ import { compile, postgresJsonbDialect, type SemanticQuery } from '../src';
 import { ACTIVITY_TYPE_ID, model, PARTY_TYPE_ID } from './fixture';
 
 /**
- * Runs compiled SQL against a real Postgres with a `records` table in the exact physical shape
- * task T1.7 creates (R1.27). The table is temporary to this test; the migration arrives in T1.7.
+ * Runs compiled SQL against the migrated `records` table (R1.27). Rows are inserted as the
+ * superuser so the fixture can use fixed ids; the compiler itself never names tenants.
  */
 let tdb: TestDatabase;
 const TENANT = '33333333-3333-4333-8333-333333333333';
@@ -18,9 +18,9 @@ async function insert(
   data: Record<string, unknown>,
 ): Promise<void> {
   if (id) {
-    await tdb.admin`INSERT INTO records (id, tenant_id, entity_type_id, data) VALUES (${id}::uuid, ${TENANT}::uuid, ${entityTypeId}::uuid, ${tdb.admin.json(data)})`;
+    await tdb.admin`INSERT INTO records (id, tenant_id, entity_type_id, data, natural_key_hash) VALUES (${id}::uuid, ${TENANT}::uuid, ${entityTypeId}::uuid, ${tdb.admin.json(data)}, md5(random()::text))`;
   } else {
-    await tdb.admin`INSERT INTO records (tenant_id, entity_type_id, data) VALUES (${TENANT}::uuid, ${entityTypeId}::uuid, ${tdb.admin.json(data)})`;
+    await tdb.admin`INSERT INTO records (tenant_id, entity_type_id, data, natural_key_hash) VALUES (${TENANT}::uuid, ${entityTypeId}::uuid, ${tdb.admin.json(data)}, md5(random()::text))`;
   }
 }
 
@@ -31,15 +31,16 @@ function query(q: SemanticQuery) {
 
 beforeAll(async () => {
   tdb = await startTestDatabase();
-  await tdb.admin`
-    CREATE TABLE records (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      tenant_id uuid NOT NULL,
-      entity_type_id uuid NOT NULL,
-      data jsonb NOT NULL,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now()
-    )`;
+  await tdb.admin`INSERT INTO tenants (id, slug, name) VALUES (${TENANT}::uuid, 'semantic', 'Semantic'), ('44444444-4444-4444-8444-444444444444', 'other', 'Other')`;
+  const placeholder = {
+    key: 'x',
+    name: 'X',
+    fields: [{ key: 'k', name: 'K', type: 'text' }],
+    naturalKey: ['k'],
+  };
+  await tdb.admin`INSERT INTO entity_types (id, tenant_id, key, name, definition) VALUES
+    (${ACTIVITY_TYPE_ID}::uuid, ${TENANT}::uuid, 'activity', 'Activity', ${tdb.admin.json(placeholder)}),
+    (${PARTY_TYPE_ID}::uuid, ${TENANT}::uuid, 'party', 'Party', ${tdb.admin.json(placeholder)})`;
   await insert(PARTY_TYPE_ID, PARTY_NORTH, { name: 'Northern Co', region: 'north' });
   await insert(PARTY_TYPE_ID, PARTY_SOUTH, { name: 'Southern Ltd', region: 'south' });
   const rows: Record<string, unknown>[] = [
@@ -93,7 +94,7 @@ beforeAll(async () => {
   // A row of another tenant with the same entity type id: RLS is the parent's job, the compiler
   // must simply never name tenants. It is excluded here only by the time range of the assertions
   // that would otherwise see it.
-  await tdb.admin`INSERT INTO records (tenant_id, entity_type_id, data) VALUES ('44444444-4444-4444-8444-444444444444', ${PARTY_TYPE_ID}::uuid, '{"name":"Other"}')`;
+  await tdb.admin`INSERT INTO records (tenant_id, entity_type_id, data, natural_key_hash) VALUES ('44444444-4444-4444-8444-444444444444', ${PARTY_TYPE_ID}::uuid, '{"name":"Other"}', 'other')`;
 });
 
 afterAll(async () => {

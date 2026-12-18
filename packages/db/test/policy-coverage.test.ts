@@ -38,7 +38,7 @@ describe('row-level security coverage', () => {
              (SELECT count(*) FROM pg_policy p WHERE p.polrelid = c.oid)::int AS policies
       FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'public' AND c.relkind = 'r'
+      WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relispartition
         AND EXISTS (SELECT 1 FROM information_schema.columns col
                     WHERE col.table_schema = 'public' AND col.table_name = c.relname AND col.column_name = 'tenant_id')
       ORDER BY 1`;
@@ -56,6 +56,8 @@ describe('row-level security coverage', () => {
     const rows = await tdb.admin<{ table_name: string }[]>`
       SELECT t.table_name FROM information_schema.tables t
       WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
+        AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                        WHERE n.nspname = 'public' AND c.relname = t.table_name AND c.relispartition)
         AND NOT EXISTS (SELECT 1 FROM information_schema.columns c
                         WHERE c.table_schema = 'public' AND c.table_name = t.table_name AND c.column_name = 'tenant_id')`;
     const unexpected = rows.map((r) => r.table_name).filter((n) => !PLATFORM_TABLES.has(n));
@@ -63,6 +65,17 @@ describe('row-level security coverage', () => {
       unexpected,
       'a table without tenant_id must be added to PLATFORM_TABLES deliberately',
     ).toEqual([]);
+  });
+
+  it('the application role has no direct privileges on record partitions, only on the parent', async () => {
+    const parts = await tdb.admin<{ relname: string }[]>`
+      SELECT c.relname FROM pg_class c WHERE c.relispartition AND c.relkind = 'r'`;
+    expect(parts.length).toBeGreaterThan(0);
+    for (const p of parts) {
+      const [grant] = await tdb.admin<{ ok: boolean }[]>`
+        SELECT has_table_privilege('tessera', ${p.relname}, 'SELECT') AS ok`;
+      expect(grant?.ok, `${p.relname} must not be readable directly`).toBe(false);
+    }
   });
 
   it('the application role cannot bypass row-level security and is not a superuser', async () => {

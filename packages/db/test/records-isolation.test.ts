@@ -51,14 +51,12 @@ describe('records isolation', () => {
   it('refuses a record written for another tenant', async () => {
     await expectDbError(
       tenantScope(tdb.app.db, { tenantId: tenantA }, (tx) =>
-        tx
-          .insert(records)
-          .values({
-            tenantId: tenantB,
-            entityTypeId: typeB,
-            data: { k: 'x' },
-            naturalKeyHash: 'h-x',
-          }),
+        tx.insert(records).values({
+          tenantId: tenantB,
+          entityTypeId: typeB,
+          data: { k: 'x' },
+          naturalKeyHash: 'h-x',
+        }),
       ),
       /row-level security/,
     );
