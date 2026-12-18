@@ -1,5 +1,17 @@
 /**
- * @tessera/semantic
- * Populated by later tasks of Spec 01. See docs/specs/01-metadata-core.md.
+ * @tessera/semantic: the semantic model, query validation and the SQL compiler.
+ * Widgets and pages never hold SQL; everything they need goes through {@link compile}.
  */
-export const PACKAGE_NAME = '@tessera/semantic' as const;
+export * from './model';
+export * from './query';
+export * from './plan';
+export * from './compile';
+export { parseFormula, type FormulaNode } from './formula';
+export {
+  PostgresJsonbDialect,
+  postgresJsonbDialect,
+  fieldExpression,
+  escapeLike,
+  quoteIdentifier,
+  RECORDS_TABLE,
+} from './dialects/postgres-jsonb';
