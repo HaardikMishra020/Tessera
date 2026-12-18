@@ -43,6 +43,8 @@ export const pageSchema = z
     }
   });
 export type Page = z.infer<typeof pageSchema>;
+/** A page document before defaults are applied: what a module or an editor writes. */
+export type PageInput = z.input<typeof pageSchema>;
 
 export interface MenuItem {
   label: string;

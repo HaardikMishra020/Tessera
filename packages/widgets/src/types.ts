@@ -1,0 +1,59 @@
+import type { ComponentType } from 'react';
+import type { z } from 'zod';
+import type { SemanticQuery } from '@tessera/schemas';
+import type { ColumnMeta } from '@tessera/semantic';
+import type { QuerySpec } from './schemas/query-spec';
+
+export type { ColumnMeta };
+
+/** What the semantic query API returns: typed columns plus rows keyed by column key. */
+export interface WidgetData {
+  columns: ColumnMeta[];
+  rows: Record<string, unknown>[];
+}
+
+/**
+ * A page-level filter value as the filter bar emits it. The page renderer turns these into
+ * semantic query filters (`in` on the dimension, `between` on the time field) for every widget.
+ */
+export type FilterValue =
+  | { dimension: string; type: 'in'; value: string[] }
+  | { dimension: string; type: 'date_range'; value: { from: string; to: string } };
+
+/**
+ * The one props shape every widget component receives. Widgets never fetch and never hold SQL:
+ * the page renderer runs the widget's query and passes the result in.
+ */
+export interface WidgetProps<TOptions = unknown> {
+  options: TOptions;
+  data: WidgetData | null;
+  loading: boolean;
+  error: string | null;
+  /** The query the data came from, so a widget can read the time grain and the filters. */
+  query?: SemanticQuery | undefined;
+  /** Filter widgets call this; the renderer re-queries every widget on the page (R1.34). */
+  onFilterChange?: ((filters: FilterValue[]) => void) | undefined;
+}
+
+export type WidgetComponent<TOptions = unknown> = ComponentType<WidgetProps<TOptions>>;
+
+/** A storybook-style example a gallery can render and a smoke test can mount. */
+export interface WidgetExample<TOptions = unknown> {
+  name: string;
+  options: TOptions;
+  data: WidgetData | null;
+  query?: SemanticQuery;
+  loading?: boolean;
+  error?: string;
+}
+
+export interface WidgetTypeDefinition<TOptions = unknown> {
+  /** Lower snake case; the `type` a widget instance names. */
+  key: string;
+  name: string;
+  description?: string;
+  component: WidgetComponent<TOptions>;
+  optionsSchema: z.ZodType<TOptions>;
+  querySpec: QuerySpec;
+  examples: readonly WidgetExample<TOptions>[];
+}

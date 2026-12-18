@@ -8,5 +8,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tessera/core": "workspace:*",
+    "@tessera/schemas": "workspace:*",
+    "@tessera/widgets": "workspace:*"
   }
 }
