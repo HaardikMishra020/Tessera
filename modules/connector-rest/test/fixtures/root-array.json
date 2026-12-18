@@ -1,0 +1,4 @@
+[
+  { "ref": "M-1", "item": "widget", "movement": 4, "region": "north" },
+  { "ref": "M-2", "item": "bracket", "movement": -2, "region": "south" }
+]

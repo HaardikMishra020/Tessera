@@ -1,0 +1,16 @@
+{
+  "data": {
+    "items": [
+      {
+        "id": 105,
+        "party": "Epsilon",
+        "category": "travel",
+        "amount": 15.25,
+        "updated_at": "2026-12-07T18:45:00Z"
+      }
+    ],
+    "next_cursor": null,
+    "next": null
+  },
+  "meta": { "page": 3, "total_pages": 3 }
+}
