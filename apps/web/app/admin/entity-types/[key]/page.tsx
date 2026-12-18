@@ -23,6 +23,8 @@ export default async function EntityTypePage({ params }: { params: Promise<{ key
       </h1>
       <p>
         <Link href={`/admin/uploads/${encodeURIComponent(type.key)}`}>Uploads and mapping</Link>
+        {' · '}
+        <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
       </p>
       <JsonEditorForm
         key={type.version}

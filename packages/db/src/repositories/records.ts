@@ -1,7 +1,16 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { PreparedRecord, RecordStore, RejectedCandidate } from '@tessera/parser-sdk';
 import { entityTypeSchema, type EntityType } from '@tessera/schemas';
-import { entityTypes, records, recordSources, rejectedRecords } from '../schema';
+import {
+  connectorRuns,
+  dataSources,
+  entityTypes,
+  parsers,
+  rawRecords,
+  records,
+  recordSources,
+  rejectedRecords,
+} from '../schema';
 import type { TenantTransaction } from '../tenant-scope';
 
 export interface RecordRow {
@@ -13,6 +22,40 @@ export interface RecordRow {
   validFrom: Date | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** A typed record with the parser that last wrote it, for the lineage view (R2.24). */
+export interface RecordWithParserRow extends RecordRow {
+  parserId: string | null;
+}
+
+/** A parser as lineage shows it: the row's current version and when it last changed. */
+export interface LineageParserRow {
+  id: string;
+  kind: 'mapping' | 'ai' | 'code';
+  version: number;
+  updatedAt: Date;
+}
+
+/** One raw record a typed record came from, with its source, run and parser (R2.24). */
+export interface LineageEntryRow {
+  rawRecordId: string;
+  externalId: string | null;
+  payload: unknown;
+  storageKey: string | null;
+  fetchedAt: Date;
+  /** When the raw record was first linked to the typed record. */
+  linkedAt: Date;
+  source: { id: string; name: string; connectorType: string };
+  run: {
+    id: string;
+    trigger: string;
+    status: string;
+    startedAt: Date;
+    finishedAt: Date | null;
+    metadata: Record<string, unknown>;
+  };
+  parser: LineageParserRow | null;
 }
 
 /**
@@ -171,6 +214,106 @@ export class PgRecordStore implements RecordStore {
       .limit(limit);
   }
 
+  /** One typed record of an entity type, or null when it does not exist in this tenant. */
+  async byId(entityTypeId: string, id: string): Promise<RecordWithParserRow | null> {
+    const [r] = await this.tx
+      .select()
+      .from(records)
+      .where(and(eq(records.entityTypeId, entityTypeId), eq(records.id, id)))
+      .limit(1);
+    if (!r) return null;
+    return {
+      id: r.id,
+      entityTypeId: r.entityTypeId,
+      data: r.data as Record<string, unknown>,
+      naturalKeyHash: r.naturalKeyHash,
+      confidence: r.confidence,
+      validFrom: r.validFrom,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      parserId: r.parserId,
+    };
+  }
+
+  async parserById(id: string): Promise<LineageParserRow | null> {
+    const [row] = await this.tx
+      .select({
+        id: parsers.id,
+        kind: parsers.kind,
+        version: parsers.version,
+        updatedAt: parsers.updatedAt,
+      })
+      .from(parsers)
+      .where(eq(parsers.id, id))
+      .limit(1);
+    return row ?? null;
+  }
+
+  /**
+   * Every raw record a typed record came from, oldest link first, with its source, run and the
+   * parser that linked it (R2.24). More than one entry means the record merged several raw records.
+   */
+  async lineageEntries(recordId: string): Promise<LineageEntryRow[]> {
+    const rows = await this.tx
+      .select({
+        rawRecordId: rawRecords.id,
+        externalId: rawRecords.externalId,
+        payload: rawRecords.payload,
+        storageKey: rawRecords.storageKey,
+        fetchedAt: rawRecords.fetchedAt,
+        linkedAt: recordSources.at,
+        sourceId: dataSources.id,
+        sourceName: dataSources.name,
+        connectorType: dataSources.connectorType,
+        runId: connectorRuns.id,
+        trigger: connectorRuns.trigger,
+        runStatus: connectorRuns.status,
+        startedAt: connectorRuns.startedAt,
+        finishedAt: connectorRuns.finishedAt,
+        runMetadata: connectorRuns.metadata,
+        parserId: parsers.id,
+        parserKind: parsers.kind,
+        parserVersion: parsers.version,
+        parserUpdatedAt: parsers.updatedAt,
+      })
+      .from(recordSources)
+      .innerJoin(rawRecords, eq(rawRecords.id, recordSources.rawRecordId))
+      .innerJoin(dataSources, eq(dataSources.id, rawRecords.sourceId))
+      .innerJoin(connectorRuns, eq(connectorRuns.id, rawRecords.runId))
+      .leftJoin(parsers, eq(parsers.id, recordSources.parserId))
+      .where(eq(recordSources.recordId, recordId))
+      .orderBy(asc(recordSources.at), asc(rawRecords.seq));
+    return rows.map((r) => ({
+      rawRecordId: r.rawRecordId,
+      externalId: r.externalId,
+      payload: r.payload,
+      storageKey: r.storageKey,
+      fetchedAt: r.fetchedAt,
+      linkedAt: r.linkedAt,
+      source: { id: r.sourceId, name: r.sourceName, connectorType: r.connectorType },
+      run: {
+        id: r.runId,
+        trigger: r.trigger,
+        status: r.runStatus,
+        startedAt: r.startedAt,
+        finishedAt: r.finishedAt,
+        metadata: isObject(r.runMetadata) ? r.runMetadata : {},
+      },
+      parser:
+        r.parserId !== null &&
+        r.parserKind !== null &&
+        r.parserVersion !== null &&
+        r.parserUpdatedAt !== null
+          ? {
+              id: r.parserId,
+              kind: r.parserKind,
+              version: r.parserVersion,
+              updatedAt: r.parserUpdatedAt,
+            }
+          : null,
+    }));
+  }
+
   /** Lineage of one record: the raw record ids that produced it. */
   async lineage(recordId: string): Promise<string[]> {
     const rows = await this.tx
@@ -180,6 +323,10 @@ export class PgRecordStore implements RecordStore {
       .orderBy(recordSources.at);
     return rows.map((r) => r.rawRecordId);
   }
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
 function isUuid(s: string): boolean {

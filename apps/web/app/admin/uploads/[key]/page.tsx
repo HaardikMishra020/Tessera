@@ -41,6 +41,8 @@ export default async function UploadPage({ params }: { params: Promise<{ key: st
         <Link href={`/admin/entity-types/${encodeURIComponent(type.key)}`}>
           Edit the entity type
         </Link>
+        {' · '}
+        <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
       </p>
       {hasPermission(session, 'records.upload') ? <UploadForm entityTypeKey={type.key} /> : null}
 
