@@ -168,6 +168,10 @@ describe('PostgresJsonbDialect: filters', () => {
       clause: `"r"."data"->>'category' = ANY($2)`,
       params: [['a', 'b']],
     });
+    expect(where([{ ref: 'activity.due_on', op: 'in', value: ['2026-01-02'] }])).toEqual({
+      clause: `("r"."data"->>'due_on')::date = ANY($2::text[]::date[])`,
+      params: [['2026-01-02']],
+    });
     expect(where([{ ref: 'activity.items', op: 'between', value: [1, 5] }])).toEqual({
       clause: `("r"."data"->>'items')::bigint BETWEEN $2 AND $3`,
       params: [1, 5],

@@ -1,0 +1,100 @@
+/* Generated form fields (R2.16, R4.7); copied from the sources screens so both look the same. */
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text-muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font: inherit;
+  min-width: 0;
+}
+
+.field textarea {
+  font-family: var(--tessera-font-mono);
+  font-size: 0.8125rem;
+  min-height: 6rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--tessera-text);
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--tessera-text-subtle);
+}
+
+.fieldset {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface-raised);
+  min-width: 0;
+}
+
+.fieldset legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tessera-text-muted);
+  padding: 0 0.25rem;
+}
+
+.pairs {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.pair input {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font-size: 0.8125rem;
+  min-width: 0;
+}
+
+.linkButton {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--tessera-radius-small);
+  background: none;
+  color: var(--tessera-accent);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  background: var(--tessera-accent-soft);
+}
+
+.jsonInvalid {
+  border-color: var(--tessera-danger);
+}
+
+.error {
+  color: var(--tessera-danger);
+}

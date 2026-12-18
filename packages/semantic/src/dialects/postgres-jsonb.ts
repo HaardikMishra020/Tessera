@@ -79,7 +79,24 @@ export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
-function comparison(expr: string, op: FilterOp, value: unknown, params: ParamSink): string {
+/**
+ * SQL element type of an `in` array for a typed field. `= ANY($n)` against a typed expression
+ * makes Postgres infer `$n` as, say, `date[]`, an array type the driver cannot serialise; binding
+ * it as `text[]` and casting (`$n::text[]::date[]`) compares like with like. Text-valued fields
+ * need no cast.
+ */
+function arrayCastOf(field: FieldDef): string | undefined {
+  if (field.type === 'money' || field.type === 'quantity') return 'numeric';
+  return CAST_BY_TYPE[field.type];
+}
+
+function comparison(
+  expr: string,
+  op: FilterOp,
+  value: unknown,
+  params: ParamSink,
+  arrayCast?: string,
+): string {
   switch (op) {
     case 'eq':
       return `${expr} = ${params.add(value)}`;
@@ -94,7 +111,7 @@ function comparison(expr: string, op: FilterOp, value: unknown, params: ParamSin
     case 'lte':
       return `${expr} <= ${params.add(value)}`;
     case 'in':
-      return `${expr} = ANY(${params.add(value)})`;
+      return `${expr} = ANY(${params.add(value)}${arrayCast ? `::text[]::${arrayCast}[]` : ''})`;
     case 'between': {
       const [low, high] = value as [unknown, unknown];
       return `${expr} BETWEEN ${params.add(low)} AND ${params.add(high)}`;
@@ -109,7 +126,13 @@ function comparison(expr: string, op: FilterOp, value: unknown, params: ParamSin
 }
 
 function fieldFilter(filter: PlanFieldFilter, params: ParamSink): string {
-  return comparison(refExpression(filter.ref), filter.op, filter.value, params);
+  return comparison(
+    refExpression(filter.ref),
+    filter.op,
+    filter.value,
+    params,
+    arrayCastOf(filter.ref.field),
+  );
 }
 
 function aggregateExpression(metric: PlanAggregateMetric, params: ParamSink): string {
@@ -161,7 +184,7 @@ function formulaExpression(node: FormulaNode, innerAlias: string): string {
 }
 
 function metricFilter(filter: PlanMetricFilter, expr: string, params: ParamSink): string {
-  return comparison(expr, filter.op, filter.value, params);
+  return comparison(expr, filter.op, filter.value, params, 'numeric');
 }
 
 const INNER_ALIAS = 'q';

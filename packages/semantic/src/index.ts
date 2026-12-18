@@ -7,6 +7,7 @@ export * from './query';
 export * from './plan';
 export * from './compile';
 export * from './cache-keys';
+export * from './catalog';
 export { parseFormula, type FormulaNode } from './formula';
 export {
   PostgresJsonbDialect,

@@ -21,6 +21,7 @@ import {
   type TenantTransaction,
 } from '@tessera/db';
 import {
+  buildCatalog,
   buildModel,
   compile,
   postgresJsonbDialect,
@@ -28,6 +29,8 @@ import {
   SemanticQueryError,
   type ColumnMeta,
   type CompiledQuery,
+  type PlanOptions,
+  type SemanticCatalog,
   type SemanticModel,
   type SemanticModelDefinition,
 } from '@tessera/semantic';
@@ -109,6 +112,19 @@ export class SemanticService {
     return tenantScope(this.database.db, ctx, async (tx) => {
       const { entityTypes, definitions } = await this.load(tx, ctx);
       return modelDefinitionOf(entityTypes, definitions);
+    });
+  }
+
+  /**
+   * What a query builder may offer (Spec 04, R4.6): built from the same model and read check the
+   * query endpoint uses, so every entry is a query `query` accepts for this caller.
+   */
+  async catalog(ctx: TenantContext): Promise<SemanticCatalog> {
+    this.registry.require(ctx, 'semantic.query');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const { entityTypes, definitions } = await this.load(tx, ctx);
+      const model = this.checkModel(modelDefinitionOf(entityTypes, definitions));
+      return buildCatalog(model, this.readOptions(ctx));
     });
   }
 
@@ -274,12 +290,7 @@ export class SemanticService {
         },
         model,
         postgresJsonbDialect,
-        {
-          canRead: (_key, type) =>
-            !type.readPermission ||
-            (this.registry.isRegistered(type.readPermission) &&
-              this.registry.has(ctx, type.readPermission)),
-        },
+        this.readOptions(ctx),
       );
     } catch (e) {
       if (e instanceof SemanticQueryError) {
@@ -288,6 +299,16 @@ export class SemanticService {
       }
       throw e;
     }
+  }
+
+  /** The entity type read check every query and the catalog share. */
+  private readOptions(ctx: TenantContext): PlanOptions {
+    return {
+      canRead: (_key, type) =>
+        !type.readPermission ||
+        (this.registry.isRegistered(type.readPermission) &&
+          this.registry.has(ctx, type.readPermission)),
+    };
   }
 
   private async load(
