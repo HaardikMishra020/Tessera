@@ -83,6 +83,11 @@ describe('POST /sources/:id/files (R3.9 to R3.12)', () => {
   it('offers the pdf connector and tests object storage', async () => {
     const connectors = await h.as(HOST_A, adminA).get('/connectors');
     expect(connectors.body.map((c: { key: string }) => c.key)).toContain('pdf');
+    // The console offers a file drop for connectors that declare the files capability (R3.23).
+    const pdf = connectors.body.find((c: { key: string }) => c.key === 'pdf');
+    expect(pdf.files).toEqual({ extensions: ['.pdf'], maxBytes: 32 * 1024 * 1024, maxFiles: 20 });
+    const rows = connectors.body.find((c: { key: string }) => c.key === 'rows_only');
+    if (rows) expect(rows.files).toBeNull();
     // The production definition probes the S3 store from the environment; tests have none.
     const tested = await h.as(HOST_A, adminA).post('/sources/test').send({ sourceId: pdfSource });
     expect(tested.status).toBe(201);
@@ -307,5 +312,23 @@ describe('POST /sources/:id/files (R3.9 to R3.12)', () => {
       .attach('files', await fixture(TWO_PAGES), 'other.pdf');
     expect(res.status).toBe(404);
     expect(await rawRecordsOf(pdfSource)).toHaveLength(before);
+  });
+
+  it('lists the documents a file source holds, newest first, to sources.manage only (R3.23)', async () => {
+    const res = await h.as(HOST_A, adminA).get(`/sources/${pdfSource}/documents`);
+    expect(res.status).toBe(200);
+    const names = (res.body as { fileName: string }[]).map((d) => d.fileName);
+    expect(names).toEqual(expect.arrayContaining([ONE_PAGE, TWO_PAGES, SCANNED]));
+    const scanned = (
+      res.body as { fileName: string; pageCount: number; pagesWithText: number }[]
+    ).find((d) => d.fileName === SCANNED);
+    expect(scanned?.pagesWithText).toBeLessThan(scanned?.pageCount ?? 0);
+    expect(res.body[0]).toMatchObject({
+      rawRecordId: expect.any(String),
+      runId: expect.any(String),
+      contentType: 'application/pdf',
+    });
+    expect((await h.as(HOST_A, viewerA).get(`/sources/${pdfSource}/documents`)).status).toBe(403);
+    expect((await h.as(HOST_B, adminB).get(`/sources/${pdfSource}/documents`)).status).toBe(404);
   });
 });

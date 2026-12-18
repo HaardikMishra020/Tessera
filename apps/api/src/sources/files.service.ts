@@ -63,6 +63,30 @@ export interface FileUploadResult {
   awaitingParser: boolean;
 }
 
+/** One document a file source received (`GET /sources/:id/documents`), newest first. */
+export interface SourceDocumentView {
+  rawRecordId: string;
+  runId: string;
+  fileName: string | null;
+  contentType: string | null;
+  size: number | null;
+  pageCount: number | null;
+  /** Pages with a text layer; fewer than `pageCount` marks scanned pages. */
+  pagesWithText: number | null;
+  receivedAt: string;
+}
+
+/** Most documents the list returns. */
+export const DOCUMENT_LIST_LIMIT = 200;
+
+function numberOr(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+function textOr(v: unknown): string | null {
+  return typeof v === 'string' && v.length > 0 ? v : null;
+}
+
 interface Inspected {
   fileName: string;
   size: number;
@@ -245,6 +269,40 @@ export class FilesService {
       parsing: result.parsing,
       awaitingParser: result.awaitingParser,
     };
+  }
+
+  /**
+   * The documents a file source holds, newest first (at most DOCUMENT_LIST_LIMIT), so the parser
+   * section can preview a chosen one (R3.17, R3.23). Only the stored summary is returned, never
+   * the file.
+   */
+  async documents(ctx: TenantContext, sourceId: string): Promise<SourceDocumentView[]> {
+    this.permissions.require(ctx, 'sources.manage');
+    return tenantScope(this.database.db, ctx, async (tx) => {
+      const source = await new DataSourceRepository(tx, ctx.tenantId).byId(sourceId);
+      if (!source) throw new NotFoundError('Data source', sourceId);
+      this.intakeOf(source.connectorType);
+      const rows = await new IngestionRepository(tx, ctx.tenantId).rawRecordsOfSource(source.id);
+      return rows
+        .slice(-DOCUMENT_LIST_LIMIT)
+        .reverse()
+        .map((row) => {
+          const payload =
+            row.payload !== null && typeof row.payload === 'object' && !Array.isArray(row.payload)
+              ? (row.payload as Record<string, unknown>)
+              : {};
+          return {
+            rawRecordId: row.id,
+            runId: row.runId,
+            fileName: textOr(payload['fileName']) ?? row.externalId,
+            contentType: textOr(payload['contentType']),
+            size: numberOr(payload['size']),
+            pageCount: numberOr(payload['pageCount']),
+            pagesWithText: numberOr(payload['pagesWithText']),
+            receivedAt: row.fetchedAt.toISOString(),
+          };
+        });
+    });
   }
 
   private intakeOf(connectorType: string): ConnectorFileIntake {

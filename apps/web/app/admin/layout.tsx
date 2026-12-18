@@ -15,6 +15,7 @@ const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/uploads', label: 'Uploads', permissions: ['records.upload', 'sources.manage'] },
   { href: '/admin/records', label: 'Records', permissions: ['semantic.query'] },
   { href: '/admin/sources', label: 'Sources', permissions: ['sources.manage'] },
+  { href: '/admin/review', label: 'Review queue', permissions: ['records.review'] },
   { href: '/admin/semantic', label: 'Semantic', permissions: ['semantic.manage'] },
   { href: '/admin/pages', label: 'Pages', permissions: ['pages.edit'] },
   { href: '/admin/menus', label: 'Menus', permissions: ['pages.edit'] },
@@ -24,6 +25,7 @@ const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/assistant', label: 'Assistant', permissions: ['ai.generate'] },
   { href: '/admin/approvals', label: 'Approvals', permissions: ['ai.approve', 'ai.generate'] },
   { href: '/admin/audit', label: 'Audit log', permissions: ['audit.view'] },
+  { href: '/admin/ai-usage', label: 'AI usage', permissions: ['audit.view'] },
 ];
 
 /**

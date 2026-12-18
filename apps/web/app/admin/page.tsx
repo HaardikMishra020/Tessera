@@ -60,6 +60,11 @@ export default async function AdminHome() {
             ))}
           </tbody>
         </table>
+        <p>
+          <Link href="/admin/ai-usage" data-testid="platform-ai-usage">
+            AI usage of every tenant
+          </Link>
+        </p>
         <h2>Act on a tenant</h2>
         <ActAsSelect
           tenants={tenants.map((t) => ({ slug: t.slug, name: t.name }))}

@@ -49,6 +49,7 @@ import {
 } from '../tenant-modules/module-registry.module';
 import { JOB_QUEUE, type JobQueue } from '../queue/job-queue';
 import { CONNECTOR_REGISTRY, SECRET_BOX } from './connectors.module';
+import { MAX_FILES_PER_UPLOAD } from './files.service';
 
 /** A registered connector as the admin console sees it: the form is generated from `configJsonSchema`. */
 export interface ConnectorView {
@@ -57,6 +58,11 @@ export interface ConnectorView {
   description: string;
   configJsonSchema: Record<string, unknown>;
   secretFields: readonly string[];
+  /**
+   * Present when the connector's sources receive files through `POST /sources/:id/files` (Spec
+   * 03, R3.9): accepted extensions, the largest file, and the most files one request may carry.
+   */
+  files: { extensions: readonly string[]; maxBytes: number; maxFiles: number } | null;
 }
 
 /** A data source with its secrets masked. Plaintext secrets never leave the API (R2.6). */
@@ -126,6 +132,13 @@ export class SourcesService {
       description: def.description,
       configJsonSchema: z.toJSONSchema(def.configSchema, { io: 'input', unrepresentable: 'any' }),
       secretFields: def.secretFields,
+      files: def.files
+        ? {
+            extensions: def.files.extensions,
+            maxBytes: def.files.maxBytes,
+            maxFiles: MAX_FILES_PER_UPLOAD,
+          }
+        : null,
     }));
   }
 

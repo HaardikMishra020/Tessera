@@ -1,3 +1,5 @@
+import type { ParserDefinition } from '@tessera/schemas';
+
 /**
  * Shapes of the API responses the admin console reads. These mirror the view types exported by
  * apps/api; the configuration documents inside them are validated by @tessera/schemas on the API,
@@ -46,12 +48,13 @@ export interface UploadRunView {
   metadata: Record<string, unknown>;
 }
 
+/** A source's parser: a column mapping or an AI extraction parser (Spec 03, R3.13). */
 export interface ParserView {
   id: string;
-  kind: string;
+  kind: ParserDefinition['kind'];
   version: number;
   status: string;
-  definition: unknown;
+  definition: ParserDefinition;
   updatedAt: string;
 }
 

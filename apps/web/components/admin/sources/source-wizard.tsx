@@ -33,7 +33,8 @@ const STEPS: { step: Step; label: string }[] = [
 /**
  * Create a source in three steps on one page (R2.16): pick a connector, name and configure it from
  * the connector's generated form and test the connection, set the schedule, save. Saving posts
- * `/sources` and opens the new source's page.
+ * `/sources` and opens the new source's page. A connector that receives files (Spec 03, R3.23)
+ * has nothing to schedule, so its sources are saved after the configuration step.
  */
 export function SourceWizard({ connectors }: SourceWizardProps) {
   const router = useRouter();
@@ -47,6 +48,8 @@ export function SourceWizard({ connectors }: SourceWizardProps) {
   const [busy, setBusy] = useState(false);
 
   const connector = choices.find((c) => c.key === connectorKey) ?? null;
+  const takesFiles = Boolean(connector?.files);
+  const steps = takesFiles ? STEPS.filter((s) => s.step !== 3) : STEPS;
   const fields = useMemo(
     () => (connector ? jsonSchemaForm(connector.configJsonSchema, connector.secretFields) : []),
     [connector],
@@ -86,7 +89,7 @@ export function SourceWizard({ connectors }: SourceWizardProps) {
   return (
     <div>
       <ol className={styles.steps} aria-label="Steps">
-        {STEPS.map((s) => (
+        {steps.map((s) => (
           <li key={s.step} aria-current={s.step === step ? 'step' : undefined}>
             {s.label}
           </li>
@@ -164,7 +167,7 @@ export function SourceWizard({ connectors }: SourceWizardProps) {
             Back
           </button>
         ) : null}
-        {step === 2 ? (
+        {step === 2 && !takesFiles ? (
           <button
             type="button"
             className={admin.button}
@@ -175,7 +178,7 @@ export function SourceWizard({ connectors }: SourceWizardProps) {
             Next: schedule
           </button>
         ) : null}
-        {step === 3 ? (
+        {step === 3 || (step === 2 && takesFiles) ? (
           <button
             type="button"
             className={admin.button}
