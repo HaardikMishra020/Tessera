@@ -1,0 +1,23 @@
+{
+  "data": {
+    "items": [
+      {
+        "id": 101,
+        "party": "Alpha",
+        "category": "fees",
+        "amount": 120.5,
+        "updated_at": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": 102,
+        "party": "Beta",
+        "category": "travel",
+        "amount": 42,
+        "updated_at": "2026-12-03T10:30:00Z"
+      }
+    ],
+    "next_cursor": "c2",
+    "next": "https://api.example.test/v1/activities?cursor=c2"
+  },
+  "meta": { "page": 1, "total_pages": 3 }
+}

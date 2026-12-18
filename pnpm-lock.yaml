@@ -191,6 +191,30 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
+  modules/connector-google-sheets:
+    dependencies:
+      '@tessera/connector-sdk':
+        specifier: workspace:*
+        version: link:../../packages/connector-sdk
+      '@tessera/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  modules/connector-rest:
+    dependencies:
+      '@tessera/connector-sdk':
+        specifier: workspace:*
+        version: link:../../packages/connector-sdk
+      '@tessera/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   modules/platform-bi:
     dependencies:
       '@tessera/core':
