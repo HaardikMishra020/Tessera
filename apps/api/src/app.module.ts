@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { ParsersModule } from './parsers/parsers.module';
 import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
+import { QueryCacheModule } from './semantic/query-cache';
 import { SemanticModule } from './semantic/semantic.module';
 import { StorageModule } from './storage/storage.module';
 import { UploadsModule } from './uploads/uploads.module';
@@ -22,6 +23,7 @@ import { TenantsModule } from './tenants/tenants.module';
     DatabaseModule,
     QueueModule,
     StorageModule,
+    QueryCacheModule,
     TenantsModule,
     AuthModule,
     EntityTypesModule,

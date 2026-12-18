@@ -6,6 +6,7 @@ import { MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk'
 import { AppModule } from '../src/app.module';
 import { DATABASE } from '../src/database/database.module';
 import { JOB_QUEUE, MemoryJobQueue, type JobQueue } from '../src/queue/job-queue';
+import { MemoryQueryCache, QUERY_CACHE, type QueryCache } from '../src/semantic/query-cache';
 import { OBJECT_STORAGE } from '../src/storage/storage.module';
 
 export const PASSWORD = 'tenant-local-password';
@@ -36,6 +37,7 @@ export interface Harness {
 export interface HarnessOptions {
   storage?: ObjectStorage;
   queue?: JobQueue;
+  cache?: QueryCache;
 }
 
 export async function startHarness(options: HarnessOptions = {}): Promise<Harness> {
@@ -53,6 +55,8 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     .useValue(options.storage ?? new MemoryObjectStorage())
     .overrideProvider(JOB_QUEUE)
     .useValue(options.queue ?? new MemoryJobQueue())
+    .overrideProvider(QUERY_CACHE)
+    .useValue(options.cache ?? new MemoryQueryCache())
     .compile();
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix('api/v1');

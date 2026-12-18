@@ -108,7 +108,20 @@ describe('upload.parse processor', () => {
       { tenantId, runId },
       { db: tdb.app.db, parserFactory: () => ({ parser: passthrough, locale: DEFAULT_LOCALE }) },
     );
-    expect(result).toMatchObject({ rawRecords: 3, created: 1, merged: 0, rejected: 1 });
+    expect(result).toMatchObject({
+      rawRecords: 3,
+      created: 1,
+      merged: 0,
+      rejected: 1,
+      writtenEntityTypeIds: [entityTypeId],
+    });
+    // The write is announced like the API's direct write, in the same transaction (R1.29).
+    const events = await tdb.admin<
+      { payload: { entityTypeId: string; runId: string } }[]
+    >`SELECT payload FROM event_outbox WHERE type = 'records.written' AND tenant_id = ${tenantId}`;
+    expect(events.map((e) => e.payload)).toEqual([
+      expect.objectContaining({ entityTypeId, runId, created: 1, merged: 0 }),
+    ]);
     const [run] = await tdb.admin<
       { status: string; written: number; rejected: number; fetched: number }[]
     >`SELECT status, written, rejected, fetched FROM connector_runs WHERE id = ${runId}`;

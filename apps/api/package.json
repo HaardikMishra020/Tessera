@@ -33,6 +33,7 @@
     "@types/multer": "^2.3.0",
     "@types/supertest": "^7.2.1",
     "exceljs": "^4.4.0",
-    "supertest": "^7.3.2"
+    "supertest": "^7.3.2",
+    "testcontainers": "^12.2.3"
   }
 }
