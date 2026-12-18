@@ -517,7 +517,7 @@ test.describe('Spec 06 gate', () => {
     await viewer.goto(`/${MODULE_PAGE}`);
     await expect(viewer.getByRole('heading', { level: 1, name: 'Variance' })).toBeVisible();
     const nav = viewer.getByRole('navigation', { name: 'Main menu' });
-    await expect(nav.getByRole('link', { name: 'Variance' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Variance', exact: true })).toBeVisible();
     const period = viewer.getByTestId('page-filters').getByRole('group', { name: 'Period' });
     await period.getByLabel('From').fill(PERIOD.from);
     await period.getByLabel('To').fill(PERIOD.to);
@@ -559,8 +559,8 @@ test.describe('Spec 06 gate', () => {
     await viewer.goto('/overview');
     await expect(viewer.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
     const nav = viewer.getByRole('navigation', { name: 'Main menu' });
-    await expect(nav.getByRole('link', { name: 'Overview' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Variance' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Overview', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Variance', exact: true })).toHaveCount(0);
     await expect(viewer.locator('[data-widget-type="kpi_card"] .tessera-kpi__value')).toHaveCount(
       3,
     );
@@ -602,7 +602,7 @@ test.describe('Spec 06 gate', () => {
     await viewer.goto(`/${MODULE_PAGE}`);
     await expect(viewer.getByRole('heading', { level: 1, name: 'Variance' })).toBeVisible();
     await expect(
-      viewer.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Variance' }),
+      viewer.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Variance', exact: true }),
     ).toBeVisible();
     await expect(viewer.locator(`[data-widget-type="${MODULE_WIDGET}"]`)).toHaveCount(3);
     await recordStep(viewer, '06-reenabled-viewer.png', 'Enabled again: restored unchanged', [
