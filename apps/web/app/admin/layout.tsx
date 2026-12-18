@@ -10,6 +10,7 @@ import { loadHiddenWidgetTypes } from '@/lib/modules';
 
 /** Sections of the console and the permission that opens each (the platform administrator holds all). */
 const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
+  { href: '/admin/onboarding', label: 'Onboarding', permissions: ['users.manage'] },
   { href: '/admin/entity-types', label: 'Entity types', permissions: ['entity_types.manage'] },
   { href: '/admin/uploads', label: 'Uploads', permissions: ['records.upload', 'sources.manage'] },
   { href: '/admin/records', label: 'Records', permissions: ['semantic.query'] },
@@ -18,6 +19,7 @@ const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/pages', label: 'Pages', permissions: ['pages.edit'] },
   { href: '/admin/menus', label: 'Menus', permissions: ['pages.edit'] },
   { href: '/admin/users', label: 'Users and roles', permissions: ['users.manage', 'roles.manage'] },
+  { href: '/admin/roles', label: 'Roles', permissions: ['roles.manage'] },
   { href: '/admin/modules', label: 'Modules', permissions: ['modules.manage'] },
   { href: '/admin/audit', label: 'Audit log', permissions: ['audit.view'] },
 ];

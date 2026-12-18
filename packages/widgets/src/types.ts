@@ -13,6 +13,13 @@ export interface WidgetData {
   warnings?: QueryWarning[] | undefined;
 }
 
+/** The state of one query the renderer runs for a widget. */
+export interface WidgetResult {
+  data: WidgetData | null;
+  loading: boolean;
+  error: string | null;
+}
+
 /**
  * A page-level filter value as the filter bar emits it. The page renderer turns these into
  * semantic query filters (`in` on the dimension, `between` on the time field) for every widget.
@@ -39,6 +46,11 @@ export interface WidgetProps<TOptions = unknown> {
   filters?: readonly FilterValue[] | undefined;
   /** Filter widgets call this; the renderer re-queries every widget on the page (R1.34). */
   onFilterChange?: ((filters: FilterValue[]) => void) | undefined;
+  /**
+   * Results of the type's `companionQueries`, by name, for a widget that compares its query with
+   * related ones (a previous period, for example). Absent when the type declares none.
+   */
+  companions?: Readonly<Record<string, WidgetResult>> | undefined;
 }
 
 export type WidgetComponent<TOptions = unknown> = ComponentType<WidgetProps<TOptions>>;
@@ -51,6 +63,8 @@ export interface WidgetExample<TOptions = unknown> {
   query?: SemanticQuery;
   loading?: boolean;
   error?: string;
+  /** Results of the type's companion queries, for types that declare them. */
+  companions?: Readonly<Record<string, WidgetResult>>;
 }
 
 /** A widget type with its React side: the shape the web app's registry holds. */
@@ -62,10 +76,19 @@ export interface WidgetTypeDefinition<TOptions = unknown> extends WidgetTypeSche
    * renderer replaces exactly those entries of the page filter state when the widget emits.
    */
   filterDimensions?: ((options: TOptions) => string[]) | undefined;
+  /**
+   * Further semantic queries the widget needs besides its own, by name, derived from its query
+   * after the page filters are merged in (for example the same metric over a previous period).
+   * The renderer runs each through the semantic query API and passes the results to the component
+   * as `companions`. Pure: the widget still never fetches and never holds SQL.
+   */
+  companionQueries?:
+    | ((query: SemanticQuery, options: TOptions) => Readonly<Record<string, SemanticQuery>>)
+    | undefined;
 }
 
 /**
- * What a module's web entry (`<package>/web`) exports as `webManifest` (ADR 0011). The generated
+ * What a module's web entry (`<package>/web`) exports as `manifest` (ADR 0011). The generated
  * module index in apps/web imports it; the module's main entry stays free of React for the API.
  * `key` is the module key of the main manifest, so the web app can hide the types of a module the
  * tenant has not enabled.

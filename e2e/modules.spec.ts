@@ -5,7 +5,8 @@ import { expect, test, type APIResponse, type Browser, type Page } from '@playwr
  * admin enables the first customer module the deployment loads on the Modules screen, sees its
  * pages seeded as drafts, publishes one and finds it in the portal menu and its widget types in the
  * builder palette; after disabling the module the menu entry, the page and the palette entries are
- * gone. The suite creates its own tenant per run, so the first enable always seeds and no other
+ * gone. The tenant's own `main` menu is published first, so the entry reaches the portal through
+ * the module's menu appended to it. The suite creates its own tenant per run, so the first enable always seeds and no other
  * suite's menu changes. It needs a customer module in TESSERA_MODULES (for example
  * `@tessera/demo-insights`) and skips with that reason when none is loaded.
  */
@@ -81,6 +82,10 @@ test.describe.serial('modules per tenant', () => {
       }),
       [200, 201],
     );
+    // The tenant's own main menu: the portal shows it, and enabled modules' menus after it.
+    const main = { kind: 'menu', key: 'main', items: [{ label: 'Help' }] };
+    await expectStatus(await page.request.put('/api/v1/config/menus/main', { data: main }), [200]);
+    await expectStatus(await page.request.post('/api/v1/config/menus/main/publish'), [200]);
     const res = await page.request.get('/api/v1/modules');
     await expectStatus(res, [200]);
     module = ((await res.json()) as ModuleBody[]).find(
@@ -102,7 +107,7 @@ test.describe.serial('modules per tenant', () => {
   test('enabling a module seeds its pages as drafts and offers its widget types', async () => {
     test.skip(
       !module,
-      'No customer module with a page is loaded: list one (for example @tessera/demo-insights) in TESSERA_MODULES',
+      'No customer module with a page is loaded: list one (such as @tessera/demo-insights, in .env.example) in TESSERA_MODULES',
     );
     if (!module) return;
     const pageKey = module.contributes.pages[0] ?? '';
@@ -131,6 +136,8 @@ test.describe.serial('modules per tenant', () => {
       await expect(page.getByTestId(`builder-palette-${type}`)).toBeVisible();
 
     await expectStatus(await page.request.post(`/api/v1/config/pages/${pageKey}/publish`), [200]);
+    for (const menuKey of module.contributes.menus)
+      await expectStatus(await page.request.post(`/api/v1/config/menus/${menuKey}/publish`), [200]);
     await page.goto('/');
     await expect(page.locator(`header a[href="/${pageKey}"]`)).toBeVisible();
   });

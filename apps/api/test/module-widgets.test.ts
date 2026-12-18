@@ -35,6 +35,12 @@ function page(key: string, options: unknown) {
 
 const seededPage = page('fixture_delta_page', { metric: 'total', comparison: 'previous' });
 
+const moduleMenu = {
+  kind: 'menu',
+  key: 'fixture_deltas_menu',
+  items: [{ label: 'Delta', pageKey: 'fixture_delta_page', permission: 'pages.view' }],
+};
+
 const modules: LoadedModule[] = [
   {
     packageName: '@fixture/deltas',
@@ -44,6 +50,7 @@ const modules: LoadedModule[] = [
       version: '1.0.0',
       widgetTypes: [deltaCard],
       pages: [seededPage],
+      menus: [moduleMenu],
     },
   },
 ];
@@ -56,12 +63,22 @@ beforeAll(async () => {
   h = await startHarness({ modules, connectors: new ConnectorRegistry() });
   adminA = await h.signIn(HOST_A, 'admin@tenant-a.local');
   adminB = await h.signIn(HOST_B, 'admin@tenant-b.local');
+  // The tenant's own main menu, which the portal shows; seeding never touches it.
+  const main = { kind: 'menu', key: 'main', items: [{ label: 'Help' }] };
+  expect((await h.as(HOST_A, adminA).put('/config/menus/main').send(main)).status).toBe(200);
+  expect((await h.as(HOST_A, adminA).post('/config/menus/main/publish')).status).toBe(200);
 });
+
+async function mainMenuLabels(): Promise<string[]> {
+  const res = await h.as(HOST_A, adminA).get('/config/menus/main?visible=true');
+  expect(res.status).toBe(200);
+  return (res.body.document.items as { label: string }[]).map((i) => i.label);
+}
 afterAll(async () => {
   await h?.stop();
 });
 
-describe('module widget types in page validation (R6.2)', () => {
+describe('module widget types and menus per tenant (R6.2)', () => {
   it('hides the type and refuses a page using it before the module is enabled', async () => {
     const enabled = await h.as(HOST_A, adminA).get('/modules/enabled');
     expect(enabled.body.hidden.widgetTypes).toEqual(['fixture_delta']);
@@ -84,6 +101,7 @@ describe('module widget types in page validation (R6.2)', () => {
     expect(res.status).toBe(200);
     expect(res.body.seeded).toMatchObject([
       { kind: 'page', key: 'fixture_delta_page', outcome: 'seeded' },
+      { kind: 'menu', key: 'fixture_deltas_menu', outcome: 'seeded' },
     ]);
     const draft = await h.as(HOST_A, adminA).get('/config/pages/fixture_delta_page?state=draft');
     expect(draft.body.document).toMatchObject(seededPage);
@@ -128,6 +146,16 @@ describe('module widget types in page validation (R6.2)', () => {
     expect(unknown.body.details.issues[0]).toMatchObject({ path: 'widgets.0.type' });
   });
 
+  it('appends the published menu of an enabled module to the visible main menu', async () => {
+    expect(await mainMenuLabels()).toEqual(['Help']);
+    for (const path of ['/config/pages/fixture_delta_page', '/config/menus/fixture_deltas_menu'])
+      expect((await h.as(HOST_A, adminA).post(`${path}/publish`)).status).toBe(200);
+    expect(await mainMenuLabels()).toEqual(['Help', 'Delta']);
+    // The stored main menu is unchanged; only the visible view carries the module entries.
+    const stored = await h.as(HOST_A, adminA).get('/config/menus/main');
+    expect(stored.body.document.items).toEqual([{ label: 'Help' }]);
+  });
+
   it('another tenant without the module may not use its type', async () => {
     const res = await h
       .as(HOST_B, adminB)
@@ -139,6 +167,7 @@ describe('module widget types in page validation (R6.2)', () => {
 
   it('refuses saving and publishing the type once the module is disabled', async () => {
     expect((await h.as(HOST_A, adminA).post('/modules/fixture_deltas/disable')).status).toBe(200);
+    expect(await mainMenuLabels()).toEqual(['Help']);
     const save = await h
       .as(HOST_A, adminA)
       .put('/config/pages/mine')

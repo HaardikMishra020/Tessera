@@ -221,7 +221,7 @@ export class ConfigService {
       if (document.kind === 'page') this.requirePagePermission(ctx, document.permission);
       const served =
         options.visible && document.kind === 'menu'
-          ? await this.visibleMenu(ctx, repo, document, contributions)
+          ? await this.visibleMenu(ctx, repo, document, contributions, row.moduleKey === null)
           : document;
       return {
         ...summary(row),
@@ -530,26 +530,47 @@ export class ConfigService {
     this.registry.require(ctx, permission);
   }
 
+  /**
+   * The menu as the caller may see it (R1.35). A tenant's own menu also carries, after its own
+   * items, the items of the published menus seeded by the tenant's enabled modules (Spec 06, R6.2):
+   * seeding never overwrites a tenant menu, so this is how an enabled module's entries reach the
+   * portal navigation. An item whose page the menu already links is not repeated, and a disabled
+   * module's menu contributes nothing.
+   */
   private async visibleMenu(
     ctx: TenantContext,
     repo: ConfigObjectRepository,
     menu: Extract<ConfigObject, { kind: 'menu' }>,
     contributions: TenantContributions,
+    withModuleMenus: boolean,
   ): Promise<ConfigObject> {
+    let items = menu.items;
+    if (withModuleMenus) {
+      const linked = new Set(items.flatMap((item) => (item.pageKey ? [item.pageKey] : [])));
+      for (const row of await repo.list('menu')) {
+        if (row.moduleKey === null || !contributions.servesObjectOf(row.moduleKey)) continue;
+        if (row.published?.kind !== 'menu') continue;
+        for (const item of row.published.items) {
+          if (item.pageKey && linked.has(item.pageKey)) continue;
+          if (item.pageKey) linked.add(item.pageKey);
+          items = [...items, item];
+        }
+      }
+    }
     const pages = new Map<string, string>();
     for (const page of await repo.list('page')) {
       // Entries pointing at a disabled module's page disappear with the page (R6.4).
       if (page.published?.kind === 'page' && contributions.servesObjectOf(page.moduleKey))
         pages.set(page.key, page.published.permission);
     }
-    const items = visibleMenuItems(menu.items, {
+    const visible = visibleMenuItems(items, {
       holds: (permission) => this.holds(ctx, permission),
       pageVisible: (pageKey) => {
         const permission = pages.get(pageKey);
         return permission !== undefined && this.holds(ctx, permission);
       },
     });
-    return { ...menu, items };
+    return { ...menu, items: visible };
   }
 
   private canPreview(ctx: TenantContext): boolean {

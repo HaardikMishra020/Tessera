@@ -5,7 +5,7 @@ import type { Widget } from '@tessera/schemas';
 import type { FilterValue, WidgetRegistry, WidgetTypeDefinition } from '@tessera/widgets';
 import { mergeFilters } from '@/lib/portal/filters';
 import { gridPlacement } from '@/lib/portal/grid';
-import { useWidgetQuery } from './use-widget-query';
+import { useWidgetQueries, useWidgetQuery } from './use-widget-query';
 import { useHiddenWidgetTypes } from './widget-availability';
 
 export interface WidgetSlotProps {
@@ -104,6 +104,12 @@ export function WidgetSlot({ widget, index, registry, filters, onFilterChange }:
     return isFilterSource ? widget.query : mergeFilters(widget.query, filters);
   }, [widget.query, resolved, isFilterSource, filters]);
   const result = useWidgetQuery(query);
+  const companions = useWidgetQueries(
+    useMemo(() => {
+      if (!query || !('definition' in resolved)) return undefined;
+      return resolved.definition.companionQueries?.(query, resolved.options);
+    }, [query, resolved]),
+  );
   const placement = gridPlacement(widget);
 
   if ('unavailable' in resolved) return <WidgetUnavailableCard placement={placement} />;
@@ -133,6 +139,7 @@ export function WidgetSlot({ widget, index, registry, filters, onFilterChange }:
         error={result.error}
         query={query}
         filters={filters}
+        companions={companions}
         onFilterChange={
           isFilterSource ? (emitted) => onFilterChange(resolved.controlled, emitted) : undefined
         }

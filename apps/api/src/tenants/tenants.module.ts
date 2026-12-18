@@ -10,7 +10,7 @@ import { TenantsService } from './tenants.service';
   imports: [AuthModule],
   providers: [TenantResolver, TenantsService],
   controllers: [TenantsController, PlatformTenantsController],
-  exports: [TenantResolver],
+  exports: [TenantResolver, TenantsService],
 })
 export class TenantsModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

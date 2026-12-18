@@ -42,6 +42,7 @@ export function WidgetGallery({
                     loading={example.loading ?? false}
                     error={example.error ?? null}
                     query={example.query}
+                    companions={example.companions}
                   />
                 </div>
                 <figcaption style={{ fontSize: 12, marginTop: 4 }}>{example.name}</figcaption>

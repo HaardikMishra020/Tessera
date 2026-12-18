@@ -10,6 +10,7 @@
     "typecheck": "tsx ../../scripts/modules-gen.ts && tsc --noEmit"
   },
   "dependencies": {
+    "@tessera/demo-insights": "workspace:*",
     "@tessera/schemas": "workspace:*",
     "@tessera/widgets": "workspace:*",
     "next": "^16.5.3",

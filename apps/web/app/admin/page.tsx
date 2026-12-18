@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { ActAsSelect } from '@/components/admin/act-as-select';
+import { ActionButton } from '@/components/admin/action-button';
 import styles from '@/components/admin/admin.module.css';
 import { CreateTenantForm } from '@/components/admin/create-tenant-form';
 import { adminGet } from '@/lib/admin/api';
-import { actingTenant, adminSession } from '@/lib/admin/session';
-import type { TenantView } from '@/lib/admin/types';
+import { actingTenant, adminSession, hasPermission } from '@/lib/admin/session';
+import type { OnboardingView, TenantOnboardingProgress, TenantView } from '@/lib/admin/types';
 
 const SECTIONS = [
   [
@@ -27,7 +28,11 @@ export default async function AdminHome() {
   const tenant = actingTenant(session);
 
   if (session.kind === 'platform') {
-    const tenants = await adminGet<TenantView[]>('/platform/tenants');
+    const [tenants, progress] = await Promise.all([
+      adminGet<TenantView[]>('/platform/tenants'),
+      adminGet<TenantOnboardingProgress[]>('/platform/onboarding'),
+    ]);
+    const progressOf = new Map(progress.map((p) => [p.tenantId, p]));
     return (
       <>
         <h1>Tenants</h1>
@@ -38,6 +43,7 @@ export default async function AdminHome() {
               <th>Name</th>
               <th>Status</th>
               <th>Created</th>
+              <th>Onboarding</th>
             </tr>
           </thead>
           <tbody>
@@ -47,6 +53,9 @@ export default async function AdminHome() {
                 <td>{t.name}</td>
                 <td>{t.status}</td>
                 <td>{t.createdAt.slice(0, 10)}</td>
+                <td>
+                  <OnboardingLink slug={t.slug} progress={progressOf.get(t.id)} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -62,9 +71,19 @@ export default async function AdminHome() {
     );
   }
 
+  // New tenants see their onboarding progress first (R5.1); users without users.manage do not.
+  const onboarding = hasPermission(session, 'users.manage')
+    ? await adminGet<OnboardingView>('/onboarding')
+    : null;
   return (
     <>
       <h1>{tenant?.name ?? 'Administration'}</h1>
+      {onboarding && onboarding.completed < onboarding.total ? (
+        <p className={styles.alert} data-testid="onboarding-callout">
+          Onboarding: {onboarding.completed} of {onboarding.total} steps complete.{' '}
+          <Link href="/admin/onboarding">Continue onboarding</Link>
+        </p>
+      ) : null}
       <div className={styles.cards}>
         {SECTIONS.map(([href, label, description]) => (
           <Link key={href} href={href} className={styles.card}>
@@ -74,5 +93,31 @@ export default async function AdminHome() {
         ))}
       </div>
     </>
+  );
+}
+
+/**
+ * A tenant's onboarding progress in the platform tenant list. Following it acts on the tenant
+ * (the existing act-as call) and opens its Onboarding page (R5.1, R5.4).
+ */
+function OnboardingLink({
+  slug,
+  progress,
+}: {
+  slug: string;
+  progress: TenantOnboardingProgress | undefined;
+}) {
+  if (!progress) return <>Unknown</>;
+  return (
+    <ActionButton
+      label={`${progress.completed} of ${progress.total}`}
+      method="POST"
+      path="/auth/platform/act-as"
+      body={{ tenantSlug: slug }}
+      secondary
+      testId={`onboarding-open-${slug}`}
+      nextHref="/admin/onboarding"
+      successText="Opening onboarding"
+    />
   );
 }
