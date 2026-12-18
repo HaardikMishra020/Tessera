@@ -2,6 +2,7 @@ import { jsonSchemaOf } from '@tessera/schemas';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { adminGet, adminGetOptional } from '@/lib/admin/api';
+import { authorLabel } from '@/lib/admin/assistant';
 import { hasPermission, portalUrl, type AdminSession } from '@/lib/admin/session';
 import type {
   ConfigKindSegment,
@@ -9,6 +10,7 @@ import type {
   ConfigObjectView,
   ConfigVersionView,
 } from '@/lib/admin/types';
+import { loadUserNames } from '@/lib/admin/user-names';
 import { ActionButton } from './action-button';
 import styles from './admin.module.css';
 import { JsonEditorForm } from './json-editor-form';
@@ -163,6 +165,7 @@ export async function ConfigObjectEdit({
   const draft = await adminGetOptional<ConfigObjectView>(`${base}?state=draft`);
   if (!draft) notFound();
   const history = await adminGet<ConfigVersionView[]>(`${base}/history`);
+  const names = await loadUserNames(session);
   const canPublish = hasPermission(session, 'pages.publish');
   const unpublishedChanges = draft.publishedVersion !== draft.draftVersion;
   return (
@@ -249,7 +252,17 @@ export async function ConfigObjectEdit({
                 {v.state}
                 {v.sourceVersion !== null ? ` (from ${v.sourceVersion})` : ''}
               </td>
-              <td>{v.author.type}</td>
+              <td data-testid={`config-history-author-${v.version}`}>
+                {authorLabel(v.author, names)}
+                {v.author.generationId ? (
+                  <>
+                    {' '}
+                    <Link href={`/admin/approvals/${encodeURIComponent(v.author.generationId)}`}>
+                      Open the proposal
+                    </Link>
+                  </>
+                ) : null}
+              </td>
               <td>{v.createdAt.slice(0, 19).replace('T', ' ')}</td>
               <td>
                 {canPublish && v.version !== draft.publishedVersion ? (

@@ -11,6 +11,7 @@ import {
 import type { MappingPreview, ParserView } from '@/lib/admin/types';
 import admin from '../admin.module.css';
 import { callJson, type ApiFailure } from '../client-api';
+import { SuggestMappingButton } from '../assistant/suggest-mapping-button';
 import { MappingEditor } from '../mapping-editor';
 import styles from './sources.module.css';
 
@@ -32,6 +33,8 @@ export interface SourceMappingEditorProps {
    * API previews the latest run, which may hold no raw records when every record was a duplicate.
    */
   sampleRunId: string | null;
+  /** Whether the user may ask the assistant for a mapping (`ai.generate`, R6.18). */
+  canSuggest?: boolean;
   children?: ReactNode;
 }
 
@@ -63,6 +66,7 @@ export function SourceMappingEditor({
   entityTypes,
   hasSample,
   sampleRunId,
+  canSuggest = false,
   children,
 }: SourceMappingEditorProps) {
   const router = useRouter();
@@ -174,6 +178,9 @@ export function SourceMappingEditor({
         <p className={styles.muted}>
           No run has fetched records yet; press Run now above, then Preview to see the columns.
         </p>
+      ) : null}
+      {canSuggest && parser === null && hasSample && entityType ? (
+        <SuggestMappingButton sourceId={sourceId} entityType={entityType} />
       ) : null}
       <MappingEditor
         entityTypeFields={type?.fields ?? []}
