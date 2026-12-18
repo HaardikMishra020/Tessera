@@ -26,6 +26,7 @@ export interface ModuleManifest<
   TWidgetType extends ModuleContribution = ModuleContribution,
   TArchetype extends ModuleContribution = ModuleContribution,
   TPage extends ModuleContribution = ModuleContribution,
+  TConnector extends ModuleContribution = ModuleContribution,
 > {
   key: string;
   name: string;
@@ -34,6 +35,8 @@ export interface ModuleManifest<
   archetypes?: readonly TArchetype[];
   /** Widget types available in the page builder once the module is enabled. */
   widgetTypes?: readonly TWidgetType[];
+  /** Connector definitions (Spec 02); typed fully in @tessera/connector-sdk. */
+  connectors?: readonly TConnector[];
   /** Default page documents, seeded as drafts on enable. */
   pages?: readonly TPage[];
   /** Permissions the module checks; the registry records the module key as owner. */
@@ -70,6 +73,7 @@ export function validateModuleManifest(manifest: ModuleManifest): ManifestIssue[
   issues.push(
     ...duplicateKeys(manifest.archetypes, 'archetypes'),
     ...duplicateKeys(manifest.widgetTypes, 'widgetTypes'),
+    ...duplicateKeys(manifest.connectors, 'connectors'),
     ...duplicateKeys(manifest.pages, 'pages'),
     ...duplicateKeys(manifest.permissions, 'permissions'),
   );

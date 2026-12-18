@@ -26,14 +26,3 @@ export function contentHash(payload: unknown): string {
 export function fetchedRecord(payload: unknown, externalId: string | null = null): FetchedRecord {
   return { externalId, payload, contentHash: contentHash(payload) };
 }
-
-/**
- * Connector contract (docs/ARCHITECTURE.md, "Connector interface"). The upload connector is
- * implemented inside the API; scheduled connectors arrive with Spec 02.
- */
-export interface Connector<TConfig = unknown> {
-  readonly type: string;
-  validateConfig(config: unknown): TConfig;
-  test(config: TConfig): Promise<{ ok: boolean; message?: string }>;
-  fetch(config: TConfig, checkpoint: unknown | null): AsyncIterable<FetchedRecord>;
-}

@@ -1,0 +1,173 @@
+# Spec 02: Structured ingestion and demo environment
+
+Status: In progress
+Owner: Product owner
+Approved on: 2026-12-18 (demo track approved for immediate build; the "after the demo" tasks are planned and sequenced, not yet scheduled)
+Architecture sections: Connector and parser framework; Ingestion engine; Core data model (data_sources, connector_runs); Security (secrets at rest); Module contract; MVP build order
+
+## 1. Goal
+
+When this increment is done a tenant administrator can connect live sources (a Google Sheet shared by link, a REST API, a database table or query) in addition to file uploads, give each source a refresh schedule that the end user controls, and see the fetched rows normalised into typed records and served on dashboards through the same semantic layer as uploads. A demo environment (`pnpm demo`) brings up a populated tenant with sources, records and dashboards so the platform can be shown end to end in one sitting.
+
+The increment is split into a **demo track** (T2.1 to T2.11), which is built first and gives a complete connectors → normalisation → dashboards demonstration, and **after the demo** tasks (T2.12 onwards), which complete the increment to the standard of the architecture document. Nothing in the demo track is a throwaway: every piece is production code with tests, built under the same rules as Spec 01.
+
+## 2. Gate
+
+On the demo environment (`pnpm demo` on a fresh machine with Docker): the `demo` tenant has three live sources beside the CSV upload: a Google Sheet shared by link (`DEMO_SHEET_URL`, or the REST stand-in when unset), a REST API (the demo stand-in server) and a Postgres table (a schema the demo seed fills in the local database, standing in for an external database). Each source has a schedule. Pressing "Run now" on each source lands typed records with lineage visible on the source's run history; the Overview dashboard (KPI, line chart by month, bar by category, filterable table) updates without any SQL in widget or page code; changing a source's schedule from 15 minutes to 5 minutes takes effect without a restart; a tenant B user sees none of it. Evidence is recorded in `docs/specs/evidence/02/` by `pnpm gate:02`. A person ticks the gate in `PROGRESS.md`.
+
+## 3. Scope
+
+In scope:
+
+- Connector contract and registry in `@tessera/connector-sdk`; connectors as modules under `modules/connector-*` loaded by the host from configuration (ADR 0009).
+- Data sources with configuration validated by the connector's own schema, secrets encrypted at rest, a schedule per source (manual, interval, cron), checkpoints, run history and health.
+- Scheduler and `connector.run` job in the worker; manual runs from the admin console.
+- Connectors: Google Sheets by link, generic REST API, Postgres database. File upload stays as it is (Spec 01).
+- Parser per data source (the mapping parser from Spec 01 generalised from "upload source of an entity type" to "any source").
+- Admin console: sources list, create wizard with generated configuration form, test connection, schedule editor, run history, mapping editor per source.
+- Demo environment: `pnpm demo`, demo seed, stand-in REST server and database schema, demo script.
+- Polish of the screens the demo touches: mapping editor as a column table, portal shell.
+
+Out of scope (and where it is covered instead):
+
+- PDF, email and chat sources, AI parsers (Spec 03).
+- Drag-and-drop page builder, drill-down, saved reports, exports (Spec 04).
+- Self-service onboarding and polished admin forms beyond the demo path (Spec 05).
+- Module marketplace, AI-generated configuration (Spec 06).
+- MySQL and SQL Server dialects of the database connector (follow the Postgres one; T2.13).
+
+## 4. Requirements
+
+### 4.1 Connector contract and modules
+
+- R2.1 The connector SDK shall define `ConnectorDefinition`: key, name, description, a Zod configuration schema, the list of secret configuration fields, `test(config)`, optional `discoverStreams(config)` and `describeSchema(config, stream)`, and `fetch(config, stream, checkpoint)` returning pages of raw records with a new checkpoint and a done flag.
+- R2.2 The connector SDK shall provide a `ConnectorRegistry` that rejects duplicate and unknown keys with typed errors and lists definitions with their configuration JSON Schema for the admin console.
+- R2.3 Connectors shall be modules under `modules/connector-*`, each exporting a `ModuleManifest` with a `connectors` contribution; the API and the worker shall load the modules named in `TESSERA_MODULES` at startup through the core module loader (ADR 0009) and register their contributions. Core code never imports a module statically (R1.5 stays enforced).
+- R2.4 Every raw record a connector yields shall carry an external id where the source has one, a content hash, and the stream it came from; refetching identical content shall create no new raw record (Spec 01 R1.19 applies).
+
+### 4.2 Data sources, secrets and schedules
+
+- R2.5 The system shall store data sources per tenant with connector key, name, configuration, stream, schedule, checkpoint, status and health, under row-level security.
+- R2.6 When a data source is saved, the API shall validate the configuration with the connector's schema and encrypt the fields the connector marks secret with AES-256-GCM under the platform master key; reads shall return secret fields masked and shall never return plaintext.
+- R2.7 The end user shall be able to set and later change a source's freshness: manual only, every N minutes (5 to 1440), or a cron expression with a timezone, and pause it; a change shall take effect on the next scheduler reconciliation (within one minute) without a restart.
+- R2.8 When a run is requested for a source that already has a running run, the system shall skip it and record the skip; two runs of one source never overlap.
+- R2.9 A connector run shall record trigger (schedule, manual, event, upload, replay), timings, fetched, written, merged, rejected, error and the checkpoint reached; the source shall carry last run time and a health of `healthy`, `warning` (last run rejected rows) or `failing` (last run failed).
+- R2.10 When a run finishes fetching, the worker shall parse the run's raw records with the source's active parser in the same way as an upload, so typed records carry lineage to the run and raw records.
+- R2.11 If a source has no parser, a run shall still store raw records and mark the run as awaiting a parser.
+
+### 4.3 Connectors
+
+- R2.12 The Google Sheets connector shall accept a sheet link shared with anyone who has the link (and an optional tab id), fetch the tab as CSV through the export endpoint, treat the first non-empty row as the header, and perform a full refresh deduplicated by row content hash.
+- R2.13 The REST connector shall accept URL, method, headers, authentication (none, bearer, basic, header), a path to the records array in the response, an optional id field, pagination (none, page number, cursor in body, next URL in body) and an optional incremental parameter fed from the checkpoint.
+- R2.14 The Postgres connector shall accept a connection string (secret), a table or a read-only query, an optional cursor column for incremental loads and an optional id column; it shall run inside a read-only transaction, page results, and store the highest cursor value as the checkpoint.
+- R2.15 Each connector's `test` shall report reachability and the first problem in one sentence suitable for the admin screen; connectors shall never log secrets.
+
+### 4.4 Admin console
+
+- R2.16 The admin console shall list a tenant's sources with connector, schedule, last run, health and counts, and shall let a user with `sources.manage` create a source from a connector picker, fill a configuration form generated from the connector's JSON Schema (secret fields as password inputs), test the connection, set the schedule, save, run now, see the run history, and open the mapping editor for the source.
+- R2.17 The mapping editor shall offer a column table (source column from the latest run's sample, target field, transforms) with the JSON view still available; preview and save behave as in Spec 01 R1.23.
+
+### 4.5 Demo environment
+
+- R2.18 `pnpm demo` shall start the local services, migrate, seed, build the demo tenant and start the apps; `pnpm demo:seed` alone shall be idempotent.
+- R2.19 The demo seed shall create tenant `demo` with the archetype entity types, the Spec 01 CSV upload parsed, three live sources (Sheets when `DEMO_SHEET_URL` is set, REST stand-in, Postgres stand-in) with mappings and schedules, semantic definitions, an Overview dashboard with KPI, line chart by month, bar chart by category and filterable table, a Sources page, and a menu.
+- R2.20 The REST stand-in server shall serve `fixtures/demo/*.json` with page-number pagination from `tooling/demo-server` on `DEMO_SERVER_PORT` (default 4500); the Postgres stand-in shall be schema `demo_source` in the local database, filled by the seed with rows the seed also varies on each run so a rerun shows new records arriving.
+- R2.21 `docs/DEMO.md` shall hold the demo script: what to start, what to click, what to say, and the fallbacks when a live source is unavailable.
+
+## 5. Design
+
+### 5.1 Packages and files
+
+- `packages/connector-sdk/src/connector.ts`: `ConnectorDefinition`, `ConnectorRegistry`, `FetchPage`, `ConnectorTestResult`, `ConnectorRegistryError`. `raw.ts` keeps `FetchedRecord`, `contentHash`, `fetchedRecord`.
+- `packages/core/src/module-loader.ts`: `loadModules(names, registries)`; `ModuleManifest` gains `connectors?: readonly TConnector[]`.
+- `packages/core/src/secrets.ts`: `SecretBox` (AES-256-GCM, key from `TESSERA_MASTER_KEY`, 32 bytes base64), `encryptFields(doc, paths)`, `decryptFields`, `maskFields`. Per-tenant data keys wrapped by the master key arrive with T2.12.
+- `packages/schemas/src/source.ts`: `scheduleSchema`, `dataSourceSchema` (name, connector, stream, config as unknown validated by the connector, schedule), `sourceHealthSchema`.
+- `packages/db/migrations/0009_sources_scheduling.sql`: `data_sources` gains `stream text`, `checkpoint jsonb`, `last_run_at`, `health`; `connector_runs.trigger` gains `skipped` status handling via a new status value `skipped`; index on `(tenant_id, status)`.
+- `apps/api/src/sources/*`: routes in 5.3. `apps/api/src/parsers` generalised: `ParsersService` keyed by source id; the Spec 01 entity-type routes delegate to the upload source.
+- `apps/worker/src/processors/connector-run.ts` (`processConnectorRun`), `apps/worker/src/scheduler.ts` (reconciles BullMQ job schedulers `source:<id>` with `data_sources.schedule` every minute and on `sources.changed` events).
+- `modules/connector-google-sheets`, `modules/connector-rest`, `modules/connector-postgres`: one package each, `src/index.ts` exports the manifest and the definition, tests with mocked `fetch` (Sheets, REST) and Testcontainers (Postgres).
+- `tooling/demo-server`: stand-in REST API. `packages/db/src/demo-seed.ts` and `scripts/demo-seed.ts`: the demo tenant. `docs/DEMO.md`.
+- `apps/web/app/admin/sources/**`, `apps/web/components/admin/mapping-editor/**`, `apps/web/components/portal/shell.tsx`.
+
+### 5.2 Key interfaces
+
+```ts
+// packages/connector-sdk
+export interface FetchPage {
+  records: FetchedRecord[];
+  checkpoint: unknown | null;
+  done: boolean;
+}
+export interface ConnectorDefinition<TConfig = unknown> {
+  key: string; // connector type stored in data_sources.connector_type
+  name: string;
+  description: string;
+  configSchema: z.ZodType<TConfig>;
+  secretFields: readonly string[]; // dotted paths inside the config
+  test(config: TConfig): Promise<ConnectorTestResult>;
+  discoverStreams?(config: TConfig): Promise<ConnectorStream[]>;
+  describeSchema?(config: TConfig, stream: string): Promise<{ columns: string[] }>;
+  fetch(config: TConfig, stream: string, checkpoint: unknown | null): AsyncIterable<FetchPage>;
+}
+```
+
+Schedule document (packages/schemas):
+
+```json
+{ "kind": "interval", "everyMinutes": 15, "timezone": "Europe/London", "paused": false }
+```
+
+Jobs: `connector.run { tenantId, sourceId, runId, trigger }` on the `ingestion` queue; schedulers `source:<sourceId>` on the `ingestion` queue created by the worker's reconciler. Events: `sources.changed`, `sources.run_finished`.
+
+### 5.3 Routes
+
+| Route                                                                                                     | Permission       | Behaviour                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /connectors`                                                                                         | `sources.manage` | Registered connectors with name, description, JSON Schema, secret fields                                                                           |
+| `GET /sources`, `POST /sources`, `GET/PUT/DELETE /sources/:id`                                            | `sources.manage` | CRUD; config validated by the connector; secrets encrypted on write, masked on read; `PUT` keeps stored secrets when the masked value is sent back |
+| `POST /sources/test`                                                                                      | `sources.manage` | Runs the connector's `test` on an unsaved config (or `{ sourceId }` for a saved one)                                                               |
+| `PUT /sources/:id/schedule`                                                                               | `sources.manage` | Replaces the schedule; publishes `sources.changed`                                                                                                 |
+| `POST /sources/:id/run`                                                                                   | `sources.manage` | Creates a run with trigger `manual` and enqueues `connector.run`; 409 when a run is already running                                                |
+| `GET /sources/:id/runs`                                                                                   | `sources.manage` | Run history, newest first                                                                                                                          |
+| `GET/PUT /sources/:id/parser`, `POST /sources/:id/parser/preview`, `POST /sources/:id/runs/:runId/replay` | `sources.manage` | Parser per source (Spec 01 semantics)                                                                                                              |
+
+## 6. Tasks
+
+### Demo track (built first, in this order; parallel where marked)
+
+- [ ] T2.1 Connector contract and registry in `@tessera/connector-sdk`; `ModuleManifest.connectors`; core module loader (ADR 0009). (R2.1, R2.2, R2.3) Tests: registry accept/reject; loader loads a fixture module; manifest validation.
+- [ ] T2.2 Secrets at rest in `@tessera/core`: `SecretBox`, field encryption, masking, master key from env. (R2.6) Tests: round trip, tamper detection, masking, missing key error. (parallel with T2.3)
+- [ ] T2.3 Data sources: schedule and source schemas, migration 0009, repository, API routes of 5.3, parser per source with Spec 01 routes delegating. (R2.4 to R2.9, R2.11) Tests: isolation; CRUD with secret masking and keep-on-write; run request and 409; schedule update event.
+- [ ] T2.4 Worker: `connector.run` processor, scheduler reconciler, health and checkpoint updates, parse after fetch. (R2.7 to R2.11) Tests: processor with a fake connector (pages, checkpoint, dedup, parse, health); reconciler creates, updates and removes schedulers from source rows; overlapping run skipped.
+- [ ] T2.5 Google Sheets link connector module. (R2.12, R2.15) Tests: link parsing, export URL, header detection, full refresh dedup, test messages, with mocked fetch. (parallel with T2.6, T2.7)
+- [ ] T2.6 REST API connector module. (R2.13, R2.15) Tests: auth kinds, records path, each pagination kind, incremental parameter, error messages, with mocked fetch.
+- [ ] T2.7 Postgres connector module. (R2.14, R2.15) Tests: Testcontainers Postgres; table and query modes; cursor checkpoint; read-only enforcement; test messages.
+- [ ] T2.8 Admin console sources screens: list, create wizard with generated form, test, schedule, run now, runs, mapping per source. (R2.16) Tests: e2e `e2e/sources.spec.ts` against the REST stand-in and the Postgres stand-in.
+- [ ] T2.9 Mapping editor column table and portal shell polish. (R2.17) Tests: unit tests for the column-table to mapping-document conversion; e2e update of admin walkthrough. (parallel with T2.8)
+- [ ] T2.10 Demo environment: `pnpm demo`, `pnpm demo:seed`, `tooling/demo-server`, `demo_source` schema, `docs/DEMO.md`. (R2.18 to R2.21) Tests: seed idempotence test; demo-server pagination test.
+- [ ] T2.11 Gate 2 run: `pnpm gate:02`, `e2e/gate-02.spec.ts`, evidence in `docs/specs/evidence/02/`. A person ticks the gate.
+
+### After the demo (planned, in order)
+
+- [ ] T2.12 Per-tenant data keys wrapped by the master key; key rotation command; secrets re-encrypted. (R2.6 strengthened per the architecture)
+- [ ] T2.13 Database connector dialects: MySQL and SQL Server behind the Postgres connector's shape. (R2.14)
+- [ ] T2.14 Excel from a watched object-storage prefix: new file version replaces the stream. (architecture, Initial connectors)
+- [ ] T2.15 Run failure classification (retryable, terminal), exponential backoff, source health history, `sources.health_changed` event for later alerting.
+- [ ] T2.16 Schema drift detection: `describeSchema` compared with the mapping on each run; warnings on the run and the source.
+- [ ] T2.17 Google Sheets incremental strategy: Drive modified time via service account, then row hash comparison.
+- [ ] T2.18 Currency-aware money aggregation: sum per currency or convert with a tenant rate table (found in the Spec 01 gate).
+- [ ] T2.19 Admin forms beyond the demo path: schedule presets, run detail view with rejected rows and raw sample, source pause and archive.
+
+## 7. Test plan
+
+Gate scenario in section 2 as `e2e/gate-02.spec.ts`. Fixtures: `fixtures/demo/parties.json`, `fixtures/demo/movements-page-*.json` for the REST stand-in; `fixtures/transactions-500.csv` and `fixtures/parties.csv` from Spec 01; `demo_source.movements` filled by the demo seed. Connector unit tests mock `fetch` with recorded responses under each module's `test/fixtures`. The Postgres connector and the processor use Testcontainers.
+
+## 8. Open questions
+
+- [ ] Which public Google Sheet is used in the demo? The product owner shares one by link and sets `DEMO_SHEET_URL`; until then the REST stand-in plays that role. (Product owner, before the demo)
+
+## 9. Change log
+
+| Date       | Change                                                                                                                                                                                                                                                                                                         | By    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 2026-12-18 | Created. Split into a demo track (T2.1 to T2.11) built today and after-the-demo tasks (T2.12 onwards), at the product owner's request for a demonstrable connectors → normalisation → dashboards flow without lowering the standard of the code. ADR 0009 records host-side module loading from configuration. | Agent |

@@ -4,12 +4,12 @@ This file is the single place that says where the work stands. Agents read it fi
 
 ## Now
 
-|                  |                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------- |
-| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                          |
-| Next task        | Gate 1 review: a person ticks the gate after reviewing docs/specs/evidence/01/; then Spec 02 |
-| Blocked          | Nothing                                                                                      |
-| Last updated     | 2026-12-18                                                                                   |
+|                  |                                                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Active increment | 2: Structured ingestion and demo environment (`docs/specs/02-structured-ingestion.md`); Gate 1 awaits a person's review |
+| Next task        | Demo track T2.1 to T2.11 in order (parallel agents where the spec allows); after-the-demo tasks T2.12 onwards follow    |
+| Blocked          | Nothing                                                                                                                 |
+| Last updated     | 2026-12-18                                                                                                              |
 
 How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
 
@@ -17,14 +17,14 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 
 ## Increments
 
-| #   | Increment                                     | Spec                             | Status                       | Gate |
-| --- | --------------------------------------------- | -------------------------------- | ---------------------------- | ---- |
-| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | 16 of 16 tasks, gate pending | [ ]  |
-| 2   | Structured ingestion                          | not written                      | Pending                      | [ ]  |
-| 3   | Unstructured ingestion and APIs               | not written                      | Pending                      | [ ]  |
-| 4   | Dashboard and report builder                  | not written                      | Pending                      | [ ]  |
-| 5   | Admin console and onboarding                  | not written                      | Pending                      | [ ]  |
-| 6   | Customer module and AI-assisted configuration | not written                      | Pending                      | [ ]  |
+| #   | Increment                                     | Spec                                    | Status                             | Gate |
+| --- | --------------------------------------------- | --------------------------------------- | ---------------------------------- | ---- |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md`        | 16 of 16 tasks, gate pending       | [ ]  |
+| 2   | Structured ingestion and demo environment     | `docs/specs/02-structured-ingestion.md` | 0 of 19 tasks (demo track 0 of 11) | [ ]  |
+| 3   | Unstructured ingestion and APIs               | not written                             | Pending                            | [ ]  |
+| 4   | Dashboard and report builder                  | not written                             | Pending                            | [ ]  |
+| 5   | Admin console and onboarding                  | not written                             | Pending                            | [ ]  |
+| 6   | Customer module and AI-assisted configuration | not written                             | Pending                            | [ ]  |
 
 Each increment's spec is written from `docs/specs/TEMPLATE.md` and approved by the product owner before its first task starts. The one-line scope of each pending increment is in `docs/ARCHITECTURE.md`, "MVP build order".
 
@@ -50,12 +50,35 @@ Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic quer
 - [x] T1.16 Gate run script and evidence
 - [ ] **Gate 1 passed** (ticked by a person; evidence in `docs/specs/evidence/01/`)
 
-## Increment 2: Structured ingestion
+## Increment 2: Structured ingestion and demo environment
 
-Gate: scheduled runs from Google Sheets, Excel and a database land typed records with lineage for two tenants. Tasks are written when the spec is approved.
+Gate: on the demo environment the `demo` tenant has three live sources (Google Sheet by link or the REST stand-in, REST API, Postgres table) with schedules; "Run now" lands typed records with lineage and the Overview dashboard updates through semantic queries only; a schedule change takes effect without a restart; tenant B sees nothing. Full scenario in the spec, section 2. The demo track (T2.1 to T2.11) is built first; T2.12 onwards after the demo.
 
-- [ ] Spec 02 written and approved
-- [ ] **Gate 2 passed**
+Demo track:
+
+- [ ] T2.1 Connector contract and registry, manifest `connectors`, core module loader (ADR 0009)
+- [ ] T2.2 Secrets at rest (`SecretBox`, field encryption, masking)
+- [ ] T2.3 Data sources: schemas, migration 0009, repository, API, parser per source
+- [ ] T2.4 Worker: `connector.run` processor, scheduler reconciler, health, parse after fetch
+- [ ] T2.5 Google Sheets link connector module
+- [ ] T2.6 REST API connector module
+- [ ] T2.7 Postgres connector module
+- [ ] T2.8 Admin console sources screens
+- [ ] T2.9 Mapping editor column table and portal shell polish
+- [ ] T2.10 Demo environment: `pnpm demo`, demo seed, stand-in server, `docs/DEMO.md`
+- [ ] T2.11 Gate 2 run script and evidence
+- [ ] **Gate 2 passed** (ticked by a person; evidence in `docs/specs/evidence/02/`)
+
+After the demo:
+
+- [ ] T2.12 Per-tenant data keys wrapped by the master key, rotation
+- [ ] T2.13 Database connector dialects: MySQL, SQL Server
+- [ ] T2.14 Excel from a watched object-storage prefix
+- [ ] T2.15 Run failure classification, backoff, health history, `sources.health_changed`
+- [ ] T2.16 Schema drift detection against the mapping
+- [ ] T2.17 Google Sheets incremental strategy via service account
+- [ ] T2.18 Currency-aware money aggregation
+- [ ] T2.19 Admin forms beyond the demo path
 
 ## Increment 3: Unstructured ingestion and APIs
 
@@ -111,6 +134,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 | Date       | Entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | T1.16 done: `pnpm gate:01` (`e2e/gate-01.run.ts`) resets docker compose (`--keep-data` to skip), migrates, seeds and runs `e2e/gate-01.spec.ts` on one worker, which performs the whole Spec 01 gate through the admin screens and the portal and writes `docs/specs/evidence/01/` (11 screenshots at 1280x800, README.md, query-log.md with every widget query, its explained SQL and the SQL scan of `packages/widgets/src`, `modules/platform-bi/src` and `apps/web`: 94 files, no matches). Fresh run: 535 fixture rows → 520 raw records (15 verbatim duplicates collapsed), 512 written, 0 merged, 8 rejected (bad dates); 6 parties; tenant B gets 404/404/404 and 400 unknown_metric. Worker gained `GET /healthz` on `WORKER_PORT` so Playwright starts it; mapping preview now defaults to the latest upload run rather than a newer replay run; docker-compose project name pinned to `tessera`. e2e 32 passed, unit 371 passed. A person reviews the evidence and ticks the gate. |
+| 2026-12-18 | Spec 02 written and approved for the demo track by the product owner: the goal for today is a demonstrable connectors → normalisation → dashboards flow at full code quality; remaining platform work is planned as after-the-demo tasks and later specs. ADR 0009 (modules loaded from configuration) recorded.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2026-12-18 | T1.14 done: portal renders a published page per key from configuration (draft with `?preview=1` and banner), widgets on the 12-column grid bound to `POST /semantic/query`, one filter state from page filters and filter_bar widgets re-querying without reload and mirrored in the URL (`f.<dim>=a,b`, `d.<dim>=from..to`), menu filtered by the API, 403 shown as the API's refusal, dev-only `/widgets-gallery`. Fixed `executeCompiled` array binding that broke every `in` filter through the API. `e2e/portal.spec.ts` 7 passed in the agent's worktree; unit 355 there.                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 2026-12-18 | T1.15 done: minimum admin console in `apps/web/app/admin` (platform sign-in, tenant list and creation, act-as selector; per-tenant sections for entity types, uploads with mapping preview and replay, semantic definitions, pages and menus with publish and rollback, users and roles, audit log) as JSON forms backed by `jsonSchemaOf` from `@tessera/schemas`; API routes `GET/POST /platform/tenants`, `GET/POST /users`, `PUT /users/:id/roles`, `GET /roles`, `GET /audit`; `provisionTenant` in `@tessera/db` shared by seed and API (migration 0008 makes `app.ensure_records_partition` SECURITY DEFINER); BullMQ job ids fixed (`:` rejected by BullMQ, found by e2e); `e2e/admin.spec.ts` walkthrough. 15 new tests; e2e 16 passed in the agent's worktree.                                                                                                                                                                                                                      |
 | 2026-12-18 | T1.13 done: `@tessera/widgets` registry with six core widget types (kpi_card, table, bar_chart, line_chart, filter_bar, text_block), options schemas, query specs, examples, `WidgetGallery` and `formatValue`; React-free `@tessera/widgets/schemas` subpath wired into the config API as `WIDGET_OPTIONS_VALIDATOR` (options schema plus query spec per widget, R1.31); `ModuleManifest` in `@tessera/core`; `@tessera/platform-bi` manifest with four archetypes, six widget types and the default Viewer page. 94 widget and module tests plus 3 config API cases.                                                                                                                                                                                                                                                                                                                                                                                                                        |
