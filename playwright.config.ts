@@ -7,7 +7,7 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 const WEB_PORT = process.env['WEB_PORT'] ?? '3000';
 
 /**
- * End-to-end tests run against the web app and the API started from source, on top of the local
+ * End-to-end tests run against the web app, the API and the worker started from source, on top of the local
  * docker-compose Postgres, migrated and seeded by e2e/global-setup.ts. Tenants are addressed as
  * `<slug>.localhost`, which browsers resolve to loopback without any hosts-file entry.
  */
@@ -29,6 +29,13 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}/healthz`,
       reuseExistingServer: !process.env['CI'],
       timeout: 180_000,
+    },
+    {
+      // Uploads become records only when the worker runs the parse job (gate-01 waits for it).
+      command: 'pnpm --filter @tessera/worker dev',
+      url: `http://localhost:${process.env['WORKER_PORT'] ?? '4001'}/healthz`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
     },
   ],
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],

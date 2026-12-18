@@ -8,6 +8,7 @@ import {
 import { createDatabase, type DatabaseHandle } from '@tessera/db';
 import { Queue, Worker, type Job } from 'bullmq';
 import { Redis } from 'ioredis';
+import { createServer, type Server } from 'node:http';
 import { createEventBus, drainOutbox } from './processors/outbox-drain';
 import { bumpRecordVersions } from './processors/result-cache';
 import {
@@ -26,6 +27,26 @@ export const MAINTENANCE_QUEUE = 'maintenance';
 const log = (line: string): void => console.log(`[@tessera/worker] ${line}`);
 
 /**
+ * Liveness probe: `GET /healthz` answers 200 once the queues are listening. Playwright (and any
+ * orchestrator) can only wait on a URL, so this is the one HTTP route the worker serves; it has
+ * no API surface and nothing tenant-scoped behind it.
+ */
+function startHealthServer(port: number): Promise<Server> {
+  return new Promise((resolveServer, reject) => {
+    const server = createServer((req, res) => {
+      if (req.method === 'GET' && req.url === '/healthz') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ status: 'ok', service: '@tessera/worker' }));
+        return;
+      }
+      res.writeHead(404).end();
+    });
+    server.once('error', reject);
+    server.listen(port, () => resolveServer(server));
+  });
+}
+
+/**
  * Runs the BullMQ workers for the ingestion queue (upload.parse, records.replay) and the
  * maintenance queue (outbox.drain as a repeatable job). Same packages as the API, no controllers.
  */
@@ -34,6 +55,7 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
   private workers: Worker[] = [];
   private maintenance: Queue | null = null;
   private redis: Redis | null = null;
+  private health: Server | null = null;
   private readonly factory: ParserFactory = parserFactory;
 
   constructor(@Inject(DATABASE) private readonly database: DatabaseHandle) {}
@@ -94,9 +116,14 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
         log(`job ${job?.name ?? '?'} ${job?.id ?? ''} failed: ${err.message}`),
       );
     log(`listening on queues ${INGESTION_QUEUE}, ${MAINTENANCE_QUEUE}`);
+
+    const healthPort = Number(process.env['WORKER_PORT'] ?? 4001);
+    this.health = await startHealthServer(healthPort);
+    log(`health endpoint on http://localhost:${healthPort}/healthz`);
   }
 
   async onModuleDestroy(): Promise<void> {
+    await new Promise<void>((done) => (this.health ? this.health.close(() => done()) : done()));
     await Promise.all(this.workers.map((w) => w.close()));
     await this.maintenance?.close();
     await this.redis?.quit();
