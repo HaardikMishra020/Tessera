@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ValidationError, type TenantContext } from '@tessera/core';
 import type { SemanticDefinitionKind } from '@tessera/db';
+import type { SemanticCatalog } from '@tessera/semantic';
 import { Ctx } from '../common/decorators';
 import { SemanticService, type DefinitionView, type QueryResult } from './semantic.service';
 
@@ -36,6 +37,12 @@ export class SemanticController {
   @Get('model')
   model(@Ctx() ctx: TenantContext): ReturnType<SemanticService['model']> {
     return this.service.model(ctx);
+  }
+
+  /** What a query builder may offer this caller (R4.6). */
+  @Get('catalog')
+  catalog(@Ctx() ctx: TenantContext): Promise<SemanticCatalog> {
+    return this.service.catalog(ctx);
   }
 
   @Get('definitions')
