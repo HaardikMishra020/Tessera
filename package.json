@@ -1,0 +1,39 @@
+{
+  "name": "tessera",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "docker compose up -d && turbo run dev",
+    "build": "turbo run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "eslint . --ignore-pattern tooling/lint/fixtures && depcruise apps packages modules --config .dependency-cruiser.cjs",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @tessera/db migrate",
+    "db:seed": "pnpm --filter @tessera/db seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@tessera/lint": "workspace:*",
+    "@types/node": "^26.6.12",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

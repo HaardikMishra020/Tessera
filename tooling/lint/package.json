@@ -1,0 +1,15 @@
+{
+  "name": "@tessera/lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "typecheck": "echo 'plain JavaScript, nothing to typecheck'"
+  },
+  "dependencies": {
+    "eslint": "^10.17.0"
+  }
+}

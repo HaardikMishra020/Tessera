@@ -1,0 +1,114 @@
+# Tessera progress tracker
+
+This file is the single place that says where the work stands. Agents read it first in every session and update it at the end of every task. People tick gates. Nothing here is ever rewritten; corrections are new log lines.
+
+## Now
+
+|                  |                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                     |
+| Next task        | T1.2 `packages/db`: tenancy tables, row-level security, tenant scope, isolation harness |
+| Blocked          | Nothing                                                                                 |
+| Last updated     | 2026-12-18                                                                              |
+
+How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
+
+Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `[x]` done and merged · `[!]` blocked (explain under Open questions)
+
+## Increments
+
+| #   | Increment                                     | Spec                             | Status                      | Gate |
+| --- | --------------------------------------------- | -------------------------------- | --------------------------- | ---- |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (1 of 16 tasks) | [ ]  |
+| 2   | Structured ingestion                          | not written                      | Pending                     | [ ]  |
+| 3   | Unstructured ingestion and APIs               | not written                      | Pending                     | [ ]  |
+| 4   | Dashboard and report builder                  | not written                      | Pending                     | [ ]  |
+| 5   | Admin console and onboarding                  | not written                      | Pending                     | [ ]  |
+| 6   | Customer module and AI-assisted configuration | not written                      | Pending                     | [ ]  |
+
+Each increment's spec is written from `docs/specs/TEMPLATE.md` and approved by the product owner before its first task starts. The one-line scope of each pending increment is in `docs/ARCHITECTURE.md`, "MVP build order".
+
+## Increment 1: Metadata core
+
+Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic queries only, and a second tenant cannot see any of it. Full scenario in the spec, section 2.
+
+- [x] T1.1 Scaffold the monorepo, lint boundaries, CI, local environment
+- [ ] T1.2 `packages/db`: tenancy tables, row-level security, `tenantScope`, isolation test harness
+- [ ] T1.3 `packages/core`: tenant context, permissions, audit, events with outbox
+- [ ] T1.4 Auth, session with tenant claim, subdomain middleware, seed script
+- [ ] T1.5 `packages/schemas`: all configuration schemas with fixtures, JSON Schema generation
+- [ ] T1.6 Entity types, semantic field types, archetypes
+- [ ] T1.7 Records table and the write pipeline: validate, normalise, deduplicate, lineage
+- [ ] T1.8 CSV and XLSX upload to raw records
+- [ ] T1.9 Mapping parser, preview, replay
+- [ ] T1.10 Semantic model, query compiler, Postgres JSONB dialect
+- [ ] T1.11 Semantic query API, result metadata, Redis cache
+- [ ] T1.12 Configuration objects with draft and published versions; pages, menus, filter sets
+- [ ] T1.13 Widget registry and six core widgets; `modules/platform-bi` manifest
+- [ ] T1.14 Portal page renderer with filters and permission-aware menu
+- [ ] T1.15 Minimum admin console for the gate
+- [ ] T1.16 Gate run script and evidence
+- [ ] **Gate 1 passed** (ticked by a person; evidence in `docs/specs/evidence/01/`)
+
+## Increment 2: Structured ingestion
+
+Gate: scheduled runs from Google Sheets, Excel and a database land typed records with lineage for two tenants. Tasks are written when the spec is approved.
+
+- [ ] Spec 02 written and approved
+- [ ] **Gate 2 passed**
+
+## Increment 3: Unstructured ingestion and APIs
+
+Gate: PDF-extracted records and sheet records aggregate together in one report.
+
+- [ ] Spec 03 written and approved
+- [ ] **Gate 3 passed**
+
+## Increment 4: Dashboard and report builder
+
+Gate: an administrator builds and publishes a dashboard with no engineering help.
+
+- [ ] Spec 04 written and approved
+- [ ] **Gate 4 passed**
+
+## Increment 5: Admin console and onboarding
+
+Gate: a new tenant is onboarded end to end by configuration, with users, roles and menus.
+
+- [ ] Spec 05 written and approved
+- [ ] **Gate 5 passed**
+
+## Increment 6: Customer module and AI-assisted configuration
+
+Gate: a customer-specific page ships as a module without changes to the core. MVP complete.
+
+- [ ] Spec 06 written and approved
+- [ ] **Gate 6 passed**
+
+## Open questions
+
+Blockers and decisions waiting on a person. An agent adds a line with what it tried; a person answers in place and the agent moves the answer into the relevant spec or ADR.
+
+- [ ] Pilot tenants: which two or three, and their first report each. Needed before T1.9. (Product owner)
+- [ ] Default locale for parsing when a tenant has none. Proposed en-GB dates and dot decimal. Needed before T1.9. (Product owner)
+- [ ] Hosting provider and region for the first shared environment. Needed before T1.16. (Product owner)
+- [ ] Team size, so increment durations can be estimated after T1.4. (Product owner)
+- [ ] Domain and trademark check for the name Tessera. (Product owner)
+
+## Decisions made during the build
+
+Decisions that did not need a full ADR. Anything that changes the architecture gets an ADR instead and is linked here.
+
+| Date       | Decision                                                   | Where recorded                          |
+| ---------- | ---------------------------------------------------------- | --------------------------------------- |
+| 2026-12-18 | Project named Tessera                                      | `docs/ARCHITECTURE.md`, decisions table |
+| 2026-12-18 | Google Sheets via pasted link, service account recommended | `docs/adr/0007`                         |
+
+## Log
+
+Newest first. One line per task completion, gate, spec approval or notable event: date, what, pull request or evidence link.
+
+| Date       | Entry                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | T1.1 done on branch `feat/t1-1-scaffold`: pnpm and Turborepo workspace, 13 workspaces with READMEs, ESLint with the `no-domain-nouns` rule, dependency-cruiser boundary rules with fixture tests, Vitest, Playwright smoke test, docker-compose, `.env.example`, CI workflow. `pnpm lint`, `typecheck`, `test`, `build` and `test:e2e` pass locally. Not yet committed. |
+| 2026-12-18 | Repository documents created: architecture, constitution, glossary, ADRs 0001 to 0008, Spec 01, this tracker. No code yet.                                                                                                                                                                                                                                              |

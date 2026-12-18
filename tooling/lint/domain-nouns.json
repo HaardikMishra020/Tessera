@@ -1,0 +1,25 @@
+{
+  "comment": "Business concepts that must not appear as identifiers in packages/ or apps/. Matched on whole words after splitting camelCase, PascalCase and snake_case. Multi-word entries match consecutive words. Grows as pilot tenants are onboarded.",
+  "nouns": [
+    "sale",
+    "sales",
+    "invoice",
+    "vendor",
+    "supplier",
+    "customer",
+    "purchase",
+    "purchase order",
+    "sales order",
+    "inventory",
+    "stock",
+    "sku",
+    "product",
+    "shipment",
+    "payroll",
+    "employee",
+    "expense",
+    "budget",
+    "lead",
+    "deal"
+  ]
+}
