@@ -555,7 +555,7 @@ test.describe('Spec 04 gate', () => {
     const canvas = admin.getByTestId('builder-canvas');
     const preview = admin.getByTestId('builder-preview-filters');
     await expect(preview).toBeVisible();
-    await expect(preview.getByRole('group', { name: 'Period' })).toBeVisible();
+    await expect(preview.getByRole('group', { name: 'Period', exact: true })).toBeVisible();
     await expect(canvas.locator('[data-widget-type="kpi_card"] .tessera-kpi__value')).toHaveText(
       /\d/,
     );
@@ -797,7 +797,7 @@ test.describe('Spec 04 gate', () => {
       `Category = ${choice}: KPI ${totalCategory} (was ${totalBefore}), 1 bar (was ${barsBefore}), ${await rows.count()} region rows; URL carries \`f.transaction.category=${choice}\`.`,
     ]);
 
-    const period = filters.getByRole('group', { name: 'Period' });
+    const period = filters.getByRole('group', { name: 'Period', exact: true });
     await period.getByLabel('From').fill(VIEWER_RANGE.from);
     await period.getByLabel('To').fill(VIEWER_RANGE.to);
     await expect(page).toHaveURL(
