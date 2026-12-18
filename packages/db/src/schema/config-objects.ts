@@ -63,10 +63,16 @@ export const configObjectVersions = pgTable(
     sourceVersion: integer('source_version'),
     actorType: text('actor_type', { enum: ACTOR_TYPES }).notNull(),
     actorId: uuid('actor_id'),
+    /** 0015: the AI proposal an approval created this version from (actor_type 'ai' only). */
+    generationId: uuid('generation_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     unique().on(t.tenantId, t.objectId, t.version, t.state),
+    check(
+      'config_object_versions_generation_ai_check',
+      sql`${t.generationId} IS NULL OR ${t.actorType} = 'ai'`,
+    ),
     foreignKey({
       columns: [t.tenantId, t.objectId],
       foreignColumns: [configObjects.tenantId, configObjects.id],

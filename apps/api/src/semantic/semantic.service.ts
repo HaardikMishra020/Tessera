@@ -53,6 +53,9 @@ import {
 } from './query-cache';
 import { modelDefinitionOf } from './semantic-model';
 
+/** A dimension or metric document as its schema parsed it. */
+type DefinitionDocument = z.infer<typeof dimensionSchema> | z.infer<typeof metricSchema>;
+
 export interface DefinitionView {
   kind: SemanticDefinitionKind;
   key: string;
@@ -167,6 +170,34 @@ export class SemanticService {
     expectedVersion: number | null,
   ): Promise<DefinitionView> {
     this.registry.require(ctx, 'semantic.manage');
+    const parsed = this.parseDefinition(kind, key, body);
+    return tenantScope(this.database.db, ctx, (tx) =>
+      this.writeIn(tx, ctx, kind, key, parsed, expectedVersion),
+    );
+  }
+
+  /**
+   * `save` inside the caller's transaction, with the same model check, audit row and event: for
+   * the approval of an AI proposal, which creates several objects in one transaction (Spec 06,
+   * R6.16). The model is read in that transaction, so it sees what the approval wrote before.
+   */
+  async saveIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    kind: SemanticDefinitionKind,
+    key: string,
+    body: unknown,
+    expectedVersion: number | null,
+  ): Promise<DefinitionView> {
+    this.registry.require(ctx, 'semantic.manage');
+    return this.writeIn(tx, ctx, kind, key, this.parseDefinition(kind, key, body), expectedVersion);
+  }
+
+  private parseDefinition(
+    kind: SemanticDefinitionKind,
+    key: string,
+    body: unknown,
+  ): DefinitionDocument {
     const schema = kind === 'dimension' ? dimensionSchema : metricSchema;
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
@@ -179,48 +210,57 @@ export class SemanticService {
       throw new ValidationError(`The key of a ${kind} must match the URL`, [
         { path: 'key', message: `expected ${key}` },
       ]);
-    return tenantScope(this.database.db, ctx, async (tx) => {
-      const repo = new SemanticDefinitionRepository(tx, ctx.tenantId);
-      const { entityTypes, definitions } = await this.load(tx, ctx);
-      const current = definitions.find((d) => d.kind === kind && d.key === key) ?? null;
-      if (current && expectedVersion !== null && expectedVersion !== current.version)
-        throw new ConflictError(`The ${kind} ${key} was changed by someone else`, {
-          currentVersion: current.version,
-        });
-      const doc = parsed.data as { entityType?: string };
-      const entityTypeId = doc.entityType
-        ? (entityTypes.find((t) => t.key === doc.entityType)?.id ?? null)
-        : null;
-      const candidate = {
-        id: current?.id ?? '',
-        tenantId: ctx.tenantId,
-        kind,
-        key,
-        entityTypeId,
-        definition: parsed.data,
-        version: current?.version ?? 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } satisfies SemanticDefinitionRow;
-      this.checkModel(
-        modelDefinitionOf(entityTypes, [...definitions.filter((d) => d !== current), candidate]),
-      );
-      const row = current
-        ? await repo.update(current.id, current.version, { entityTypeId, definition: parsed.data })
-        : await repo.insert({ kind, key, entityTypeId, definition: parsed.data });
-      if (!row) throw new ConflictError(`The ${kind} ${key} was changed by someone else`);
-      await new PgAuditWriter(tx).write(ctx, {
-        action: current ? 'semantic.update' : 'semantic.create',
-        targetType: `semantic_${kind}`,
-        targetId: row.id,
-        before: current?.definition ?? null,
-        after: parsed.data,
+    return parsed.data;
+  }
+
+  private async writeIn(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    kind: SemanticDefinitionKind,
+    key: string,
+    definition: DefinitionDocument,
+    expectedVersion: number | null,
+  ): Promise<DefinitionView> {
+    const repo = new SemanticDefinitionRepository(tx, ctx.tenantId);
+    const { entityTypes, definitions } = await this.load(tx, ctx);
+    const current = definitions.find((d) => d.kind === kind && d.key === key) ?? null;
+    if (current && expectedVersion !== null && expectedVersion !== current.version)
+      throw new ConflictError(`The ${kind} ${key} was changed by someone else`, {
+        currentVersion: current.version,
       });
-      await new PgOutboxAppender(tx).append(
-        createEvent(ctx, 'semantic.changed', { kind, key, version: row.version }),
-      );
-      return view(row);
+    const doc = definition as { entityType?: string };
+    const entityTypeId = doc.entityType
+      ? (entityTypes.find((t) => t.key === doc.entityType)?.id ?? null)
+      : null;
+    const candidate = {
+      id: current?.id ?? '',
+      tenantId: ctx.tenantId,
+      kind,
+      key,
+      entityTypeId,
+      definition,
+      version: current?.version ?? 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } satisfies SemanticDefinitionRow;
+    this.checkModel(
+      modelDefinitionOf(entityTypes, [...definitions.filter((d) => d !== current), candidate]),
+    );
+    const row = current
+      ? await repo.update(current.id, current.version, { entityTypeId, definition })
+      : await repo.insert({ kind, key, entityTypeId, definition });
+    if (!row) throw new ConflictError(`The ${kind} ${key} was changed by someone else`);
+    await new PgAuditWriter(tx).write(ctx, {
+      action: current ? 'semantic.update' : 'semantic.create',
+      targetType: `semantic_${kind}`,
+      targetId: row.id,
+      before: current?.definition ?? null,
+      after: definition,
     });
+    await new PgOutboxAppender(tx).append(
+      createEvent(ctx, 'semantic.changed', { kind, key, version: row.version }),
+    );
+    return view(row);
   }
 
   async remove(ctx: TenantContext, kind: SemanticDefinitionKind, key: string): Promise<void> {

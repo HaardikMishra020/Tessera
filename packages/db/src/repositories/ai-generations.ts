@@ -1,4 +1,4 @@
-import { and, desc, eq, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, type SQL } from 'drizzle-orm';
 import { aiGenerations } from '../schema/ai';
 import type { TenantTransaction } from '../tenant-scope';
 
@@ -100,11 +100,35 @@ export class AiGenerationRepository {
       .limit(filter.limit ?? 100);
   }
 
-  async update(id: string, patch: AiGenerationPatch): Promise<AiGenerationRow | null> {
+  /**
+   * The proposal, locked until the transaction ends: the approval queue reads it this way so two
+   * reviewers acting at once see each other's decision instead of both applying theirs (T6.5).
+   */
+  async byIdForUpdate(id: string): Promise<AiGenerationRow | null> {
+    const [row] = await this.tx
+      .select()
+      .from(aiGenerations)
+      .where(eq(aiGenerations.id, id))
+      .limit(1)
+      .for('update');
+    return row ?? null;
+  }
+
+  /**
+   * Applies the patch; with `fromStatuses`, only while the proposal still has one of them, so a
+   * stale review changes nothing and returns null.
+   */
+  async update(
+    id: string,
+    patch: AiGenerationPatch,
+    fromStatuses?: readonly AiGenerationStatus[],
+  ): Promise<AiGenerationRow | null> {
+    const conditions: SQL[] = [eq(aiGenerations.tenantId, this.tenantId), eq(aiGenerations.id, id)];
+    if (fromStatuses) conditions.push(inArray(aiGenerations.status, [...fromStatuses]));
     const [row] = await this.tx
       .update(aiGenerations)
       .set({ ...patch, updatedAt: new Date() })
-      .where(and(eq(aiGenerations.tenantId, this.tenantId), eq(aiGenerations.id, id)))
+      .where(and(...conditions))
       .returning();
     return row ?? null;
   }

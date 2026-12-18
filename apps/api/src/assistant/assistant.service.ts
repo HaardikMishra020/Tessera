@@ -36,6 +36,7 @@ import {
   type TenantTransaction,
 } from '@tessera/db';
 import {
+  checkProposal,
   decodeProposalWire,
   generationRequestSchema,
   PROPOSAL_KIND_OBJECTS,
@@ -106,6 +107,8 @@ export interface ProposalView {
   /** What the platform sent as context, summarised (never the samples themselves). */
   contextSummary: Record<string, unknown>;
   error: { code: string; message: string } | null;
+  /** Why the last approval failed and was rolled back; the proposal stayed `proposed` (T6.5). */
+  approvalError: ApprovalError | null;
   provider: string | null;
   model: string | null;
   attempts: number;
@@ -113,7 +116,9 @@ export interface ProposalView {
   requestedBy: { type: AiGenerationRow['requesterType']; id: string | null };
   reviewedBy: string | null;
   reviewedAt: string | null;
+  /** The reviewer's reason for a rejection (R6.17). */
   reason: string | null;
+  /** What an approval created, as drafts (`CreatedObject[]`); null until approved. */
   createdObjects: unknown;
   createdAt: string;
   updatedAt: string;
@@ -138,11 +143,22 @@ export const listQuerySchema = z.object({
 
 const SECRET_TOKEN = /enc:v1:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+:/;
 
-interface StoredValidation extends ProposalValidation {
-  error?: { code: string; message: string };
+/** Why the last approval of a proposal failed and was rolled back (T6.5); cleared by an edit. */
+export interface ApprovalError {
+  code: string;
+  message: string;
+  /** The object whose creation failed, when one did. */
+  object: { index: number; kind: string; key: string } | null;
+  issues: ProposalIssue[];
+  at: string;
 }
 
-function storedValidation(value: unknown): StoredValidation {
+export interface StoredValidation extends ProposalValidation {
+  error?: { code: string; message: string };
+  approvalError?: ApprovalError;
+}
+
+export function storedValidation(value: unknown): StoredValidation {
   const v = (value ?? {}) as Partial<StoredValidation>;
   return {
     valid: v.valid === true,
@@ -151,11 +167,12 @@ function storedValidation(value: unknown): StoredValidation {
     objects: Array.isArray(v.objects) ? v.objects : [],
     ...(v.mappingPreview ? { mappingPreview: v.mappingPreview } : {}),
     ...(v.error ? { error: v.error } : {}),
+    ...(v.approvalError ? { approvalError: v.approvalError } : {}),
   };
 }
 
-function toView(row: AiGenerationRow): ProposalView {
-  const { error, ...validation } = storedValidation(row.validation);
+export function toView(row: AiGenerationRow): ProposalView {
+  const { error, approvalError, ...validation } = storedValidation(row.validation);
   return {
     id: row.id,
     kind: row.kind,
@@ -168,6 +185,7 @@ function toView(row: AiGenerationRow): ProposalView {
     validation,
     contextSummary: (row.contextSummary ?? {}) as Record<string, unknown>,
     error: row.errorCode ? { code: row.errorCode, message: error?.message ?? row.errorCode } : null,
+    approvalError: approvalError ?? null,
     provider: row.provider,
     model: row.model,
     attempts: row.attempts,
@@ -393,7 +411,7 @@ export class AssistantService {
   }
 
   async list(ctx: TenantContext, query: unknown): Promise<ProposalSummary[]> {
-    this.permissions.require(ctx, 'ai.generate');
+    this.requireReader(ctx);
     const parsed = listQuerySchema.safeParse(query ?? {});
     if (!parsed.success)
       throw new ValidationError(
@@ -410,13 +428,75 @@ export class AssistantService {
   }
 
   async get(ctx: TenantContext, id: string): Promise<ProposalView> {
-    this.permissions.require(ctx, 'ai.generate');
+    this.requireReader(ctx);
     if (!z.uuid().safeParse(id).success) throw new NotFoundError('Proposal', id);
     const row = await tenantScope(this.database.db, ctx, (tx) =>
       new AiGenerationRepository(tx, ctx.tenantId).byId(id),
     );
     if (!row) throw new NotFoundError('Proposal', id);
     return toView(row);
+  }
+
+  /**
+   * Validates a proposal in the stored form again, with the checks generation runs (R6.11, R6.12,
+   * R6.15): the configuration schemas and allowed kinds (`checkProposal`), the tenant's current
+   * configuration and, for a mapping, the parser preview on the source's samples. Used when the
+   * approver edits a proposal and again just before it is approved. Writes nothing.
+   */
+  async revalidate(
+    ctx: TenantContext,
+    row: AiGenerationRow,
+    value: unknown,
+  ): Promise<{
+    proposal: Proposal | null;
+    stored: Proposal | DecodedProposal;
+    validation: ProposalValidation;
+  }> {
+    const request: GenerationRequest = {
+      kind: row.kind,
+      instruction: row.instruction,
+      ...(row.sourceId ? { sourceId: row.sourceId } : {}),
+      ...(row.kind === 'mapping' && row.entityType ? { entityType: row.entityType } : {}),
+    };
+    const prepared = await tenantScope(this.database.db, ctx, (tx) =>
+      this.prepare(tx, ctx, request),
+    );
+    const checked = checkProposal(value, {
+      allowedKinds: PROPOSAL_KIND_OBJECTS[row.kind],
+      sourceId: prepared.source?.id,
+    });
+    let issues = checked.issues;
+    let warnings: ProposalIssue[] = [];
+    let objects: ProposedObjectOutcome[] = [];
+    let mappingPreview: MappingPreview | undefined;
+    if (checked.proposal) {
+      const tenant = validateAgainstTenant(checked.proposal, prepared.state);
+      issues = tenant.issues;
+      objects = tenant.objects;
+      if (issues.length === 0 && prepared.source && prepared.target) {
+        const preview = await this.previewMappings(ctx, checked.proposal, prepared);
+        mappingPreview = preview.preview;
+        issues = preview.issues;
+        warnings = preview.warnings;
+      }
+    }
+    return {
+      proposal: issues.length === 0 ? checked.proposal : null,
+      stored: checked.proposal ?? checked.decoded,
+      validation: {
+        valid: issues.length === 0,
+        issues,
+        warnings,
+        objects,
+        ...(mappingPreview ? { mappingPreview } : {}),
+      },
+    };
+  }
+
+  /** The queue is read by those who ask (`ai.generate`) and those who review (`ai.approve`). */
+  private requireReader(ctx: TenantContext): void {
+    if (this.permissions.has(ctx, 'ai.approve')) return;
+    this.permissions.require(ctx, 'ai.generate');
   }
 
   private async prepare(

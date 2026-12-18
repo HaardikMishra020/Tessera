@@ -147,4 +147,38 @@ describe('ai_generations isolation', () => {
       roles.filter((r) => r.name === 'Tenant Admin').map((r) => r.id),
     );
   });
+
+  it('migration 0015 granted ai.approve to existing Tenant Admin roles only', async () => {
+    const [tenant] = await tdb.admin<{ id: string }[]>`
+      INSERT INTO tenants (slug, name) VALUES ('d', 'D') RETURNING id`;
+    const roles = await tdb.admin<{ id: string; name: string }[]>`
+      INSERT INTO roles (tenant_id, name, is_system)
+      VALUES (${tenant?.id ?? ''}, 'Tenant Admin', true), (${tenant?.id ?? ''}, 'Editor', true)
+      RETURNING id, name`;
+    const migration = await readFile(path.join(MIGRATIONS_DIR, '0015_ai_approval.sql'), 'utf8');
+    const grant = migration.slice(migration.indexOf('INSERT INTO role_permissions'));
+    expect(grant).toMatch(/ON CONFLICT DO NOTHING;\s*$/);
+    await tdb.admin.unsafe(grant);
+    const granted = await tdb.admin<{ role_id: string }[]>`
+      SELECT role_id FROM role_permissions
+      WHERE permission = 'ai.approve' AND tenant_id = ${tenant?.id ?? ''}`;
+    expect(granted.map((g) => g.role_id)).toEqual(
+      roles.filter((r) => r.name === 'Tenant Admin').map((r) => r.id),
+    );
+  });
+
+  it('a stale review changes nothing: updates can require the current status', async () => {
+    const row = await tenantScope(tdb.app.db, { tenantId: tenantA }, async (tx) => {
+      const repo = new AiGenerationRepository(tx, tenantA);
+      const inserted = await repo.insert(proposal({ status: 'rejected' }));
+      const locked = await repo.byIdForUpdate(inserted.id);
+      expect(locked?.id).toBe(inserted.id);
+      return repo.update(inserted.id, { status: 'approved' }, ['proposed']);
+    });
+    expect(row).toBeNull();
+    const seenByB = await tenantScope(tdb.app.db, { tenantId: tenantB }, (tx) =>
+      new AiGenerationRepository(tx, tenantB).byIdForUpdate(proposalA),
+    );
+    expect(seenByB).toBeNull();
+  });
 });

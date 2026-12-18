@@ -496,6 +496,83 @@ export function decodeProposalWire(value: unknown, options: DecodeOptions): Deco
   return { decoded, proposal: parsed.data, issues: [] };
 }
 
+/** `PUT /assistant/proposals/:id`: the edited proposal, in the stored form (Spec 06, R6.15). */
+export const proposalEditSchema = z.object({ proposal: z.record(z.string(), z.unknown()) });
+
+/**
+ * An edited proposal in the stored form validated again (R6.15): the configuration schemas, the
+ * object kinds the request may propose and the refusals of R6.12, exactly as a model's output is.
+ * A mapping's source is the platform's: an edit may leave it out or repeat it, never change it.
+ * Total like `decodeProposalWire`: it returns what it could read alongside every issue.
+ */
+export function checkProposal(value: unknown, options: DecodeOptions): DecodeResult {
+  const issues: ProposalIssue[] = [];
+  const decoded: DecodedProposal = { explanation: '', objects: [] };
+  if (!isRecord(value)) {
+    return { decoded, proposal: null, issues: [{ path: '', message: 'expected an object' }] };
+  }
+  if (typeof value['explanation'] === 'string') decoded.explanation = value['explanation'];
+  else issues.push({ path: 'explanation', message: 'expected a string' });
+  for (const key of Object.keys(value)) {
+    if (key !== 'explanation' && key !== 'objects')
+      issues.push({ path: key, message: `unexpected property ${key}` });
+  }
+  const objects = value['objects'];
+  if (!Array.isArray(objects) || objects.length === 0) {
+    issues.push({ path: 'objects', message: 'propose at least one configuration object' });
+    return { decoded, proposal: null, issues };
+  }
+  if (objects.length > MAX_PROPOSAL_OBJECTS)
+    issues.push({ path: 'objects', message: `at most ${MAX_PROPOSAL_OBJECTS} objects` });
+
+  for (const [i, raw] of objects.entries()) {
+    const at = `objects.${i}`;
+    const rawObject = isRecord(raw) ? raw : {};
+    const kind = typeof rawObject['kind'] === 'string' ? rawObject['kind'] : '';
+    const document = rawObject['document'];
+    const objectKind = proposalObjectKindSchema.safeParse(kind);
+    if (!objectKind.success || !options.allowedKinds.includes(objectKind.data)) {
+      decoded.objects.push({ kind, document });
+      issues.push({
+        path: `${at}.kind`,
+        message: isForbidden(kind)
+          ? `a proposal never creates or changes ${kind} objects: permissions, roles, modules, schedules, users and secrets stay human actions`
+          : `${kind || 'an object without a kind'} is not allowed for this request; propose only ${options.allowedKinds.join(', ')}`,
+      });
+      continue;
+    }
+    const k = objectKind.data;
+    const sourceId = k === 'mapping' ? options.sourceId : undefined;
+    for (const key of Object.keys(rawObject)) {
+      if (key === 'kind' || key === 'document') continue;
+      if (key === 'sourceId' && k === 'mapping') {
+        if (rawObject['sourceId'] !== options.sourceId)
+          issues.push({
+            path: `${at}.sourceId`,
+            message: 'the source of a mapping proposal cannot change',
+          });
+        continue;
+      }
+      issues.push({
+        path: `${at}.${key}`,
+        message: `only the document may be set on a ${k} object`,
+      });
+    }
+    issues.push(...forbiddenContent(k, document, `${at}.document`));
+    if (k === 'mapping' && !sourceId)
+      issues.push({ path: `${at}.sourceId`, message: 'a mapping proposal needs its source' });
+    const object = { kind: k, ...(sourceId ? { sourceId } : {}), document };
+    decoded.objects.push(object);
+    const parsed = proposalObjectSchema.safeParse(object);
+    if (!parsed.success) issues.push(...zodIssues(parsed.error, at));
+  }
+
+  if (issues.length > 0) return { decoded, proposal: null, issues };
+  const parsed = proposalSchema.safeParse(decoded);
+  if (!parsed.success) return { decoded, proposal: null, issues: zodIssues(parsed.error, '') };
+  return { decoded, proposal: parsed.data, issues: [] };
+}
+
 function withoutKind(raw: Record<string, unknown>): unknown {
   const rest: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(raw)) if (k !== 'kind') rest[k] = v;
