@@ -1,0 +1,1617 @@
+{
+  "purpose": "extract_records",
+  "key": "eb3e1c62d9a2b54559ce8e0c19887e60790355992fe45a512791ee5c5b385995",
+  "note": "Demo extraction of fixtures/demo/pdf/statement-2026-10.pdf with the instruction of fixtures/demo/pdf/ai-parser.json. Written by pnpm ai:fixtures demo; do not edit by hand.",
+  "responses": [
+    {
+      "output": {
+        "records": [
+          {
+            "fields": {
+              "reference": "ST-1001",
+              "occurred_at": "2026-10-01",
+              "amount": {
+                "amount": "2234.38",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1001"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-01"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,234.38 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1002",
+              "occurred_at": "2026-10-02",
+              "amount": {
+                "amount": "3952.70",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1002"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-02"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,952.70 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1003",
+              "occurred_at": "2026-10-02",
+              "amount": {
+                "amount": "2995.70",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1003"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-02"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,995.70 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1004",
+              "occurred_at": "2026-10-03",
+              "amount": {
+                "amount": "97.85",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1004"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-03"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "97.85 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1005",
+              "occurred_at": "2026-10-03",
+              "amount": {
+                "amount": "3092.98",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "travel"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1005"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-03"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,092.98 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1006",
+              "occurred_at": "2026-10-03",
+              "amount": {
+                "amount": "1956.41",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1006"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-03"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,956.41 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1007",
+              "occurred_at": "2026-10-04",
+              "amount": {
+                "amount": "620.11",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "travel"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1007"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-04"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "620.11 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1008",
+              "occurred_at": "2026-10-05",
+              "amount": {
+                "amount": "309.08",
+                "currency": "EUR"
+              },
+              "counterparty": "Gamma SA",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1008"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-05"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "309.08 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Gamma SA"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1009",
+              "occurred_at": "2026-10-05",
+              "amount": {
+                "amount": "2231.24",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1009"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-05"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,231.24 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1010",
+              "occurred_at": "2026-10-05",
+              "amount": {
+                "amount": "2130.61",
+                "currency": "EUR"
+              },
+              "counterparty": "Alpha Ltd",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1010"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-05"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,130.61 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Alpha Ltd"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1011",
+              "occurred_at": "2026-10-06",
+              "amount": {
+                "amount": "359.47",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1011"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-06"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "359.47 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1012",
+              "occurred_at": "2026-10-06",
+              "amount": {
+                "amount": "4922.88",
+                "currency": "EUR"
+              },
+              "counterparty": "Alpha Ltd",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1012"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-06"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,922.88 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Alpha Ltd"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1013",
+              "occurred_at": "2026-10-09",
+              "amount": {
+                "amount": "23.97",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1013"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-09"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "23.97 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1014",
+              "occurred_at": "2026-10-09",
+              "amount": {
+                "amount": "3707.51",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1014"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-09"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,707.51 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1015",
+              "occurred_at": "2026-10-10",
+              "amount": {
+                "amount": "4227.95",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1015"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-10"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,227.95 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1016",
+              "occurred_at": "2026-10-11",
+              "amount": {
+                "amount": "1478.69",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1016"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-11"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,478.69 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1017",
+              "occurred_at": "2026-10-11",
+              "amount": {
+                "amount": "3463.97",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1017"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-11"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,463.97 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1018",
+              "occurred_at": "2026-10-11",
+              "amount": {
+                "amount": "2060.79",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1018"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-11"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,060.79 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1019",
+              "occurred_at": "2026-10-11",
+              "amount": {
+                "amount": "3100.36",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1019"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-11"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,100.36 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1020",
+              "occurred_at": "2026-10-12",
+              "amount": {
+                "amount": "164.60",
+                "currency": "EUR"
+              },
+              "counterparty": "Gamma SA",
+              "category": "travel"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1020"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-12"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "164.60 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Gamma SA"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1021",
+              "occurred_at": "2026-10-13",
+              "amount": {
+                "amount": "4007.14",
+                "currency": "EUR"
+              },
+              "counterparty": "Delta Inc",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1021"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-13"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,007.14 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1022",
+              "occurred_at": "2026-10-13",
+              "amount": {
+                "amount": "4050.97",
+                "currency": "EUR"
+              },
+              "counterparty": "Delta Inc",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1022"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-13"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,050.97 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1023",
+              "occurred_at": "2026-10-13",
+              "amount": {
+                "amount": "1118.20",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1023"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-13"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,118.20 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1024",
+              "occurred_at": "2026-10-14",
+              "amount": {
+                "amount": "4467.29",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1024"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-14"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,467.29 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1025",
+              "occurred_at": "2026-10-14",
+              "amount": {
+                "amount": "3320.66",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "travel"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1025"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-14"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,320.66 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1026",
+              "occurred_at": "2026-10-15",
+              "amount": {
+                "amount": "1753.60",
+                "currency": "EUR"
+              },
+              "counterparty": "Delta Inc",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1026"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,753.60 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1027",
+              "occurred_at": "2026-10-15",
+              "amount": {
+                "amount": "2308.23",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1027"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,308.23 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1028",
+              "occurred_at": "2026-10-15",
+              "amount": {
+                "amount": "3684.08",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1028"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,684.08 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1029",
+              "occurred_at": "2026-10-15",
+              "amount": {
+                "amount": "662.26",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1029"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "662.26 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1030",
+              "occurred_at": "2026-10-18",
+              "amount": {
+                "amount": "4041.41",
+                "currency": "EUR"
+              },
+              "counterparty": "Alpha Ltd",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1030"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-18"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,041.41 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Alpha Ltd"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1031",
+              "occurred_at": "2026-10-20",
+              "amount": {
+                "amount": "3390.96",
+                "currency": "EUR"
+              },
+              "counterparty": "Gamma SA",
+              "category": "travel"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1031"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-20"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,390.96 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Gamma SA"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1032",
+              "occurred_at": "2026-10-20",
+              "amount": {
+                "amount": "2610.14",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1032"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-20"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,610.14 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1033",
+              "occurred_at": "2026-10-22",
+              "amount": {
+                "amount": "375.40",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1033"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-22"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "375.40 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1034",
+              "occurred_at": "2026-10-23",
+              "amount": {
+                "amount": "4530.63",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1034"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-10-23"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,530.63 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1035",
+              "occurred_at": "2026-10-23",
+              "amount": {
+                "amount": "1973.71",
+                "currency": "EUR"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 2,
+                "text": "ST-1035"
+              },
+              {
+                "field": "occurred_at",
+                "page": 2,
+                "text": "2026-10-23"
+              },
+              {
+                "field": "amount",
+                "page": 2,
+                "text": "1,973.71 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 2,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 2,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1036",
+              "occurred_at": "2026-10-26",
+              "amount": {
+                "amount": "4020.60",
+                "currency": "EUR"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 2,
+                "text": "ST-1036"
+              },
+              {
+                "field": "occurred_at",
+                "page": 2,
+                "text": "2026-10-26"
+              },
+              {
+                "field": "amount",
+                "page": 2,
+                "text": "4,020.60 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 2,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 2,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1037",
+              "occurred_at": "2026-10-26",
+              "amount": {
+                "amount": "1228.11",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 2,
+                "text": "ST-1037"
+              },
+              {
+                "field": "occurred_at",
+                "page": 2,
+                "text": "2026-10-26"
+              },
+              {
+                "field": "amount",
+                "page": 2,
+                "text": "1,228.11 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 2,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 2,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1038",
+              "occurred_at": "2026-10-26",
+              "amount": {
+                "amount": "3641.70",
+                "currency": "EUR"
+              },
+              "counterparty": "Gamma SA",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 2,
+                "text": "ST-1038"
+              },
+              {
+                "field": "occurred_at",
+                "page": 2,
+                "text": "2026-10-26"
+              },
+              {
+                "field": "amount",
+                "page": 2,
+                "text": "3,641.70 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 2,
+                "text": "Gamma SA"
+              },
+              {
+                "field": "category",
+                "page": 2,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1039",
+              "occurred_at": "2026-10-27",
+              "amount": {
+                "amount": "1815.24",
+                "currency": "EUR"
+              },
+              "counterparty": "Zeta AB",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 2,
+                "text": "ST-1039"
+              },
+              {
+                "field": "occurred_at",
+                "page": 2,
+                "text": "2026-10-27"
+              },
+              {
+                "field": "amount",
+                "page": 2,
+                "text": "1,815.24 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 2,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 2,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1040",
+              "occurred_at": "2026-10-28",
+              "amount": {
+                "amount": "4661.91",
+                "currency": "EUR"
+              },
+              "counterparty": "Alpha Ltd",
+              "category": "utilities"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 2,
+                "text": "ST-1040"
+              },
+              {
+                "field": "occurred_at",
+                "page": 2,
+                "text": "2026-10-28"
+              },
+              {
+                "field": "amount",
+                "page": 2,
+                "text": "4,661.91 EUR"
+              },
+              {
+                "field": "counterparty",
+                "page": 2,
+                "text": "Alpha Ltd"
+              },
+              {
+                "field": "category",
+                "page": 2,
+                "text": "utilities"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 3400,
+    "outputTokens": 3620
+  }
+}

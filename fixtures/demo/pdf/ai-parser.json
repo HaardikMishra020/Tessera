@@ -1,0 +1,15 @@
+{
+  "kind": "ai",
+  "entityType": "transaction",
+  "instruction": "An account statement. Each row of the movements table is one transaction; the table may continue on the next page under repeated headers. Ignore the opening and closing balance rows.",
+  "fieldHints": {
+    "reference": { "description": "Reference column of the row", "example": "ST-1101" },
+    "occurred_at": { "description": "Date column of the row" },
+    "amount": {
+      "description": "Amount column, with the currency code from the Currency column"
+    },
+    "counterparty": { "description": "Counterparty column as printed", "example": "Alpha Ltd" },
+    "category": { "description": "Category column as printed, in lower case" }
+  },
+  "confidenceThreshold": 0.8
+}

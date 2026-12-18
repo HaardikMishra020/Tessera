@@ -1,0 +1,257 @@
+{
+  "purpose": "extract_records",
+  "key": "0ac019b65b4de7bec5c3d495731627d9139eaadb9dcafbbcd21b983ee1e32991",
+  "note": "Demo extraction of fixtures/demo/pdf/statement-2026-09-scanned.pdf with the instruction of fixtures/demo/pdf/ai-parser.json. Written by pnpm ai:fixtures demo; do not edit by hand.",
+  "responses": [
+    {
+      "output": {
+        "records": [
+          {
+            "fields": {
+              "reference": "ST-901",
+              "occurred_at": "2026-09-04",
+              "amount": {
+                "amount": "671.69",
+                "currency": "GBP"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "utilities"
+            },
+            "confidence": 0.9,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-901"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-09-04"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "671.69 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-902",
+              "occurred_at": "2026-09-06",
+              "amount": {
+                "amount": "2944.68",
+                "currency": "GBP"
+              },
+              "counterparty": "Delta Inc",
+              "category": "travel"
+            },
+            "confidence": 0.9,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-902"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-09-06"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,944.68 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-903",
+              "occurred_at": "2026-09-20",
+              "amount": {
+                "amount": "1449.37",
+                "currency": "GBP"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "utilities"
+            },
+            "confidence": 0.9,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-903"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-09-20"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,449.37 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-904",
+              "occurred_at": "2026-09-21",
+              "amount": {
+                "amount": "1847.34",
+                "currency": "GBP"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "travel"
+            },
+            "confidence": 0.55,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-904"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-09-21"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,847.34 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-905",
+              "occurred_at": "2026-09-24",
+              "amount": {
+                "amount": "4330.48",
+                "currency": "GBP"
+              },
+              "counterparty": "Delta Inc",
+              "category": "utilities"
+            },
+            "confidence": 0.9,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-905"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-09-24"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,330.48 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-906",
+              "occurred_at": "2026-09-24",
+              "amount": {
+                "amount": "965.28",
+                "currency": "GBP"
+              },
+              "counterparty": "Gamma SA",
+              "category": "utilities"
+            },
+            "confidence": 0.9,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-906"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-09-24"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "965.28 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Gamma SA"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "utilities"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 1900,
+    "outputTokens": 560
+  }
+}

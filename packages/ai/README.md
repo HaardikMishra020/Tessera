@@ -57,6 +57,7 @@ A response is `{ "output": <json> }`, `{ "text": "<raw text>" }`, `{ "refusal": 
 - Recorded fixtures live in `packages/ai/fixtures/*.json` (one fixture or an array per file); `AI_PROVIDER=fake` loads them (override the folder with `AI_FIXTURES_DIR`).
 - In tests elsewhere, import from `@tessera/ai/testing`: `fakeFixture(input, responses, usage?)` builds a fixture from the same input the test will send, and `fakeGateway(fixtures, { store?, includeRecorded?, defaultMonthlyTokens? })` returns `{ gateway, provider, store }` (an `InMemoryAiUsageStore` unless one is passed; `provider.requests` lists what was sent).
 - To record a new fixture for a demo document, compute its key with `fixtureKey({ purpose, instruction, context, document })` from `@tessera/ai` and write the expected output by hand or from a manual run against a real provider.
+- The demo statements' extractions (`demo-statement-*.json`, T3.3) are written by `pnpm ai:fixtures demo` from the same rows `pnpm demo:pdfs` draws, with the instruction of `fixtures/demo/pdf/ai-parser.json` wrapped in the AI parser's preamble. `pnpm ai:fixtures demo --check` reports stale files; `pnpm ai:fixtures key <file.pdf> [--parser <definition.json> | --instruction "<text>"]` prints the key an AI parser's call for that PDF looks up.
 
 ## Tests
 

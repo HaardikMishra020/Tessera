@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
+import { DEMO_STATEMENTS, money, prng, type Movement } from './demo-pdf-data';
 
 /**
  * `pnpm demo:pdfs` (Spec 03, T3.2): writes the three demo statements to `fixtures/demo/pdf/`.
@@ -22,61 +23,6 @@ import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf
 const OUT_DIR = resolve(import.meta.dirname, '..', 'fixtures', 'demo', 'pdf');
 const FIXED_DATE = new Date('2026-12-01T09:00:00Z');
 const A4: [number, number] = [595.28, 841.89];
-
-const COUNTERPARTIES = [
-  'Alpha Ltd',
-  'Beta GmbH',
-  'Gamma SA',
-  'Delta Inc',
-  'Epsilon BV',
-  'Zeta AB',
-] as const;
-const CATEGORIES = ['rent', 'services', 'supplies', 'travel', 'utilities'] as const;
-
-interface Movement {
-  date: string;
-  reference: string;
-  counterparty: string;
-  category: string;
-  amount: number;
-  currency: 'GBP' | 'EUR';
-}
-
-/** mulberry32: small, seeded and good enough for invented figures. */
-function prng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function movements(
-  seed: number,
-  month: string,
-  count: number,
-  firstRef: number,
-  currency: 'GBP' | 'EUR',
-): Movement[] {
-  const random = prng(seed);
-  const days = Array.from({ length: count }, () => 1 + Math.floor(random() * 28)).sort(
-    (a, b) => a - b,
-  );
-  return days.map((day, i) => ({
-    date: `${month}-${String(day).padStart(2, '0')}`,
-    reference: `ST-${firstRef + i}`,
-    counterparty: COUNTERPARTIES[Math.floor(random() * COUNTERPARTIES.length)] ?? 'Alpha Ltd',
-    category: CATEGORIES[Math.floor(random() * CATEGORIES.length)] ?? 'services',
-    amount: Math.round((20 + random() * 4980) * 100) / 100,
-    currency,
-  }));
-}
-
-const money = (n: number): string =>
-  n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ---------------------------------------------------------------------------------------------
 // Text statements
@@ -399,7 +345,11 @@ function png(raster: Raster): Uint8Array {
   ]);
 }
 
-async function scannedStatement(rows: Movement[], opening: number): Promise<Uint8Array> {
+async function scannedStatement(
+  rows: Movement[],
+  opening: number,
+  smudgedRows: readonly number[],
+): Promise<Uint8Array> {
   // A4 at 150 dots per inch.
   const raster = new Raster(1240, 1754);
   const s = 3;
@@ -432,8 +382,8 @@ async function scannedStatement(rows: Movement[], opening: number): Promise<Uint
     raster.text(m.category, columns.category, y, s);
     raster.textRight(money(m.amount), columns.amountRight, y, s);
     raster.text(m.currency, currencyX, y, s);
-    // The fourth row's amount sits under a smudge: legible with effort, never certain.
-    if (i === 3) raster.smudge(columns.amountRight - 60, y + 10, 70, 22);
+    // The smudged rows' amounts sit under a smudge: legible with effort, never certain.
+    if (smudgedRows.includes(i)) raster.smudge(columns.amountRight - 60, y + 10, 70, 22);
     balance += m.amount;
     y += 40;
   });
@@ -458,37 +408,12 @@ async function scannedStatement(rows: Movement[], opening: number): Promise<Uint
 
 async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
-  const november = movements(11, '2026-11', 8, 1101, 'GBP');
-  const october = movements(10, '2026-10', 40, 1001, 'EUR');
-  const september = movements(9, '2026-09', 6, 901, 'GBP');
-  const files: [string, Uint8Array][] = [
-    [
-      'statement-2026-11.pdf',
-      await textStatement({
-        period: '1 to 30 November 2026',
-        openingDate: '2026-11-01',
-        closingDate: '2026-11-30',
-        opening: 12_500,
-        rows: november,
-        rowsPerPage: [8],
-      }),
-    ],
-    [
-      'statement-2026-10.pdf',
-      await textStatement({
-        period: '1 to 31 October 2026',
-        openingDate: '2026-10-01',
-        closingDate: '2026-10-31',
-        opening: 48_200,
-        rows: october,
-        rowsPerPage: [34, 6],
-      }),
-    ],
-    ['statement-2026-09-scanned.pdf', await scannedStatement(september, 9_850)],
-  ];
-  for (const [name, bytes] of files) {
-    await writeFile(resolve(OUT_DIR, name), bytes);
-    console.log(`[demo:pdfs] wrote fixtures/demo/pdf/${name} (${bytes.length} bytes)`);
+  for (const statement of DEMO_STATEMENTS) {
+    const bytes = statement.scanned
+      ? await scannedStatement(statement.rows, statement.opening, statement.smudgedRows)
+      : await textStatement(statement);
+    await writeFile(resolve(OUT_DIR, statement.file), bytes);
+    console.log(`[demo:pdfs] wrote fixtures/demo/pdf/${statement.file} (${bytes.length} bytes)`);
   }
 }
 

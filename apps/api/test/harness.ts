@@ -4,7 +4,8 @@ import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing'
 import request from 'supertest';
 import { randomBytes } from 'node:crypto';
 import { ConnectorRegistry, MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk';
-import { SecretBox, type LoadedModule } from '@tessera/core';
+import { SecretBox, type AiGateway, type LoadedModule } from '@tessera/core';
+import { AI_GATEWAY } from '../src/ai/ai.module';
 import { AppModule } from '../src/app.module';
 import { DATABASE } from '../src/database/database.module';
 import { LOADED_MODULES } from '../src/tenant-modules/module-registry.module';
@@ -48,6 +49,8 @@ export interface HarnessOptions {
   secretBox?: SecretBox;
   /** Modules the API loaded; default none. Tests pass fixture manifests here. */
   modules?: LoadedModule[];
+  /** The AI gateway; default the one `AI_PROVIDER` selects. Tests pass `fakeGateway(...)`. */
+  ai?: AiGateway;
 }
 
 export async function startHarness(options: HarnessOptions = {}): Promise<Harness> {
@@ -60,7 +63,7 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     platformAdminPassword: 'admin-local-password',
     tenantUserPassword: PASSWORD,
   });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  const builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(DATABASE)
     .useValue(tdb.app)
     .overrideProvider(OBJECT_STORAGE)
@@ -74,8 +77,9 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     .overrideProvider(LOADED_MODULES)
     .useValue(options.modules ?? [])
     .overrideProvider(SECRET_BOX)
-    .useValue(options.secretBox ?? SecretBox.fromKey(randomBytes(32)))
-    .compile();
+    .useValue(options.secretBox ?? SecretBox.fromKey(randomBytes(32)));
+  if (options.ai) builder.overrideProvider(AI_GATEWAY).useValue(options.ai);
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix('api/v1');
   await app.init();
