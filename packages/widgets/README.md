@@ -22,8 +22,11 @@ interface WidgetProps<TOptions> {
   query?: SemanticQuery; // for the time grain and filters
   filters?: readonly FilterValue[]; // the page's current filter values (filter widgets show them)
   onFilterChange?: (filters: FilterValue[]) => void; // filter widgets only
+  companions?: Record<string, { data; loading; error }>; // results of the type's companionQueries
 }
 ```
+
+A widget type that compares its query with related ones (a previous period, for example) declares `companionQueries(query, options)`: named semantic queries derived from its query after the page filters are merged in. The renderer runs each through the semantic query API and passes the results as `companions: Record<name, { data, loading, error }>`. The widget still never fetches.
 
 A filter widget type also declares `filterDimensions(options)`: the dimensions an instance controls. The page renderer replaces exactly those entries of the page filter state when the widget emits, so several filter sources on one page never overwrite each other.
 
