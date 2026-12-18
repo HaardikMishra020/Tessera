@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "gate:01": "tsx e2e/gate-01.run.ts",
     "gate:02": "tsx e2e/gate-02.run.ts",
+    "gate:04": "tsx e2e/gate-04.run.ts",
     "lint": "pnpm modules:gen && eslint . --ignore-pattern tooling/lint/fixtures && depcruise apps packages modules --config .dependency-cruiser.cjs && pnpm --filter @tessera/schemas json:check",
     "typecheck": "turbo run typecheck && tsc -p scripts/tsconfig.json",
     "format": "prettier --write .",

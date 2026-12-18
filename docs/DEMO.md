@@ -89,6 +89,30 @@ The two stand-ins change on demand, so a run has something to pick up:
 
 Expect the Overview KPI "Records" to rise by the rows added, the bar by category and the table by counterparty to move, and the new rows to sit in the current month of the line chart.
 
+### 4c. Building a page
+
+The tenant's administrator builds a dashboard without engineering help and without touching JSON (Spec 04, section 2). Sign in on `http://demo.localhost:3000` as `admin@demo.local`; keep the Viewer's window from step 7 open beside it.
+
+1. **Start from blank** — Admin → Pages → "New page from blank". Key `cash_overview`, title "Cash overview", Start. The palette on the left lists the widget types from the registry with their descriptions; the canvas is an empty 12-column grid; the right-hand panel shows page settings. Say: a page is a configuration document; the builder is just another way to write it.
+2. **KPI card** — click KPI card in the palette. It lands in the first free cell at its default size and is selected. In the inspector choose Metric "Total amount" and type the title "Total amount". The value appears on the canvas at once. Say: the inspector offers only what `GET /semantic/catalog` lists for this tenant; there is nothing to misspell.
+3. **Line chart** — click Line chart. Tick "Total amount", tick the time range, choose Time dimension "Date" (`transaction.occurred_at`), grain Month, from 2025-12-01 to 2027-01-01. Title "Total amount by month". Under Options tick "show dots": the options form is generated from the widget type's options schema, the same code as the connector forms.
+4. **Bar chart** — click Bar chart. Tick "Record count", Group by "Category", Add sort (`record_count`, descending), limit 5. Title "Records by category"; Options → orientation horizontal. At most five bars appear.
+5. **Table** — click Table. Tick "Total amount" and Group by "Region" (`party.region`). Say: region is a field of the party the transaction references; the catalog offers it through the relation and the compiler writes the join, so the builder never knows a table.
+6. **Arrange** — drag the line chart's bottom-right corner three columns to the right. Focus the KPI card's handle (the name bar at its top) and press shift and arrow down twice to make it as tall as the chart. Drag the table by its handle onto the bar chart's cell: the table takes the cell and the bar chart is pushed down. Press Undo (both go back), then Redo. Focus the bar chart's handle and use the arrow keys to bring it up beside the table. Say: everything snaps to whole cells, nothing can overflow the 12 columns, overlaps push widgets down, and every drag or key press is one undo step.
+7. **Page filters** — Page settings → Add page filter: Dimension "Category" (choose several values). Add page filter again: Dimension "Date", control Date range, label "Period". The filter bar appears above the canvas; pick a category there and watch every widget re-query (one bar, a smaller KPI); clear it again. Say: this is the live preview, the same widget components and the same semantic query API the portal uses; the preview filter is not saved.
+8. **JSON view** — open Edit JSON: the same document, with the queries the inspector built and no SQL. Optionally change the page description and apply: it shows in page settings, and Undo takes it back in one step. Close without changes if time is short.
+9. **Save, publish, menu** — Save ("Saved draft version 1."; the address becomes `/admin/pages/cash_overview/build`), Publish, then "Add to menu": label "Cash overview", position "After Overview", Add and publish the menu.
+10. **Viewer** — in the Viewer's window reload: "Cash overview" is in the menu. Open it, pick a category and a date range in the filter bar; every widget re-queries in place and the URL carries the filters. Then open `http://demo.localhost:3000/admin/pages/cash_overview/build` as the Viewer: the standard refusal naming `pages.edit`.
+
+Talking points:
+
+- **No engineering help.** The administrator chose widgets, metrics, dimensions, grain, sort, limit, options and filters from lists the platform derived from the tenant's own definitions; nothing was typed that the platform could not check.
+- **One document, two views.** The canvas and the JSON view edit the same page document; it is validated by `pageSchema` and each widget type's options schema in the browser before saving and again by the server, and versioned like every other configuration object.
+- **No SQL in configuration.** The stored page holds semantic queries (`metrics`, `dimensions`, `time`, `filters`, `orderBy`, `limit`) only; the compiler produces SQL from the tenant's model at query time, and the builder's code passes the same no-SQL scan as the widgets.
+- **Permissions.** Building needs `pages.edit`, publishing `pages.publish`; a Viewer sees the published page and nothing of the builder.
+
+To rehearse again on the same database, run `pnpm demo:seed` (it republishes the demo menu `main`, which drops the new entry) and delete `cash_overview` on its screen in Admin → Pages ("Delete page"); the seed leaves pages it did not create alone.
+
 ## 5. Talking points
 
 - **No domain nouns in the core.** "Transaction", "party", "region", "total amount" are rows in `entity_types`, `semantic_definitions` and `config_objects`. A lint rule refuses business nouns in `apps/` and `packages/`. A new customer is configuration or a module, never a fork.
@@ -115,6 +139,10 @@ Expect the Overview KPI "Records" to rise by the rows added, the bar by category
 ## 7. Gate 2 evidence
 
 `pnpm gate:02` (`e2e/gate-02.run.ts`) replays sections 4 and 4a of this script against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed`, starts the REST stand-in with `--mutate`, then runs `e2e/gate-02.spec.ts` on one worker and writes screenshots, counts, the scheduler check, the cross-tenant checks and the compiled SQL of every widget query into `docs/specs/evidence/02/` (`README.md`, `query-log.md`). A person reviews that folder and ticks Gate 2 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the committed evidence.
+
+## 7c. Gate 4 evidence
+
+`pnpm gate:04` (`e2e/gate-04.run.ts`) replays section 4c against a fresh environment: it tears the compose stack down (keep it with `--keep-data`), migrates and seeds, runs `pnpm demo:seed`, then runs `e2e/gate-04.spec.ts` on one worker. No REST stand-in is needed. The spec builds the page as section 4c does under the key `cash_overview_<run>` (a fresh suffix each run; pages and menu entries of earlier runs are removed first, so it can be rerun on kept data), then checks the stored document against `pageSchema` and for SQL, has the Viewer open and filter it, checks that the Viewer is refused the builder and the configuration API and that tenant A cannot see the page, and scans the UI source tree for SQL. It writes into `docs/specs/evidence/04/`: a screenshot of each step, `page-document.json` (the published document), `query-log.md` (the SQL the API compiled for each widget's query and for every query the portal sent while the Viewer filtered) and `README.md` (steps, layout changes, document checks, refusals). A person reviews that folder and ticks Gate 4 in `PROGRESS.md`. Plain `pnpm test:e2e` runs the same spec without rewriting the committed evidence.
 
 ## 8. What is not in the demo yet
 
