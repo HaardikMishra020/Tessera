@@ -8,5 +8,13 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "exceljs": "^4.4.0",
+    "papaparse": "^5.7.2"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.3"
   }
 }

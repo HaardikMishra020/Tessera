@@ -12,6 +12,13 @@
   "dependencies": {
     "@nestjs/common": "^12.7.2",
     "@nestjs/core": "^12.7.2",
+    "@tessera/connector-sdk": "workspace:*",
+    "@tessera/core": "workspace:*",
+    "@tessera/db": "workspace:*",
+    "@tessera/parser-sdk": "workspace:*",
+    "@tessera/schemas": "workspace:*",
+    "bullmq": "^6.7.15",
+    "ioredis": "^6.2.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   }

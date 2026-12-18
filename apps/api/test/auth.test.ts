@@ -1,14 +1,10 @@
-import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
-import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../src/app.module';
-import { DATABASE } from '../src/database/database.module';
+import { startHarness, type Harness } from './harness';
 
-let tdb: TestDatabase;
-let app: INestApplication;
-let server: Parameters<typeof request>[0];
+let h: Harness;
+let tdb: Harness['tdb'];
+let server: Harness['server'];
 const HOST_A = 'tenant-a.localhost:3000';
 const HOST_B = 'tenant-b.localhost:3000';
 const ADMIN_HOST = 'admin.localhost:3000';
@@ -21,25 +17,12 @@ function cookieOf(res: request.Response): string {
 }
 
 beforeAll(async () => {
-  process.env['PLATFORM_HOST'] = 'admin.localhost';
-  tdb = await startTestDatabase();
-  await seed(tdb.admin, tdb.app.db, {
-    platformAdminEmail: 'admin@tessera.local',
-    platformAdminPassword: 'admin-local-password',
-    tenantUserPassword: PASSWORD,
-  });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(DATABASE)
-    .useValue(tdb.app)
-    .compile();
-  app = moduleRef.createNestApplication();
-  app.setGlobalPrefix('api/v1');
-  await app.init();
-  server = app.getHttpServer();
+  h = await startHarness();
+  tdb = h.tdb;
+  server = h.server;
 });
 afterAll(async () => {
-  await app?.close();
-  await tdb?.stop();
+  await h?.stop();
 });
 
 describe('tenant resolution (R1.6)', () => {

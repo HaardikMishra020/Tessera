@@ -36,6 +36,8 @@ CREATE INDEX connector_runs_source_idx ON connector_runs (source_id, started_at 
 -- Immutable. A parser bug is fixed by replaying these, never by editing them.
 CREATE TABLE raw_records (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  -- Arrival order within a source, so parsers see rows in file order and merges are deterministic.
+  seq           bigint GENERATED ALWAYS AS IDENTITY,
   tenant_id     uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   source_id     uuid NOT NULL REFERENCES data_sources(id) ON DELETE CASCADE,
   run_id        uuid NOT NULL REFERENCES connector_runs(id) ON DELETE CASCADE,

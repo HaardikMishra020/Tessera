@@ -2,8 +2,11 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing';
 import request from 'supertest';
+import { MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk';
 import { AppModule } from '../src/app.module';
 import { DATABASE } from '../src/database/database.module';
+import { JOB_QUEUE, MemoryJobQueue, type JobQueue } from '../src/queue/job-queue';
+import { OBJECT_STORAGE } from '../src/storage/storage.module';
 
 export const PASSWORD = 'tenant-local-password';
 export const HOST_A = 'tenant-a.localhost:3000';
@@ -30,7 +33,12 @@ export interface Harness {
 }
 
 /** Boots the whole API against a migrated, seeded Testcontainers Postgres. */
-export async function startHarness(): Promise<Harness> {
+export interface HarnessOptions {
+  storage?: ObjectStorage;
+  queue?: JobQueue;
+}
+
+export async function startHarness(options: HarnessOptions = {}): Promise<Harness> {
   process.env['PLATFORM_HOST'] = 'admin.localhost';
   const tdb = await startTestDatabase();
   await seed(tdb.admin, tdb.app.db, {
@@ -41,6 +49,10 @@ export async function startHarness(): Promise<Harness> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(DATABASE)
     .useValue(tdb.app)
+    .overrideProvider(OBJECT_STORAGE)
+    .useValue(options.storage ?? new MemoryObjectStorage())
+    .overrideProvider(JOB_QUEUE)
+    .useValue(options.queue ?? new MemoryJobQueue())
     .compile();
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix('api/v1');

@@ -13,11 +13,15 @@
     "@nestjs/common": "^12.7.2",
     "@nestjs/core": "^12.7.2",
     "@nestjs/platform-express": "^12.7.2",
+    "@tessera/connector-sdk": "workspace:*",
     "@tessera/core": "workspace:*",
     "@tessera/db": "workspace:*",
     "@tessera/parser-sdk": "workspace:*",
     "@tessera/schemas": "workspace:*",
+    "bullmq": "^6.7.15",
     "drizzle-orm": "^0.45.4",
+    "ioredis": "^6.2.0",
+    "multer": "^2.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -25,7 +29,9 @@
   "devDependencies": {
     "@nestjs/testing": "^12.7.2",
     "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/supertest": "^7.2.1",
+    "exceljs": "^4.4.0",
     "supertest": "^7.3.2"
   }
 }

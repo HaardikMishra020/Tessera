@@ -5,7 +5,10 @@ import { DomainErrorFilter } from './common/domain-error.filter';
 import { DatabaseModule } from './database/database.module';
 import { EntityTypesModule } from './entity-types/entity-types.module';
 import { HealthModule } from './health/health.module';
+import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
+import { StorageModule } from './storage/storage.module';
+import { UploadsModule } from './uploads/uploads.module';
 import { TenantsModule } from './tenants/tenants.module';
 
 /**
@@ -15,10 +18,13 @@ import { TenantsModule } from './tenants/tenants.module';
 @Module({
   imports: [
     DatabaseModule,
+    QueueModule,
+    StorageModule,
     TenantsModule,
     AuthModule,
     EntityTypesModule,
     RecordsModule,
+    UploadsModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

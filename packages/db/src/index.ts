@@ -17,4 +17,12 @@ export { PgOutboxAppender, PgOutboxDrainer, PgOutboxStore } from './outbox-store
 export { seed, type SeedOptions, type SeedResult } from './seed';
 export { EntityTypeRepository, type EntityTypeRow } from './repositories/entity-types';
 export { PgRecordStore, type RecordRow } from './repositories/records';
+export {
+  IngestionRepository,
+  type ConnectorRunRow,
+  type DataSourceRow,
+  type ParserRow,
+  type RawRecordInsert,
+  type RawRecordRow,
+} from './repositories/ingestion';
 export * as schema from './schema';

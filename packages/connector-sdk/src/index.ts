@@ -1,5 +1,7 @@
 /**
- * @tessera/connector-sdk
- * Populated by later tasks of Spec 01. See docs/specs/01-metadata-core.md.
+ * @tessera/connector-sdk: the Connector interface, raw record helpers, tabular file parsing and
+ * the object storage interface. Depends on nothing else in the repository.
  */
-export const PACKAGE_NAME = '@tessera/connector-sdk' as const;
+export * from './raw';
+export * from './storage';
+export * from './tabular';
