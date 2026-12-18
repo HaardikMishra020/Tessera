@@ -182,7 +182,7 @@ test.describe.serial('admin console walkthrough', () => {
       layout: { columns: 12 },
       widgets: [
         {
-          type: 'kpi',
+          type: 'kpi_card',
           x: 0,
           y: 0,
           w: 4,
@@ -191,7 +191,7 @@ test.describe.serial('admin console walkthrough', () => {
           options: { title: 'Total amount' },
         },
         {
-          type: 'bar',
+          type: 'bar_chart',
           x: 4,
           y: 0,
           w: 8,
