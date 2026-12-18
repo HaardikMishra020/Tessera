@@ -32,6 +32,8 @@ export const configObjects = pgTable(
     draftVersion: integer('draft_version').notNull().default(1),
     published: jsonb('published'),
     publishedVersion: integer('published_version'),
+    /** The module that seeded the object (migration 0012); null for the tenant's own objects. */
+    moduleKey: text('module_key'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

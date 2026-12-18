@@ -4,9 +4,10 @@ import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing'
 import request from 'supertest';
 import { randomBytes } from 'node:crypto';
 import { ConnectorRegistry, MemoryObjectStorage, type ObjectStorage } from '@tessera/connector-sdk';
-import { SecretBox } from '@tessera/core';
+import { SecretBox, type LoadedModule } from '@tessera/core';
 import { AppModule } from '../src/app.module';
 import { DATABASE } from '../src/database/database.module';
+import { LOADED_MODULES } from '../src/tenant-modules/module-registry.module';
 import { JOB_QUEUE, MemoryJobQueue, type JobQueue } from '../src/queue/job-queue';
 import { MemoryQueryCache, QUERY_CACHE, type QueryCache } from '../src/semantic/query-cache';
 import { CONNECTOR_REGISTRY, SECRET_BOX } from '../src/sources/connectors.module';
@@ -45,6 +46,8 @@ export interface HarnessOptions {
   connectors?: ConnectorRegistry;
   /** Secret box for data source configuration; default a throwaway key. */
   secretBox?: SecretBox;
+  /** Modules the API loaded; default none. Tests pass fixture manifests here. */
+  modules?: LoadedModule[];
 }
 
 export async function startHarness(options: HarnessOptions = {}): Promise<Harness> {
@@ -68,6 +71,8 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     .useValue(options.cache ?? new MemoryQueryCache())
     .overrideProvider(CONNECTOR_REGISTRY)
     .useValue(options.connectors ?? new ConnectorRegistry())
+    .overrideProvider(LOADED_MODULES)
+    .useValue(options.modules ?? [])
     .overrideProvider(SECRET_BOX)
     .useValue(options.secretBox ?? SecretBox.fromKey(randomBytes(32)))
     .compile();

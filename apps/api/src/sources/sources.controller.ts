@@ -25,7 +25,7 @@ export class SourcesController {
   ) {}
 
   @Get('connectors')
-  connectors(@Ctx() ctx: TenantContext): ConnectorView[] {
+  connectors(@Ctx() ctx: TenantContext): Promise<ConnectorView[]> {
     return this.sources.listConnectors(ctx);
   }
 

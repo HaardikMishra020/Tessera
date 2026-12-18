@@ -13,6 +13,7 @@ import {
   type PermissionRegistry,
   type SecretBox,
   type TenantContext,
+  type TenantModuleRegistry,
 } from '@tessera/core';
 import type {
   ConnectorDefinition,
@@ -42,6 +43,10 @@ import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
 import { DATABASE } from '../database/database.module';
 import type { DatabaseHandle } from '@tessera/db';
+import {
+  TENANT_MODULE_REGISTRY,
+  tenantContributions,
+} from '../tenant-modules/module-registry.module';
 import { JOB_QUEUE, type JobQueue } from '../queue/job-queue';
 import { CONNECTOR_REGISTRY, SECRET_BOX } from './connectors.module';
 
@@ -104,13 +109,18 @@ export class SourcesService {
     @Inject(CONNECTOR_REGISTRY) private readonly connectors: ConnectorRegistry,
     @Inject(SECRET_BOX) private readonly secrets: SecretBox,
     @Inject(AuthService) auth: AuthService,
+    @Inject(TENANT_MODULE_REGISTRY) private readonly modules: TenantModuleRegistry,
   ) {
     this.permissions = auth.registry;
   }
 
-  listConnectors(ctx: TenantContext): ConnectorView[] {
+  /** The connectors of the tenant's enabled modules: the source picker (Spec 06, R6.2). */
+  async listConnectors(ctx: TenantContext): Promise<ConnectorView[]> {
     this.permissions.require(ctx, 'sources.manage');
-    return this.connectors.list().map((def) => ({
+    const contributions = await tenantScope(this.database.db, ctx, (tx) =>
+      tenantContributions(tx, ctx.tenantId, this.modules),
+    );
+    return contributions.filter('connectors', this.connectors.list()).map((def) => ({
       key: def.key,
       name: def.name,
       description: def.description,

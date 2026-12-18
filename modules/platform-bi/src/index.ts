@@ -26,6 +26,8 @@ export const platformBiManifest: PlatformBiManifest = {
   key: 'platform_bi',
   name: 'Platform BI',
   version: '0.1.0',
+  // Platform module: enabled for every tenant, never disabled (Spec 06, R6.1).
+  platform: true,
   archetypes: Object.values(ARCHETYPES),
   widgetTypes: CORE_WIDGET_TYPES,
   pages: [pageSchema.parse(defaultViewerPage)],

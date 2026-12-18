@@ -17,6 +17,8 @@ export interface ConfigObjectRow {
   draftVersion: number;
   published: ConfigObject | null;
   publishedVersion: number | null;
+  /** The module that seeded the object; null for objects the tenant created itself. */
+  moduleKey: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +48,7 @@ function toRow(r: typeof configObjects.$inferSelect): ConfigObjectRow {
     draftVersion: r.draftVersion,
     published: r.published === null ? null : configObjectSchema.parse(r.published),
     publishedVersion: r.publishedVersion,
+    moduleKey: r.moduleKey,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
   };
@@ -94,12 +97,13 @@ export class ConfigObjectRepository {
     return row ? toRow(row) : null;
   }
 
-  /** A new object starts as draft version 1 with nothing published. */
+  /** A new object starts as draft version 1 with nothing published. `moduleKey` marks a module's seed. */
   async insert(input: {
     kind: ConfigObjectKind;
     key: string;
     name: string;
     draft: ConfigObject;
+    moduleKey?: string | null;
   }): Promise<ConfigObjectRow> {
     const [row] = await this.tx
       .insert(configObjects)

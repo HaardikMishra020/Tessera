@@ -97,6 +97,11 @@ export const CORE_PERMISSIONS: readonly PermissionDefinition[] = [
   { key: 'users.manage', description: 'Invite users and assign roles', owner: 'core' },
   { key: 'roles.manage', description: 'Create roles and set their permissions', owner: 'core' },
   { key: 'audit.view', description: 'Read the tenant audit log', owner: 'core' },
+  {
+    key: 'modules.manage',
+    description: 'Enable and disable modules for the tenant',
+    owner: 'core',
+  },
 ];
 
 /** Seeded system roles (Spec 01, R1.12). Tenant Admin receives every registered permission at seed time. */

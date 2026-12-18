@@ -5,8 +5,11 @@ import {
   ForbiddenError,
   NotFoundError,
   ValidationError,
+  type ModuleManifest,
   type PermissionRegistry,
   type TenantContext,
+  type TenantContributions,
+  type TenantModuleRegistry,
 } from '@tessera/core';
 import {
   ConfigObjectRepository,
@@ -30,6 +33,10 @@ import {
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
 import { DATABASE } from '../database/database.module';
+import {
+  TENANT_MODULE_REGISTRY,
+  tenantContributions,
+} from '../tenant-modules/module-registry.module';
 import { visibleMenuItems } from './menu-visibility';
 import { WIDGET_OPTIONS_VALIDATOR, type WidgetOptionsValidator } from './widget-options-validator';
 
@@ -66,6 +73,15 @@ export interface GetOptions {
   state: ConfigState;
   /** Menus only: remove the items the caller may not see (R1.35). */
   visible: boolean;
+}
+
+/** What seeding one module contribution did (R6.3). */
+export interface SeededObject {
+  kind: ConfigObjectKind;
+  key: string;
+  /** `seeded`: created as a draft; `exists`: the tenant already had an object with this key. */
+  outcome: 'seeded' | 'exists';
+  objectId: string;
 }
 
 export const rollbackBodySchema = z.object({ version: z.number().int().min(1) });
@@ -135,18 +151,25 @@ export class ConfigService {
     @Inject(AuthService) auth: AuthService,
     @Inject(WIDGET_OPTIONS_VALIDATOR)
     private readonly validateWidgetOptions: WidgetOptionsValidator,
+    @Inject(TENANT_MODULE_REGISTRY) private readonly modules: TenantModuleRegistry,
   ) {
     this.registry = auth.registry;
   }
 
-  /** Published objects the caller may open; drafts too when the caller may preview or edit. */
+  /**
+   * Published objects the caller may open; drafts too when the caller may preview or edit. Objects
+   * seeded by a module the tenant has disabled are left out for everyone (R6.4); they are kept and
+   * come back unchanged when the module is enabled again.
+   */
   async list(ctx: TenantContext, kind: ConfigObjectKind): Promise<ConfigObjectSummary[]> {
     this.registry.require(ctx, 'pages.view');
-    const rows = await tenantScope(this.database.db, ctx, (tx) =>
-      new ConfigObjectRepository(tx, ctx.tenantId).list(kind),
-    );
+    const { rows, contributions } = await tenantScope(this.database.db, ctx, async (tx) => ({
+      rows: await new ConfigObjectRepository(tx, ctx.tenantId).list(kind),
+      contributions: await tenantContributions(tx, ctx.tenantId, this.modules),
+    }));
     const everything = this.canPreview(ctx);
     return rows
+      .filter((row) => contributions.servesObjectOf(row.moduleKey))
       .filter(
         (row) =>
           everything ||
@@ -168,10 +191,14 @@ export class ConfigService {
       const row = await repo.byKey(kind, key);
       const document = row && (options.state === 'draft' ? row.draft : row.published);
       if (!row || !document) throw new NotFoundError(this.label(kind, options.state), key);
+      const contributions = await tenantContributions(tx, ctx.tenantId, this.modules);
+      // A disabled module's published objects leave the portal; drafts stay previewable (R6.4).
+      if (options.state === 'published' && !contributions.servesObjectOf(row.moduleKey))
+        throw new NotFoundError(this.label(kind, options.state), key);
       if (document.kind === 'page') this.requirePagePermission(ctx, document.permission);
       const served =
         options.visible && document.kind === 'menu'
-          ? await this.visibleMenu(ctx, repo, document)
+          ? await this.visibleMenu(ctx, repo, document, contributions)
           : document;
       return {
         ...summary(row),
@@ -347,6 +374,64 @@ export class ConfigService {
     });
   }
 
+  /**
+   * Seeds a module's default pages and menus as drafts for the scoped tenant, inside the caller's
+   * transaction (R6.3). Each document is validated exactly as a human save is; nothing is published.
+   * An object whose key the tenant already uses is left untouched and reported as `exists`. Each
+   * seeded object gets its draft history row, an audit row and a `config.changed` event.
+   */
+  async seedModuleDrafts(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    manifest: ModuleManifest,
+  ): Promise<SeededObject[]> {
+    const repo = new ConfigObjectRepository(tx, ctx.tenantId);
+    const contributions: [ConfigObjectKind, { key: string }][] = [
+      ...(manifest.pages ?? []).map((p): [ConfigObjectKind, { key: string }] => ['page', p]),
+      ...(manifest.menus ?? []).map((m): [ConfigObjectKind, { key: string }] => ['menu', m]),
+    ];
+    const seeded: SeededObject[] = [];
+    for (const [kind, contribution] of contributions) {
+      const document = this.validate(kind, contribution.key, contribution);
+      const existing = await repo.byKey(kind, document.key);
+      if (existing) {
+        seeded.push({ kind, key: document.key, outcome: 'exists', objectId: existing.id });
+        continue;
+      }
+      const row = await repo.insert({
+        kind,
+        key: document.key,
+        name: nameOf(document),
+        draft: document,
+        moduleKey: manifest.key,
+      });
+      await repo.appendVersion({
+        objectId: row.id,
+        version: row.draftVersion,
+        state: 'draft',
+        document,
+        actorType: ctx.actorType,
+        actorId: ctx.actorId,
+      });
+      await new PgAuditWriter(tx).write(ctx, {
+        action: 'config.seed',
+        targetType: 'config_object',
+        targetId: row.id,
+        after: { module: manifest.key, document },
+      });
+      await new PgOutboxAppender(tx).append(
+        createEvent(ctx, 'config.changed', {
+          objectId: row.id,
+          kind,
+          key: document.key,
+          draftVersion: row.draftVersion,
+        }),
+      );
+      seeded.push({ kind, key: document.key, outcome: 'seeded', objectId: row.id });
+    }
+    return seeded;
+  }
+
   /** Schema, registered permission keys, and each widget's options (R1.31). */
   private validate(kind: ConfigObjectKind, key: string, body: unknown): ConfigObject {
     const parsed = SCHEMAS[kind].safeParse(body);
@@ -424,10 +509,13 @@ export class ConfigService {
     ctx: TenantContext,
     repo: ConfigObjectRepository,
     menu: Extract<ConfigObject, { kind: 'menu' }>,
+    contributions: TenantContributions,
   ): Promise<ConfigObject> {
     const pages = new Map<string, string>();
     for (const page of await repo.list('page')) {
-      if (page.published?.kind === 'page') pages.set(page.key, page.published.permission);
+      // Entries pointing at a disabled module's page disappear with the page (R6.4).
+      if (page.published?.kind === 'page' && contributions.servesObjectOf(page.moduleKey))
+        pages.set(page.key, page.published.permission);
     }
     const items = visibleMenuItems(menu.items, {
       holds: (permission) => this.holds(ctx, permission),
