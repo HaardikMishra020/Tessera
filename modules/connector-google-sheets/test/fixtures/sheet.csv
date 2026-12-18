@@ -1,0 +1,5 @@
+﻿Ref,Party,Category,Amount,Region
+A-1,Northwind Traders,fees,"1,250.00",north
+A-2,Contoso,travel,310.50,south
+
+A-3,"Fabrikam, Inc.",fees,99,east
