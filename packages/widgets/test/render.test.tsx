@@ -210,6 +210,39 @@ describe('FilterBar', () => {
     ]);
   });
 
+  it('starts from the filter values the page passes in', () => {
+    const onFilterChange = vi.fn<(filters: FilterValue[]) => void>();
+    render(
+      <FilterBar
+        options={options}
+        data={null}
+        loading={false}
+        error={null}
+        filters={[
+          { dimension: 'activity.category', type: 'in', value: ['Alpha'] },
+          {
+            dimension: 'activity.occurred_at',
+            type: 'date_range',
+            value: { from: '2026-02-01', to: '2026-02-28' },
+          },
+        ]}
+        onFilterChange={onFilterChange}
+      />,
+    );
+    const selected = within(screen.getByLabelText('Category'))
+      .getAllByRole('option')
+      .filter((o) => (o as HTMLOptionElement).selected)
+      .map((o) => o.textContent);
+    expect(selected).toEqual(['Alpha']);
+    const period = screen.getByRole('group', { name: 'Period' });
+    expect(within(period).getByLabelText('From')).toHaveProperty('value', '2026-02-01');
+    expect(within(period).getByLabelText('To')).toHaveProperty('value', '2026-02-28');
+    // No default preset applied, so nothing is reported on mount.
+    expect(onFilterChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onFilterChange).toHaveBeenLastCalledWith([]);
+  });
+
   it('takes select choices from the data when none are configured', () => {
     render(
       <FilterBar

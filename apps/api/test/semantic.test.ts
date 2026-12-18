@@ -255,6 +255,18 @@ describe('semantic query (R1.26, R1.27, R1.28)', () => {
     expect(res.body.sql).toBeUndefined();
   });
 
+  it('binds an in filter as one array parameter (the page filter shape)', async () => {
+    const res = await h
+      .as(HOST_A, viewerA)
+      .post('/semantic/query')
+      .send({
+        metrics: ['activity_count'],
+        filters: [{ ref: 'party.region', op: 'in', value: ['north', 'west'] }],
+      });
+    expect(res.status).toBe(200);
+    expect(Number(res.body.rows[0].activity_count)).toBe(2);
+  });
+
   it('refuses unknown objects, bad shapes and entity types the user may not read', async () => {
     const unknown = await h
       .as(HOST_A, viewerA)

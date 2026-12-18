@@ -3,6 +3,9 @@ import { defineConfig } from '@playwright/test';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
+/** Web port; set WEB_PORT when another checkout already serves 3000 on this machine. */
+const WEB_PORT = process.env['WEB_PORT'] ?? '3000';
+
 /**
  * End-to-end tests run against the web app and the API started from source, on top of the local
  * docker-compose Postgres, migrated and seeded by e2e/global-setup.ts. Tenants are addressed as
@@ -13,7 +16,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: process.env['CI'] ? 'github' : 'list',
   globalSetup: './e2e/global-setup.ts',
-  use: { baseURL: 'http://tenant-a.localhost:3000', trace: 'on-first-retry' },
+  use: { baseURL: `http://tenant-a.localhost:${WEB_PORT}`, trace: 'on-first-retry' },
   webServer: [
     {
       command: 'pnpm --filter @tessera/api dev',
@@ -22,8 +25,8 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'pnpm --filter @tessera/web dev',
-      url: 'http://localhost:3000/healthz',
+      command: `pnpm --filter @tessera/web exec next dev --port ${WEB_PORT}`,
+      url: `http://localhost:${WEB_PORT}/healthz`,
       reuseExistingServer: !process.env['CI'],
       timeout: 180_000,
     },

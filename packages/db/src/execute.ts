@@ -19,7 +19,9 @@ export async function executeCompiled<Row extends Record<string, unknown>>(
     const index = Number(m[1]) - 1;
     if (index < 0 || index >= params.length)
       throw new Error(`placeholder $${m[1]} has no parameter`);
-    parts.push(sql`${params[index]}`);
+    // `sql.param` keeps an array as one driver parameter; the template would expand it into
+    // `($1, $2)`, which is not what `= ANY($n)` expects.
+    parts.push(sql`${sql.param(params[index])}`);
     last = m.index + m[0].length;
   }
   parts.push(sql.raw(text.slice(last)));

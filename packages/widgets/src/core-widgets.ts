@@ -79,6 +79,7 @@ export const filterBarWidget: WidgetTypeDefinition<FilterBarOptions> = {
   optionsSchema: filterBarOptionsSchema,
   querySpec: WIDGET_QUERY_SPECS.filter_bar,
   examples: filterBarExamples,
+  filterDimensions: (options) => options.filters.map((control) => control.dimension),
 };
 
 export const textBlockWidget: WidgetTypeDefinition<TextBlockOptions> = {
