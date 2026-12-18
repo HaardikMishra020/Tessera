@@ -5,7 +5,12 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
-import type { ConnectorRegistry } from '@tessera/connector-sdk';
+import {
+  S3ObjectStorage,
+  s3OptionsFromEnv,
+  type ConnectorRegistry,
+  type ObjectStorage,
+} from '@tessera/connector-sdk';
 import { createAiGatewayFromEnv } from '@tessera/ai';
 import { SecretBox, type AiGateway } from '@tessera/core';
 import { createDatabase, PgAiUsageStore, type DatabaseHandle } from '@tessera/db';
@@ -19,6 +24,7 @@ import {
   processConnectorRun,
   type ConnectorRunJob,
 } from './processors/connector-run';
+import type { AiParseDeps, DocumentReader } from './processors/ai-extraction';
 import { createEventBus, drainOutbox } from './processors/outbox-drain';
 import { bumpRecordVersions } from './processors/result-cache';
 import {
@@ -34,6 +40,8 @@ import { reconcileSchedules, type SchedulerQueue } from './scheduler';
 export const DATABASE = Symbol('DATABASE');
 /** The AI gateway (Spec 03, T3.1); the AI extraction parser (T3.3) receives it from here. */
 export const AI_GATEWAY = Symbol('AI_GATEWAY');
+/** Object storage, where uploaded documents are kept for the AI parser to read (Spec 03, T3.3). */
+export const DOCUMENTS = Symbol('DOCUMENTS');
 export const INGESTION_QUEUE = 'ingestion';
 export const MAINTENANCE_QUEUE = 'maintenance';
 /** How often the scheduler reconciles job schedulers with data_sources (R2.7: within one minute). */
@@ -80,7 +88,15 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
   private reconciling: Promise<void> | null = null;
   private readonly factory: ParserFactory = parserFactory;
 
-  constructor(@Inject(DATABASE) private readonly database: DatabaseHandle) {}
+  private readonly ai: AiParseDeps;
+
+  constructor(
+    @Inject(DATABASE) private readonly database: DatabaseHandle,
+    @Inject(AI_GATEWAY) gateway: AiGateway,
+    @Inject(DOCUMENTS) documents: DocumentReader,
+  ) {
+    this.ai = { gateway, documents };
+  }
 
   async onModuleInit(): Promise<void> {
     const url = process.env['REDIS_URL'];
@@ -160,10 +176,14 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
   private async runParse(job: Job<ParseJob>, redis: Redis): Promise<unknown> {
     const db = this.database.db;
     try {
-      const result = await processParseJob(job.data, { db, parserFactory: this.factory });
+      const result = await processParseJob(job.data, {
+        db,
+        parserFactory: this.factory,
+        ai: this.ai,
+      });
       await bumpRecordVersions(redis, job.data.tenantId, result.writtenEntityTypeIds);
       log(
-        `${job.name} run=${job.data.runId} raw=${result.rawRecords} created=${result.created} merged=${result.merged} rejected=${result.rejected}`,
+        `${job.name} run=${job.data.runId} raw=${result.rawRecords} created=${result.created} merged=${result.merged} rejected=${result.rejected} queued=${result.queued}`,
       );
       return result;
     } catch (e) {
@@ -186,6 +206,7 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
         registry,
         secretBox,
         parserFactory: this.factory,
+        ai: this.ai,
       });
       await bumpRecordVersions(redis, job.data.tenantId, result.writtenEntityTypeIds);
       log(
@@ -236,6 +257,15 @@ export class WorkerRuntime implements OnModuleInit, OnModuleDestroy {
       inject: [DATABASE],
       useFactory: (database: DatabaseHandle): AiGateway =>
         createAiGatewayFromEnv(new PgAiUsageStore(database.db)),
+    },
+    {
+      // Created on first read, so a worker without object storage settings still starts; only an
+      // AI parse of a stored document needs it.
+      provide: DOCUMENTS,
+      useFactory: (): DocumentReader => {
+        let store: ObjectStorage | null = null;
+        return { get: (key) => (store ??= new S3ObjectStorage(s3OptionsFromEnv())).get(key) };
+      },
     },
     WorkerRuntime,
   ],

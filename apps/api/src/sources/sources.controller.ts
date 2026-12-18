@@ -3,6 +3,7 @@ import type { ConnectorTestResult } from '@tessera/connector-sdk';
 import type { TenantContext } from '@tessera/core';
 import type { ConnectorRunRow } from '@tessera/db';
 import { Ctx } from '../common/decorators';
+import type { AiPreview } from '../parsers/ai-preview';
 import { ParsersService, type MappingPreview, type ParserView } from '../parsers/parsers.service';
 import {
   SourcesService,
@@ -102,7 +103,7 @@ export class SourcesController {
     @Param('id') id: string,
     @Query('version') version: string | undefined,
     @Body() body: unknown,
-  ): Promise<{ parser: ParserView; preview: MappingPreview }> {
+  ): Promise<{ parser: ParserView; preview: MappingPreview | null }> {
     const v = version === undefined ? null : Number(version);
     return this.parsers.saveBySource(ctx, id, body, v !== null && Number.isInteger(v) ? v : null);
   }
@@ -113,7 +114,7 @@ export class SourcesController {
     @Param('id') id: string,
     @Query('runId') runId: string | undefined,
     @Body() body: unknown,
-  ): Promise<MappingPreview> {
+  ): Promise<MappingPreview | AiPreview> {
     return this.parsers.previewBySource(ctx, id, body, runId ?? null);
   }
 

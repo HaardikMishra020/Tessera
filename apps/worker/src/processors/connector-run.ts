@@ -9,6 +9,7 @@ import {
   type Database,
 } from '@tessera/db';
 import type { SourceHealth } from '@tessera/schemas';
+import type { AiParseDeps } from './ai-extraction';
 import { parseRawRecords, type ParserFactory } from './upload-parse';
 
 /** `connector.run` job data (mirrors `JobPayloads['connector.run']` in the API). */
@@ -25,6 +26,8 @@ export interface ConnectorRunDeps {
   registry: ConnectorRegistry;
   secretBox: SecretBox;
   parserFactory: ParserFactory;
+  /** The AI gateway and document store, for sources with an AI parser (Spec 03). */
+  ai?: AiParseDeps;
 }
 
 export interface ConnectorRunResult {
@@ -149,8 +152,16 @@ export async function processConnectorRun(
             ctx,
             { run: current, parserRow, raws, clearRejectionsOf: [current.id] },
             deps.parserFactory,
+            deps.ai,
           )
-        : { created: 0, merged: 0, rejected: 0, writtenEntityTypeIds: [] };
+        : {
+            created: 0,
+            merged: 0,
+            rejected: 0,
+            queued: 0,
+            writtenEntityTypeIds: [],
+            metadata: {},
+          };
       const health: SourceHealth = report.rejected > 0 ? 'warning' : 'healthy';
       const finishedAt = new Date();
       await ingestion.updateRun(current.id, {
@@ -162,6 +173,7 @@ export async function processConnectorRun(
         rejected: report.rejected,
         error: null,
         metadata: {
+          ...report.metadata,
           pages,
           newRawRecords,
           duplicates: fetched - newRawRecords,

@@ -2,6 +2,7 @@ import '@/app/(portal)/portal.css';
 import { NewPageBuilder } from '@/components/admin/builder/new-page';
 import { tenantGate } from '@/components/admin/tenant-gate';
 import { adminGet } from '@/lib/admin/api';
+import { loadBuilderContext } from '@/lib/admin/builder-context';
 import { adminSession } from '@/lib/admin/session';
 import type { ConfigObjectSummary } from '@/lib/admin/types';
 
@@ -10,6 +11,9 @@ export default async function NewBuildPagePage() {
   const session = await adminSession();
   const gate = tenantGate(session, ['pages.edit']);
   if (gate) return gate;
-  const pages = await adminGet<ConfigObjectSummary[]>('/config/pages');
-  return <NewPageBuilder existingKeys={pages.map((p) => p.key)} />;
+  const [pages, context] = await Promise.all([
+    adminGet<ConfigObjectSummary[]>('/config/pages'),
+    loadBuilderContext(session),
+  ]);
+  return <NewPageBuilder existingKeys={pages.map((p) => p.key)} {...context} />;
 }

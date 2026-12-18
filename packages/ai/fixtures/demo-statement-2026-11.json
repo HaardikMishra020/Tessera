@@ -1,0 +1,337 @@
+{
+  "purpose": "extract_records",
+  "key": "85551e323bd1550e2a8d5e8423bb0db60ae304dbb665bb45b94643c06e8e4ea5",
+  "note": "Demo extraction of fixtures/demo/pdf/statement-2026-11.pdf with the instruction of fixtures/demo/pdf/ai-parser.json. Written by pnpm ai:fixtures demo; do not edit by hand.",
+  "responses": [
+    {
+      "output": {
+        "records": [
+          {
+            "fields": {
+              "reference": "ST-1101",
+              "occurred_at": "2026-11-03",
+              "amount": {
+                "amount": "2410.61",
+                "currency": "GBP"
+              },
+              "counterparty": "Delta Inc",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1101"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-03"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,410.61 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1102",
+              "occurred_at": "2026-11-15",
+              "amount": {
+                "amount": "3357.63",
+                "currency": "GBP"
+              },
+              "counterparty": "Zeta AB",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1102"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "3,357.63 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Zeta AB"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1103",
+              "occurred_at": "2026-11-15",
+              "amount": {
+                "amount": "909.00",
+                "currency": "GBP"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1103"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "909.00 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1104",
+              "occurred_at": "2026-11-15",
+              "amount": {
+                "amount": "1897.28",
+                "currency": "GBP"
+              },
+              "counterparty": "Beta GmbH",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1104"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-15"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,897.28 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Beta GmbH"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1105",
+              "occurred_at": "2026-11-16",
+              "amount": {
+                "amount": "2993.47",
+                "currency": "GBP"
+              },
+              "counterparty": "Delta Inc",
+              "category": "rent"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1105"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-16"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "2,993.47 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "rent"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1106",
+              "occurred_at": "2026-11-17",
+              "amount": {
+                "amount": "4224.37",
+                "currency": "GBP"
+              },
+              "counterparty": "Delta Inc",
+              "category": "supplies"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1106"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-17"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "4,224.37 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "supplies"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1107",
+              "occurred_at": "2026-11-18",
+              "amount": {
+                "amount": "1601.70",
+                "currency": "GBP"
+              },
+              "counterparty": "Epsilon BV",
+              "category": "travel"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1107"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-18"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "1,601.70 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Epsilon BV"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "travel"
+              }
+            ]
+          },
+          {
+            "fields": {
+              "reference": "ST-1108",
+              "occurred_at": "2026-11-24",
+              "amount": {
+                "amount": "300.04",
+                "currency": "GBP"
+              },
+              "counterparty": "Delta Inc",
+              "category": "services"
+            },
+            "confidence": 0.97,
+            "evidence": [
+              {
+                "field": "reference",
+                "page": 1,
+                "text": "ST-1108"
+              },
+              {
+                "field": "occurred_at",
+                "page": 1,
+                "text": "2026-11-24"
+              },
+              {
+                "field": "amount",
+                "page": 1,
+                "text": "300.04 GBP"
+              },
+              {
+                "field": "counterparty",
+                "page": 1,
+                "text": "Delta Inc"
+              },
+              {
+                "field": "category",
+                "page": 1,
+                "text": "services"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 1900,
+    "outputTokens": 740
+  }
+}

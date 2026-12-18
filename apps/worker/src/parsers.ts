@@ -3,8 +3,9 @@ import { MappingParser, type NormaliseLocale, type Parser } from '@tessera/parse
 import { mappingParserSchema } from '@tessera/schemas';
 
 /**
- * Parser registry for the worker (and the API preview). ai and code parsers arrive with Specs 03
- * and 06. Unknown kinds fail the job loudly rather than silently writing nothing.
+ * Parser registry for the worker (and the API preview). AI parsers (Spec 03) do not come through
+ * here: the parse step hands them to `parseWithAi`, which needs the gateway and the documents.
+ * Code parsers arrive with Spec 06. Unknown kinds fail the job loudly rather than writing nothing.
  */
 export function parserFactory(row: ParserRow): { parser: Parser; locale: NormaliseLocale } {
   if (row.kind === 'mapping') {

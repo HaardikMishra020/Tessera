@@ -14,6 +14,9 @@ importers:
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
+      '@tessera/ai':
+        specifier: workspace:*
+        version: link:packages/ai
       '@tessera/connector-sdk':
         specifier: workspace:*
         version: link:packages/connector-sdk
@@ -29,6 +32,12 @@ importers:
       '@tessera/lint':
         specifier: workspace:*
         version: link:tooling/lint
+      '@tessera/parser-sdk':
+        specifier: workspace:*
+        version: link:packages/parser-sdk
+      '@tessera/schemas':
+        specifier: workspace:*
+        version: link:packages/schemas
       '@tessera/widgets':
         specifier: workspace:*
         version: link:packages/widgets
@@ -466,12 +475,22 @@ importers:
       '@date-fns/tz':
         specifier: ^1.5.0
         version: 1.5.0
+      '@tessera/core':
+        specifier: workspace:*
+        version: link:../core
       '@tessera/schemas':
         specifier: workspace:*
         version: link:../schemas
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
+    devDependencies:
+      '@tessera/ai':
+        specifier: workspace:*
+        version: link:../ai
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/schemas:
     dependencies:

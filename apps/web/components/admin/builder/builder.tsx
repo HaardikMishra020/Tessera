@@ -10,8 +10,13 @@ import {
   type ComponentType,
   type KeyboardEvent,
 } from 'react';
-import type { Page, Widget } from '@tessera/schemas';
-import type { WidgetTypeDefinition } from '@tessera/widgets';
+import type { Menu, Page, Widget } from '@tessera/schemas';
+import {
+  FilterBar,
+  type FilterBarOptions,
+  type FilterValue,
+  type WidgetTypeDefinition,
+} from '@tessera/widgets';
 import {
   FALLBACK_SIZE,
   canRedo,
@@ -25,11 +30,39 @@ import {
   type HistoryAction,
 } from '@/lib/admin/builder';
 import { useHiddenWidgetTypes } from '@/components/portal/widget-availability';
+import {
+  checkDocument,
+  type DocumentIssue,
+  type WidgetTypeLookup,
+} from '@/lib/admin/builder-document';
+import { fetchSemanticCatalog, type SemanticCatalog } from '@/lib/admin/semantic-catalog';
+import {
+  applyFilterChange,
+  choiceDimensions,
+  defaultFilterValues,
+  pageFilterControls,
+} from '@/lib/portal/filters';
+import { useChoiceData } from '@/components/portal/use-choice-data';
 import { portalWidgetRegistry } from '@/components/portal/widget-registry';
 import { availableWidgetTypes } from '@/lib/portal/widget-types';
 import styles from './builder.module.css';
 import { Canvas } from './canvas';
+import { JsonDialog, MenuDialog } from './dialogs';
+import { Inspector } from './inspector';
+import { PageSettings } from './page-settings';
 import { Palette } from './palette';
+import {
+  loadMenuDraft,
+  publishConfig,
+  saveMenuDraft,
+  savePageDraft,
+  type MenuDraft,
+} from './persistence';
+import type { CatalogState, InspectorProps } from './types';
+import type { PreviewState } from './widget-preview';
+
+/** The tenant menu the portal shows (the portal reads the same key). */
+export const DEFAULT_MENU_KEY = 'main';
 
 export const LEAVE_MESSAGE = 'This page has unsaved changes. Leave the builder and lose them?';
 
@@ -39,31 +72,32 @@ export const LEAVE_MESSAGE = 'This page has unsaved changes. Leave the builder a
  * {@link InspectorSlot} as the default; every change goes through these callbacks so it lands in
  * the undo history.
  */
-export interface InspectorProps {
-  document: Page;
-  selectedIndex: number;
-  widget: Widget;
-  /** The registry definition, or null when the widget names an unregistered type. */
-  definition: WidgetTypeDefinition | null;
-  /** Patches the selected widget (query, options, placement); one undo step per call. */
-  onChangeWidget: (patch: Partial<Widget>) => void;
-  /** Replaces the whole document (page settings, filters); one undo step per call. */
-  onChangeDocument: (next: Page) => void;
-  onRemove: () => void;
-}
+export type { CatalogState, InspectorProps };
 
 export interface BuilderProps {
   /** The draft document, already validated by `pageSchema`, or a blank page for a new one. */
   initialDocument: Page;
   /** The draft version the document came from; null for a page that has never been saved. */
   draftVersion: number | null;
-  /** The inspector for the selected widget; defaults to the read-only {@link InspectorSlot}. */
+  /** The published version, if any, so publishing knows whether there is anything new. */
+  publishedVersion?: number | null | undefined;
+  /** The inspector for the selected widget; defaults to {@link Inspector}. */
   inspector?: ComponentType<InspectorProps> | undefined;
+  /** Whether the user holds `pages.publish` (publish, and publish the menu). */
+  canPublish?: boolean | undefined;
+  /** Registered permission keys for page settings; null when the user may not list them. */
+  permissions?: readonly string[] | null | undefined;
+  /** The menu "add to menu" writes to. */
+  menuKey?: string | undefined;
+  /** Prefix of portal links (empty on the tenant's own host). */
+  portalBase?: string | undefined;
+  /** A catalog to use instead of fetching one (tests, or a server-loaded catalog). */
+  catalog?: SemanticCatalog | undefined;
 }
 
 /**
- * The inspector placeholder until T4.3: shows where the selected widget sits and offers remove.
- * T4.3 replaces it with `inspector.tsx` (query builder, options form, title).
+ * A minimal inspector: where the selected widget sits, and remove. Kept for callers that want the
+ * layout-only builder; the default is {@link Inspector}.
  */
 export function InspectorSlot({ selectedIndex, widget, definition, onRemove }: InspectorProps) {
   return (
@@ -143,24 +177,125 @@ function reducer(state: History<Page>, action: HistoryAction<Page>): History<Pag
   return historyReducer(state, action);
 }
 
+/** Loads the tenant's semantic catalog once, unless one was handed in. */
+function useCatalog(given: SemanticCatalog | undefined): CatalogState {
+  const [state, setState] = useState<CatalogState>(() =>
+    given ? { status: 'ready', catalog: given } : { status: 'loading' },
+  );
+  useEffect(() => {
+    if (given) {
+      setState({ status: 'ready', catalog: given });
+      return;
+    }
+    const controller = new AbortController();
+    fetchSemanticCatalog({ signal: controller.signal }).then(
+      (outcome) => {
+        if (controller.signal.aborted) return;
+        setState(
+          outcome.ok
+            ? { status: 'ready', catalog: outcome.catalog }
+            : {
+                status: 'error',
+                message: `The metrics and dimensions could not be loaded: ${outcome.message}`,
+              },
+        );
+      },
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, [given]);
+  return state;
+}
+
+/** The page filter bar of the live preview, or a message when the filters cannot render. */
+function controlsOf(filters: Page['filters']): {
+  controls: FilterBarOptions | null;
+  error: string | null;
+} {
+  try {
+    return { controls: pageFilterControls(filters), error: null };
+  } catch (e) {
+    return {
+      controls: null,
+      error: `The page filters cannot be shown: ${e instanceof Error ? e.message : String(e)}`,
+    };
+  }
+}
+
 /**
- * The page builder (Spec 04, R4.1 to R4.5): palette, 12-column canvas and an inspector slot over
- * one page document held in an undo history. Every edit is a new document committed to the
- * history; the canvas, the JSON view and (from T4.3) saving all read the present document.
+ * The live preview's filter state (R4.9): starts from the page filters' defaults and starts over
+ * whenever the page filters themselves change; the filter bar changes it in between.
  */
-export function Builder({ initialDocument, draftVersion, inspector }: BuilderProps) {
+function usePreviewFilters(filters: Page['filters']) {
+  const key = JSON.stringify(filters);
+  const [state, setState] = useState(() => ({ key, values: defaultFilterValues(filters) }));
+  if (state.key !== key) setState({ key, values: defaultFilterValues(filters) });
+  const { controls, error } = useMemo(() => controlsOf(filters), [filters]);
+  const controlled = useMemo(() => controls?.filters.map((c) => c.dimension) ?? [], [controls]);
+  const choices = useChoiceData(
+    useMemo(() => (controls ? choiceDimensions(controls) : []), [controls]),
+  );
+  const onFilterChange = useCallback(
+    (emitted: FilterValue[]) =>
+      setState((s) => ({ ...s, values: applyFilterChange(s.values, controlled, emitted) })),
+    [controlled],
+  );
+  return { values: state.values, controls, error, choices, onFilterChange };
+}
+
+type Notice =
+  | { kind: 'ok'; message: string; link?: { href: string; label: string } | undefined }
+  | { kind: 'error'; message: string; issues?: readonly DocumentIssue[] | undefined };
+
+function samePreview(a: PreviewState | null | undefined, b: PreviewState | null): boolean {
+  if (!a || !b) return (a ?? null) === b;
+  return a.error === b.error && a.warnings.join('\n') === b.warnings.join('\n');
+}
+
+/**
+ * The page builder (Spec 04, R4.1 to R4.12): palette, 12-column canvas with a live preview through
+ * the portal's widget components and filter bar, and an inspector (the selected widget's title,
+ * query and options) or the page settings, over one page document held in an undo history. Save
+ * writes a draft version with optimistic concurrency; publish and "add to menu" go through the
+ * configuration API; the JSON view edits the same document.
+ */
+export function Builder({
+  initialDocument,
+  draftVersion,
+  publishedVersion = null,
+  inspector,
+  canPublish = false,
+  permissions = null,
+  menuKey = DEFAULT_MENU_KEY,
+  portalBase = '',
+  catalog: givenCatalog,
+}: BuilderProps) {
   const registry = portalWidgetRegistry();
   const hidden = useHiddenWidgetTypes();
   const types = useMemo(() => availableWidgetTypes(registry.list(), hidden), [registry, hidden]);
+  const lookup = useMemo<WidgetTypeLookup>(
+    () => (type) => (registry.has(type) ? registry.get(type) : null),
+    [registry],
+  );
   const [history, dispatch] = useReducer(reducer, initialDocument, createHistory);
   const [selected, setSelected] = useState<number | null>(null);
-  // T4.3 sets this after a successful save; the draft last written decides "unsaved".
-  const [savedDocument] = useState<Page>(initialDocument);
+  // The document last written as a draft decides "unsaved"; save replaces it.
+  const [savedDocument, setSavedDocument] = useState<Page>(initialDocument);
+  const [version, setVersion] = useState<number | null>(draftVersion);
+  const [published, setPublished] = useState<number | null>(publishedVersion);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busy, setBusy] = useState<'save' | 'publish' | 'menu' | null>(null);
+  const [dialog, setDialog] = useState<
+    { kind: 'json' } | { kind: 'menu'; draft: MenuDraft } | null
+  >(null);
+  const [previews, setPreviews] = useState<Record<number, PreviewState | null>>({});
+  const catalog = useCatalog(givenCatalog);
 
   const draft = history.present;
   const dirty = draft !== savedDocument;
   const selectedIndex = selected !== null && selected < draft.widgets.length ? selected : null;
   const selectedWidget = selectedIndex !== null ? draft.widgets[selectedIndex] : undefined;
+  const pageFilters = usePreviewFilters(draft.filters);
   useLeaveWarning(dirty);
 
   const commit = useCallback((next: Page) => dispatch({ type: 'commit', next }), []);
@@ -168,6 +303,11 @@ export function Builder({ initialDocument, draftVersion, inspector }: BuilderPro
     (widgets: Widget[]) => commit({ ...draft, widgets }),
     [commit, draft],
   );
+  const reportPreview = useCallback((index: number, state: PreviewState | null) => {
+    setPreviews((current) =>
+      samePreview(current[index], state) ? current : { ...current, [index]: state },
+    );
+  }, []);
 
   const addWidget = (type: WidgetTypeDefinition) => {
     commitWidgets(place(draft.widgets, type.key, type.defaultSize ?? FALLBACK_SIZE));
@@ -177,6 +317,116 @@ export function Builder({ initialDocument, draftVersion, inspector }: BuilderPro
     if (selectedIndex === null) return;
     commitWidgets(remove(draft.widgets, selectedIndex));
     setSelected(null);
+  };
+
+  /** Saves the present document as a draft; resolves to whether it was saved. */
+  const save = async (): Promise<boolean> => {
+    const checked = checkDocument(draft, lookup);
+    if (!checked.ok) {
+      setNotice({
+        kind: 'error',
+        message: 'The page has problems to fix before it can be saved:',
+        issues: checked.issues,
+      });
+      return false;
+    }
+    setBusy('save');
+    const result = await savePageDraft(draft, version);
+    setBusy(null);
+    if (!result.ok) {
+      setNotice({
+        kind: 'error',
+        message:
+          result.status === 409
+            ? `Someone else saved this page since you opened it: ${result.message}. Your changes are still here; copy them from the JSON view before reloading.`
+            : result.message,
+        issues: result.issues,
+      });
+      return false;
+    }
+    const wasNew = version === null;
+    setSavedDocument(draft);
+    setVersion(result.body.draftVersion);
+    setPublished(result.body.publishedVersion);
+    setNotice({ kind: 'ok', message: `Saved draft version ${result.body.draftVersion}.` });
+    if (wasNew) {
+      // The page now exists under its key: give it its own builder address without a reload.
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `/admin/pages/${encodeURIComponent(draft.key)}/build`,
+      );
+    }
+    return true;
+  };
+
+  const publish = async () => {
+    if (dirty && !(await save())) return;
+    const key = draft.key;
+    setBusy('publish');
+    const result = await publishConfig('pages', key);
+    setBusy(null);
+    const link = {
+      href: `${portalBase}/${encodeURIComponent(key)}`,
+      label: 'Open it in the portal',
+    };
+    if (!result.ok) {
+      if (result.status === 409 && !dirty && published !== null && published === version) {
+        setNotice({ kind: 'ok', message: 'This version is already published.', link });
+        return;
+      }
+      setNotice({ kind: 'error', message: result.message, issues: result.issues });
+      return;
+    }
+    setPublished(result.body.publishedVersion ?? result.body.version);
+    setNotice({ kind: 'ok', message: `Published version ${result.body.version}.`, link });
+  };
+
+  const openMenuDialog = async () => {
+    setBusy('menu');
+    const loaded = await loadMenuDraft(menuKey);
+    setBusy(null);
+    if (!loaded.ok) {
+      setNotice({ kind: 'error', message: loaded.message });
+      return;
+    }
+    setDialog({ kind: 'menu', draft: loaded.draft });
+  };
+
+  const confirmMenu = async (menu: Menu, changed: boolean, menuVersion: number) => {
+    if (!changed) {
+      setDialog(null);
+      setNotice({ kind: 'ok', message: 'The menu already has an entry for this page.' });
+      return;
+    }
+    setBusy('menu');
+    const saved = await saveMenuDraft(menu, menuVersion);
+    if (!saved.ok) {
+      setBusy(null);
+      setNotice({ kind: 'error', message: saved.message, issues: saved.issues });
+      return;
+    }
+    if (!canPublish) {
+      setBusy(null);
+      setDialog(null);
+      setNotice({
+        kind: 'ok',
+        message:
+          'Added to the menu draft. Someone with the pages.publish permission must publish the menu before people see the entry.',
+      });
+      return;
+    }
+    const publishedMenu = await publishConfig('menus', menu.key);
+    setBusy(null);
+    setDialog(null);
+    if (!publishedMenu.ok) {
+      setNotice({
+        kind: 'error',
+        message: `The menu draft was saved but not published: ${publishedMenu.message}`,
+      });
+      return;
+    }
+    setNotice({ kind: 'ok', message: 'Added to the menu and published the menu.' });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -191,7 +441,7 @@ export function Builder({ initialDocument, draftVersion, inspector }: BuilderPro
     }
   };
 
-  const Inspector = inspector ?? InspectorSlot;
+  const ChosenInspector = inspector ?? Inspector;
 
   return (
     <div className={styles.builder} data-testid="builder" onKeyDown={onKeyDown}>
@@ -205,9 +455,9 @@ export function Builder({ initialDocument, draftVersion, inspector }: BuilderPro
         >
           {dirty
             ? 'Unsaved changes'
-            : draftVersion === null
+            : version === null
               ? 'New page, not saved yet'
-              : `Draft version ${draftVersion}`}
+              : `Draft version ${version}${published === version ? ', published' : ''}`}
         </span>
         <button
           type="button"
@@ -229,23 +479,118 @@ export function Builder({ initialDocument, draftVersion, inspector }: BuilderPro
         >
           Redo
         </button>
-        {draftVersion !== null ? (
+        <button
+          type="button"
+          className={styles.toolButton}
+          data-testid="builder-page-settings"
+          aria-pressed={selectedIndex === null}
+          onClick={() => setSelected(null)}
+        >
+          Page settings
+        </button>
+        <button
+          type="button"
+          className={styles.toolButton}
+          data-testid="builder-json-open"
+          onClick={() => setDialog({ kind: 'json' })}
+        >
+          Edit JSON
+        </button>
+        <button
+          type="button"
+          className={styles.toolButton}
+          data-testid="builder-save"
+          disabled={busy !== null || (!dirty && version !== null)}
+          onClick={() => void save()}
+        >
+          {busy === 'save' ? 'Saving…' : 'Save draft'}
+        </button>
+        {canPublish ? (
+          <button
+            type="button"
+            className={styles.primaryButton}
+            data-testid="builder-publish"
+            disabled={busy !== null || (!dirty && version !== null && published === version)}
+            onClick={() => void publish()}
+          >
+            {busy === 'publish' ? 'Publishing…' : dirty ? 'Save and publish' : 'Publish'}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className={styles.toolButton}
+          data-testid="builder-menu-open"
+          disabled={busy !== null || version === null}
+          title={version === null ? 'Save the page first' : undefined}
+          onClick={() => void openMenuDialog()}
+        >
+          Add to menu
+        </button>
+        {version !== null ? (
           <Link href={`/admin/pages/${encodeURIComponent(draft.key)}`}>Page details</Link>
         ) : (
           <Link href="/admin/pages">All pages</Link>
         )}
       </div>
+      {notice ? (
+        <div
+          className={`${styles.notice} ${notice.kind === 'error' ? styles.noticeError : ''}`}
+          role={notice.kind === 'error' ? 'alert' : 'status'}
+          data-testid="builder-notice"
+          data-kind={notice.kind}
+        >
+          <span>{notice.message}</span>
+          {notice.kind === 'ok' && notice.link ? (
+            <>
+              {' '}
+              <a href={notice.link.href} data-testid="builder-notice-link">
+                {notice.link.label}
+              </a>
+            </>
+          ) : null}
+          {notice.kind === 'error' && notice.issues && notice.issues.length > 0 ? (
+            <ul>
+              {notice.issues.map((i, n) => (
+                <li key={`${i.path}-${n}`}>
+                  <code>{i.path || '(document)'}</code>: {i.message}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       <Palette types={types} onAdd={addWidget} />
-      <Canvas
-        widgets={draft.widgets}
-        registry={registry}
-        selected={selectedIndex}
-        onSelect={setSelected}
-        onChange={commitWidgets}
-      />
+      <div className={styles.stage}>
+        {pageFilters.error ? (
+          <p className={styles.fieldError} role="alert">
+            {pageFilters.error}
+          </p>
+        ) : null}
+        {pageFilters.controls ? (
+          <div className="tessera-page__filters" data-testid="builder-preview-filters">
+            <FilterBar
+              options={pageFilters.controls}
+              data={pageFilters.choices.data}
+              loading={pageFilters.choices.loading}
+              error={null}
+              filters={pageFilters.values}
+              onFilterChange={pageFilters.onFilterChange}
+            />
+          </div>
+        ) : null}
+        <Canvas
+          widgets={draft.widgets}
+          registry={registry}
+          selected={selectedIndex}
+          onSelect={setSelected}
+          onChange={commitWidgets}
+          filters={pageFilters.values}
+          onPreviewState={reportPreview}
+        />
+      </div>
       <aside className={styles.panel} aria-label="Inspector" data-testid="builder-inspector">
         {selectedIndex !== null && selectedWidget ? (
-          <Inspector
+          <ChosenInspector
             document={draft}
             selectedIndex={selectedIndex}
             widget={selectedWidget}
@@ -257,15 +602,61 @@ export function Builder({ initialDocument, draftVersion, inspector }: BuilderPro
             }
             onChangeDocument={commit}
             onRemove={removeSelected}
+            catalog={catalog}
+            preview={previews[selectedIndex]}
           />
         ) : (
-          <p className={styles.hint}>Select a widget on the canvas to see its settings.</p>
+          <PageSettings
+            document={draft}
+            onChangeDocument={commit}
+            catalog={catalog}
+            permissions={permissions}
+            keyEditable={version === null}
+          />
         )}
       </aside>
       <details className={`${styles.panel} ${styles.json}`} data-testid="builder-json">
-        <summary>Page document (JSON, read only)</summary>
+        <summary>Page document (JSON, read only; use Edit JSON to change it)</summary>
         <pre data-testid="builder-json-document">{JSON.stringify(draft, null, 2)}</pre>
       </details>
+      {dialog?.kind === 'json' ? (
+        <JsonDialog
+          document={draft}
+          lookup={lookup}
+          lockedKey={version !== null ? draft.key : null}
+          onClose={() => setDialog(null)}
+          onApply={(next, widgetIssues) => {
+            commit(next);
+            setSelected(null);
+            setDialog(null);
+            setNotice(
+              widgetIssues.length > 0
+                ? {
+                    kind: 'error',
+                    message:
+                      'The JSON is on the canvas. Before it can be saved, fix these widget problems:',
+                    issues: widgetIssues,
+                  }
+                : {
+                    kind: 'ok',
+                    message: 'The JSON is on the canvas. Undo brings back the previous document.',
+                  },
+            );
+          }}
+        />
+      ) : null}
+      {dialog?.kind === 'menu' ? (
+        <MenuDialog
+          menu={dialog.draft.menu}
+          menuKey={menuKey}
+          page={draft}
+          canPublish={canPublish}
+          pagePublished={published !== null}
+          busy={busy === 'menu'}
+          onClose={() => setDialog(null)}
+          onConfirm={({ menu, changed }) => void confirmMenu(menu, changed, dialog.draft.version)}
+        />
+      ) : null}
     </div>
   );
 }

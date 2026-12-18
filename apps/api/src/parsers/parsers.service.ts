@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { ObjectStorage } from '@tessera/connector-sdk';
 import {
   ConflictError,
   createEvent,
   NotFoundError,
   ValidationError,
+  type AiGateway,
   type PermissionRegistry,
   type TenantContext,
 } from '@tessera/core';
@@ -23,18 +25,34 @@ import {
   type TenantTransaction,
 } from '@tessera/db';
 import {
+  AiParseError,
+  documentOf,
+  extractDocument,
   MappingParser,
   missingColumns,
+  writeAiCandidates,
   writeCandidates,
   type CandidateRecord,
   type NormaliseLocale,
 } from '@tessera/parser-sdk';
-import { mappingParserSchema, type MappingParser as MappingDefinition } from '@tessera/schemas';
+import {
+  aiParserSchema,
+  mappingParserSchema,
+  parserDefinitionSchema,
+  type AiParser as AiParserDefinition,
+  type MappingParser as MappingDefinition,
+  type ParserDefinition,
+} from '@tessera/schemas';
+import { AI_GATEWAY } from '../ai/ai.module';
 import { AuthService } from '../auth/auth.service';
 import { DATABASE } from '../database/database.module';
 import { JOB_QUEUE, type JobQueue } from '../queue/job-queue';
+import { OBJECT_STORAGE } from '../storage/storage.module';
+import { isAiBody, previewCandidates, validateAiDefinition, type AiPreview } from './ai-preview';
 
 export const PREVIEW_ROWS = 50;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface PreviewRow {
   rawRecordId: string;
@@ -58,7 +76,7 @@ export interface ParserView {
   version: number;
   status: ParserRow['status'];
   entityTypeId: string;
-  definition: MappingDefinition;
+  definition: ParserDefinition;
   updatedAt: string;
 }
 
@@ -69,7 +87,7 @@ function toView(row: ParserRow): ParserView {
     version: row.version,
     status: row.status,
     entityTypeId: row.entityTypeId,
-    definition: mappingParserSchema.parse(row.definition),
+    definition: parserDefinitionSchema.parse(row.definition),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -105,6 +123,8 @@ export class ParsersService {
     @Inject(DATABASE) private readonly database: DatabaseHandle,
     @Inject(JOB_QUEUE) private readonly queue: JobQueue,
     @Inject(AuthService) auth: AuthService,
+    @Inject(AI_GATEWAY) private readonly gateway: AiGateway,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {
     this.registry = auth.registry;
   }
@@ -134,7 +154,12 @@ export class ParsersService {
     this.registry.require(ctx, 'sources.manage');
     return tenantScope(this.database.db, ctx, async (tx) => {
       const { type, source } = await this.uploadSourceOf(tx, ctx, entityTypeKey);
-      return this.saveFor(tx, ctx, source, type, body, expectedVersion);
+      const definition = this.validate(type, body);
+      const saved = await this.saveFor(tx, ctx, source, type, definition, expectedVersion);
+      return {
+        parser: saved.parser,
+        preview: await this.previewWith(tx, ctx, type, source.id, definition, null),
+      };
     });
   }
 
@@ -143,12 +168,24 @@ export class ParsersService {
     sourceId: string,
     body: unknown,
     expectedVersion: number | null,
-  ): Promise<{ parser: ParserView; preview: MappingPreview }> {
+  ): Promise<{ parser: ParserView; preview: MappingPreview | null }> {
     this.registry.require(ctx, 'sources.manage');
     return tenantScope(this.database.db, ctx, async (tx) => {
       const source = await this.sourceOrThrow(tx, ctx, sourceId);
       const type = await this.targetTypeOf(tx, ctx, source, body);
-      return this.saveFor(tx, ctx, source, type, body, expectedVersion);
+      // An AI parser is saved without a preview: previewing calls the model (R3.17), which only
+      // happens when the administrator asks for it on a chosen document.
+      if (isAiBody(body)) {
+        const definition = validateAiDefinition(type, body);
+        const saved = await this.saveFor(tx, ctx, source, type, definition, expectedVersion);
+        return { parser: saved.parser, preview: null };
+      }
+      const definition = this.validate(type, body);
+      const saved = await this.saveFor(tx, ctx, source, type, definition, expectedVersion);
+      return {
+        parser: saved.parser,
+        preview: await this.previewWith(tx, ctx, type, source.id, definition, null),
+      };
     });
   }
 
@@ -171,8 +208,14 @@ export class ParsersService {
     sourceId: string,
     body: unknown,
     runId: string | null,
-  ): Promise<MappingPreview> {
+  ): Promise<MappingPreview | AiPreview> {
     this.registry.require(ctx, 'sources.manage');
+    const b = body as { kind?: unknown; rawRecordId?: unknown } | null;
+    if (
+      isAiBody(body) ||
+      (b !== null && typeof b === 'object' && b.kind === undefined && 'rawRecordId' in b)
+    )
+      return this.previewAi(ctx, sourceId, body);
     return tenantScope(this.database.db, ctx, async (tx) => {
       const source = await this.sourceOrThrow(tx, ctx, sourceId);
       const type = await this.targetTypeOf(tx, ctx, source, body);
@@ -252,10 +295,9 @@ export class ParsersService {
     ctx: TenantContext,
     source: DataSourceRow,
     type: EntityTypeRow,
-    body: unknown,
+    definition: ParserDefinition,
     expectedVersion: number | null,
-  ): Promise<{ parser: ParserView; preview: MappingPreview }> {
-    const definition = this.validate(type, body);
+  ): Promise<{ parser: ParserView }> {
     const ingestion = new IngestionRepository(tx, ctx.tenantId);
     const current = await ingestion.activeParserFor(source.id);
     let row: ParserRow;
@@ -263,6 +305,10 @@ export class ParsersService {
       if (current.entityTypeId !== type.id)
         throw new ValidationError('A source feeds one entity type', [
           { path: 'entityType', message: 'the existing parser targets another entity type' },
+        ]);
+      if (current.kind !== definition.kind)
+        throw new ValidationError('A parser keeps its kind', [
+          { path: 'kind', message: `this source's parser is of kind ${current.kind}` },
         ]);
       if (expectedVersion !== null && expectedVersion !== current.version) {
         throw new ConflictError('The mapping was changed by someone else', {
@@ -274,7 +320,7 @@ export class ParsersService {
       row = updated;
     } else {
       row = await ingestion.insertParser({
-        kind: 'mapping',
+        kind: definition.kind,
         entityTypeId: type.id,
         sourceId: source.id,
         definition,
@@ -295,8 +341,118 @@ export class ParsersService {
         version: row.version,
       }),
     );
-    const preview = await this.previewWith(tx, ctx, type, source.id, definition, null);
-    return { parser: toView(row), preview };
+    return { parser: toView(row) };
+  }
+
+  /**
+   * Run an AI parser on one raw record of the source without writing (R3.17): the body is either
+   * an AI parser definition being edited, or `{ rawRecordId }` alone for the saved parser. The
+   * default document is the first raw record of the latest run that received files. The model
+   * call happens outside any transaction; validation runs as a dry run of the shared pipeline.
+   */
+  private async previewAi(ctx: TenantContext, sourceId: string, body: unknown): Promise<AiPreview> {
+    const { rawRecordId, ...definitionBody } = (body ?? {}) as Record<string, unknown>;
+    const plan = await tenantScope(this.database.db, ctx, async (tx) => {
+      const source = await this.sourceOrThrow(tx, ctx, sourceId);
+      const ingestion = new IngestionRepository(tx, ctx.tenantId);
+      const current = await ingestion.activeParserFor(sourceId);
+      let type: EntityTypeRow;
+      let definition: AiParserDefinition;
+      if (isAiBody(body)) {
+        type = await this.targetTypeOf(tx, ctx, source, definitionBody);
+        definition = validateAiDefinition(type, definitionBody);
+      } else {
+        if (!current || current.kind !== 'ai')
+          throw new ValidationError('This source has no AI parser to preview', [
+            { path: 'kind', message: 'send an AI parser definition to preview' },
+          ]);
+        const found = await new EntityTypeRepository(tx, ctx.tenantId).byId(current.entityTypeId);
+        if (!found) throw new NotFoundError('Entity type', current.entityTypeId);
+        type = found;
+        definition = aiParserSchema.parse(current.definition);
+      }
+      const raw = await this.previewRawRecord(tx, ctx, sourceId, rawRecordId);
+      let doc;
+      try {
+        doc = documentOf(raw);
+      } catch (e) {
+        if (e instanceof AiParseError)
+          throw new ValidationError(e.message, [{ path: 'rawRecordId', message: e.message }]);
+        throw e;
+      }
+      const sameParser = current?.kind === 'ai' && current.entityTypeId === type.id;
+      return {
+        type,
+        definition,
+        raw,
+        doc,
+        parserId: sameParser ? current.id : 'preview',
+        parserVersion: sameParser ? current.version : 0,
+      };
+    });
+    const bytes = await this.storage.get(plan.doc.storageKey);
+    const extraction = await extractDocument(this.gateway, ctx, {
+      entityType: plan.type.definition,
+      definition: plan.definition,
+      parserId: plan.parserId,
+      parserVersion: plan.parserVersion,
+      bytes,
+    });
+    const report = await tenantScope(this.database.db, ctx, (tx) =>
+      writeAiCandidates(
+        {
+          extractions: [{ rawRecordId: plan.raw.id, extraction }],
+          entityTypeId: plan.type.id,
+          parserId: plan.parserId,
+          parserVersion: plan.parserVersion,
+          confidenceThreshold: plan.definition.confidenceThreshold,
+          dryRun: true,
+        },
+        new PgRecordStore(tx, ctx.tenantId),
+      ),
+    );
+    const candidates = previewCandidates(report.accepted, report.held);
+    return {
+      kind: 'ai',
+      rawRecordId: plan.raw.id,
+      fileName: plan.doc.fileName,
+      provider: extraction.provider,
+      model: extraction.model,
+      unreadablePages: extraction.unreadablePages,
+      candidates,
+      summary: {
+        candidates: candidates.length,
+        wouldWrite: report.accepted.length,
+        wouldQueue: report.queued,
+      },
+    };
+  }
+
+  /** The chosen raw record of a source, or the first one of its latest run that received any. */
+  private async previewRawRecord(
+    tx: TenantTransaction,
+    ctx: TenantContext,
+    sourceId: string,
+    rawRecordId: unknown,
+  ): Promise<RawRecordRow> {
+    const ingestion = new IngestionRepository(tx, ctx.tenantId);
+    if (rawRecordId !== undefined && rawRecordId !== null) {
+      if (typeof rawRecordId !== 'string' || !UUID.test(rawRecordId))
+        throw new ValidationError('Invalid raw record id', [
+          { path: 'rawRecordId', message: 'must be a raw record id' },
+        ]);
+      const raw = await ingestion.rawRecordById(rawRecordId);
+      if (!raw || raw.sourceId !== sourceId) throw new NotFoundError('Raw record', rawRecordId);
+      return raw;
+    }
+    for (const run of await ingestion.listRuns(sourceId, 50)) {
+      if (run.trigger === 'replay') continue;
+      const [first] = await ingestion.rawRecordsOfRun(run.id);
+      if (first) return first;
+    }
+    throw new ValidationError('This source has no document to preview yet', [
+      { path: 'rawRecordId', message: 'upload a document first' },
+    ]);
   }
 
   private async sourceOrThrow(
