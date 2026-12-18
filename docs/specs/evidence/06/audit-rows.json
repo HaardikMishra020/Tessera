@@ -1,0 +1,1479 @@
+[
+  {
+    "id": "36",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "config.seed",
+    "targetType": "config_object",
+    "targetId": "72c923c1-78ad-47e7-b920-6c2da672e9c6",
+    "before": null,
+    "after": {
+      "module": "demo_insights",
+      "document": {
+        "key": "variance",
+        "kind": "page",
+        "title": "Variance",
+        "layout": {
+          "columns": 12
+        },
+        "filters": [
+          {
+            "type": "date_range",
+            "label": "Period",
+            "default": "last_30_days",
+            "dimension": "transaction.occurred_at"
+          },
+          {
+            "type": "in",
+            "label": "Category",
+            "dimension": "transaction.category"
+          }
+        ],
+        "widgets": [
+          {
+            "h": 3,
+            "w": 4,
+            "x": 0,
+            "y": 0,
+            "type": "variance_card",
+            "query": {
+              "time": {
+                "to": "2026-12-01",
+                "from": "2026-11-01",
+                "field": "transaction.occurred_at"
+              },
+              "filters": [],
+              "metrics": [
+                "total_amount"
+              ],
+              "dimensions": []
+            },
+            "options": {
+              "title": "Total amount",
+              "metric": "total_amount",
+              "comparison": "previous_period"
+            }
+          },
+          {
+            "h": 3,
+            "w": 4,
+            "x": 4,
+            "y": 0,
+            "type": "variance_card",
+            "query": {
+              "time": {
+                "to": "2026-12-01",
+                "from": "2026-11-01",
+                "field": "transaction.occurred_at"
+              },
+              "filters": [],
+              "metrics": [
+                "total_amount"
+              ],
+              "dimensions": []
+            },
+            "options": {
+              "title": "Total amount against last year",
+              "metric": "total_amount",
+              "comparison": "same_period_last_year"
+            }
+          },
+          {
+            "h": 3,
+            "w": 4,
+            "x": 8,
+            "y": 0,
+            "type": "variance_card",
+            "query": {
+              "time": {
+                "to": "2026-12-01",
+                "from": "2026-11-01",
+                "field": "transaction.occurred_at"
+              },
+              "filters": [],
+              "metrics": [
+                "record_count"
+              ],
+              "dimensions": []
+            },
+            "options": {
+              "title": "Records",
+              "metric": "record_count",
+              "comparison": "previous_period"
+            }
+          },
+          {
+            "h": 6,
+            "w": 6,
+            "x": 0,
+            "y": 3,
+            "type": "bar_chart",
+            "query": {
+              "time": {
+                "to": "2026-12-01",
+                "from": "2026-11-01",
+                "field": "transaction.occurred_at"
+              },
+              "limit": 10,
+              "filters": [],
+              "metrics": [
+                "total_amount"
+              ],
+              "orderBy": [
+                {
+                  "dir": "desc",
+                  "ref": "total_amount"
+                }
+              ],
+              "dimensions": [
+                "transaction.category"
+              ]
+            },
+            "options": {
+              "title": "Total amount by category",
+              "orientation": "horizontal"
+            }
+          },
+          {
+            "h": 6,
+            "w": 6,
+            "x": 6,
+            "y": 3,
+            "type": "table",
+            "query": {
+              "time": {
+                "to": "2026-12-01",
+                "from": "2026-11-01",
+                "field": "transaction.occurred_at"
+              },
+              "limit": 50,
+              "filters": [],
+              "metrics": [
+                "total_amount",
+                "record_count"
+              ],
+              "orderBy": [
+                {
+                  "dir": "desc",
+                  "ref": "total_amount"
+                }
+              ],
+              "dimensions": [
+                "transaction.counterparty"
+              ]
+            },
+            "options": {
+              "title": "By counterparty",
+              "pageSize": 10
+            }
+          }
+        ],
+        "permission": "pages.view",
+        "description": "Total amount and records over the chosen period against the previous period and the same period last year."
+      }
+    },
+    "correlationId": "475bfbc6-618d-4e97-b518-4d7b18f24438",
+    "at": "2026-12-18T15:13:48.307Z"
+  },
+  {
+    "id": "37",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "config.seed",
+    "targetType": "config_object",
+    "targetId": "30c60bec-ca91-4c43-b131-21d5b819462d",
+    "before": null,
+    "after": {
+      "module": "demo_insights",
+      "document": {
+        "key": "demo_insights",
+        "kind": "menu",
+        "items": [
+          {
+            "label": "Variance",
+            "pageKey": "variance",
+            "permission": "pages.view"
+          }
+        ]
+      }
+    },
+    "correlationId": "475bfbc6-618d-4e97-b518-4d7b18f24438",
+    "at": "2026-12-18T15:13:48.307Z"
+  },
+  {
+    "id": "38",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "modules.enable",
+    "targetType": "module",
+    "targetId": "demo_insights",
+    "before": null,
+    "after": {
+      "seeded": [
+        {
+          "key": "variance",
+          "kind": "page",
+          "outcome": "seeded"
+        },
+        {
+          "key": "demo_insights",
+          "kind": "menu",
+          "outcome": "seeded"
+        }
+      ],
+      "enabled": true,
+      "version": "0.1.0"
+    },
+    "correlationId": "475bfbc6-618d-4e97-b518-4d7b18f24438",
+    "at": "2026-12-18T15:13:48.307Z"
+  },
+  {
+    "id": "39",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "config.publish",
+    "targetType": "config_object",
+    "targetId": "72c923c1-78ad-47e7-b920-6c2da672e9c6",
+    "before": null,
+    "after": {
+      "key": "variance",
+      "kind": "page",
+      "title": "Variance",
+      "layout": {
+        "columns": 12
+      },
+      "filters": [
+        {
+          "type": "date_range",
+          "label": "Period",
+          "default": "last_30_days",
+          "dimension": "transaction.occurred_at"
+        },
+        {
+          "type": "in",
+          "label": "Category",
+          "dimension": "transaction.category"
+        }
+      ],
+      "widgets": [
+        {
+          "h": 3,
+          "w": 4,
+          "x": 0,
+          "y": 0,
+          "type": "variance_card",
+          "query": {
+            "time": {
+              "to": "2026-12-01",
+              "from": "2026-11-01",
+              "field": "transaction.occurred_at"
+            },
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Total amount",
+            "metric": "total_amount",
+            "comparison": "previous_period"
+          }
+        },
+        {
+          "h": 3,
+          "w": 4,
+          "x": 4,
+          "y": 0,
+          "type": "variance_card",
+          "query": {
+            "time": {
+              "to": "2026-12-01",
+              "from": "2026-11-01",
+              "field": "transaction.occurred_at"
+            },
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Total amount against last year",
+            "metric": "total_amount",
+            "comparison": "same_period_last_year"
+          }
+        },
+        {
+          "h": 3,
+          "w": 4,
+          "x": 8,
+          "y": 0,
+          "type": "variance_card",
+          "query": {
+            "time": {
+              "to": "2026-12-01",
+              "from": "2026-11-01",
+              "field": "transaction.occurred_at"
+            },
+            "filters": [],
+            "metrics": [
+              "record_count"
+            ],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Records",
+            "metric": "record_count",
+            "comparison": "previous_period"
+          }
+        },
+        {
+          "h": 6,
+          "w": 6,
+          "x": 0,
+          "y": 3,
+          "type": "bar_chart",
+          "query": {
+            "time": {
+              "to": "2026-12-01",
+              "from": "2026-11-01",
+              "field": "transaction.occurred_at"
+            },
+            "limit": 10,
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "orderBy": [
+              {
+                "dir": "desc",
+                "ref": "total_amount"
+              }
+            ],
+            "dimensions": [
+              "transaction.category"
+            ]
+          },
+          "options": {
+            "title": "Total amount by category",
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "h": 6,
+          "w": 6,
+          "x": 6,
+          "y": 3,
+          "type": "table",
+          "query": {
+            "time": {
+              "to": "2026-12-01",
+              "from": "2026-11-01",
+              "field": "transaction.occurred_at"
+            },
+            "limit": 50,
+            "filters": [],
+            "metrics": [
+              "total_amount",
+              "record_count"
+            ],
+            "orderBy": [
+              {
+                "dir": "desc",
+                "ref": "total_amount"
+              }
+            ],
+            "dimensions": [
+              "transaction.counterparty"
+            ]
+          },
+          "options": {
+            "title": "By counterparty",
+            "pageSize": 10
+          }
+        }
+      ],
+      "permission": "pages.view",
+      "description": "Total amount and records over the chosen period against the previous period and the same period last year."
+    },
+    "correlationId": "6cb784dd-4f10-4b8f-9106-16642044a9e9",
+    "at": "2026-12-18T15:13:50.160Z"
+  },
+  {
+    "id": "40",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "config.publish",
+    "targetType": "config_object",
+    "targetId": "30c60bec-ca91-4c43-b131-21d5b819462d",
+    "before": null,
+    "after": {
+      "key": "demo_insights",
+      "kind": "menu",
+      "items": [
+        {
+          "label": "Variance",
+          "pageKey": "variance",
+          "permission": "pages.view"
+        }
+      ]
+    },
+    "correlationId": "a6539ed1-1c8c-4115-b63b-8bddd01c39b8",
+    "at": "2026-12-18T15:13:50.298Z"
+  },
+  {
+    "id": "41",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "modules.disable",
+    "targetType": "module",
+    "targetId": "demo_insights",
+    "before": {
+      "enabled": true,
+      "version": "0.1.0"
+    },
+    "after": {
+      "enabled": false,
+      "version": "0.1.0"
+    },
+    "correlationId": "33b4ea56-c17c-4ef6-95f6-ab9e15586970",
+    "at": "2026-12-18T15:13:51.839Z"
+  },
+  {
+    "id": "42",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "modules.enable",
+    "targetType": "module",
+    "targetId": "demo_insights",
+    "before": {
+      "enabled": false,
+      "version": "0.1.0"
+    },
+    "after": {
+      "seeded": [],
+      "enabled": true,
+      "version": "0.1.0"
+    },
+    "correlationId": "e95167dc-ed04-403a-939d-4e0282e78450",
+    "at": "2026-12-18T15:13:53.600Z"
+  },
+  {
+    "id": "44",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "ai.generate",
+    "targetType": "ai_generation",
+    "targetId": "20ada3e2-f61c-4849-b0cf-89b39ee09451",
+    "before": null,
+    "after": {
+      "kind": "mapping",
+      "error": null,
+      "issues": 0,
+      "status": "proposed",
+      "objects": [
+        {
+          "key": "transaction",
+          "kind": "mapping",
+          "action": "update"
+        }
+      ],
+      "usageId": "62769df4-2c83-4937-973a-2aa8cc09f9fc",
+      "instruction": ""
+    },
+    "correlationId": "d7aca8aa-3df4-41fd-8044-05e735bb6bd4",
+    "at": "2026-12-18T15:13:56.004Z"
+  },
+  {
+    "id": "45",
+    "actorType": "ai",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "parsers.update",
+    "targetType": "parser",
+    "targetId": "0e65c1db-1037-466e-b578-e39597f104d0",
+    "before": {
+      "kind": "mapping",
+      "locale": {
+        "decimal": ".",
+        "currency": "GBP",
+        "timezone": "UTC",
+        "dateFormat": "yyyy-MM-dd"
+      },
+      "columns": [
+        {
+          "source": "reference",
+          "target": "reference",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "occurred_at",
+          "target": "occurred_at",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "amount",
+          "target": "amount",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "concat",
+              "columns": [
+                "currency"
+              ],
+              "separator": " "
+            }
+          ]
+        },
+        {
+          "source": "counterparty",
+          "target": "counterparty",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "category",
+          "target": "category",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "lower"
+            }
+          ]
+        },
+        {
+          "source": "quantity",
+          "target": "quantity",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        }
+      ],
+      "skipRows": 0,
+      "entityType": "transaction"
+    },
+    "after": {
+      "kind": "mapping",
+      "locale": {
+        "decimal": ".",
+        "currency": "GBP",
+        "timezone": "UTC",
+        "dateFormat": "yyyy-MM-dd"
+      },
+      "columns": [
+        {
+          "source": "reference",
+          "target": "reference",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "occurred_at",
+          "target": "occurred_at",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "amount",
+          "target": "amount",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "concat",
+              "columns": [
+                "currency"
+              ],
+              "separator": " "
+            }
+          ]
+        },
+        {
+          "source": "counterparty",
+          "target": "counterparty",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "category",
+          "target": "category",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "lower"
+            }
+          ]
+        },
+        {
+          "source": "quantity",
+          "target": "quantity",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        }
+      ],
+      "skipRows": 0,
+      "entityType": "transaction"
+    },
+    "correlationId": "d56d1a6b-f706-4fef-b56d-c92e8f5bb9f4",
+    "at": "2026-12-18T15:13:56.963Z"
+  },
+  {
+    "id": "46",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "ai.approve",
+    "targetType": "ai_generation",
+    "targetId": "20ada3e2-f61c-4849-b0cf-89b39ee09451",
+    "before": {
+      "status": "proposed"
+    },
+    "after": {
+      "status": "approved",
+      "approvedBy": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+      "requestedBy": {
+        "id": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+        "type": "user"
+      },
+      "createdObjects": [
+        {
+          "id": "0e65c1db-1037-466e-b578-e39597f104d0",
+          "key": "transaction",
+          "kind": "mapping",
+          "index": 0,
+          "action": "update",
+          "version": 2,
+          "sourceId": "7d35c6ee-17da-432d-9498-d51fc2e38155"
+        }
+      ]
+    },
+    "correlationId": "d56d1a6b-f706-4fef-b56d-c92e8f5bb9f4",
+    "at": "2026-12-18T15:13:56.963Z"
+  },
+  {
+    "id": "47",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "parsers.update",
+    "targetType": "parser",
+    "targetId": "0e65c1db-1037-466e-b578-e39597f104d0",
+    "before": {
+      "kind": "mapping",
+      "locale": {
+        "decimal": ".",
+        "currency": "GBP",
+        "timezone": "UTC",
+        "dateFormat": "yyyy-MM-dd"
+      },
+      "columns": [
+        {
+          "source": "reference",
+          "target": "reference",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "occurred_at",
+          "target": "occurred_at",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "amount",
+          "target": "amount",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "concat",
+              "columns": [
+                "currency"
+              ],
+              "separator": " "
+            }
+          ]
+        },
+        {
+          "source": "counterparty",
+          "target": "counterparty",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "category",
+          "target": "category",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "lower"
+            }
+          ]
+        },
+        {
+          "source": "quantity",
+          "target": "quantity",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        }
+      ],
+      "skipRows": 0,
+      "entityType": "transaction"
+    },
+    "after": {
+      "kind": "mapping",
+      "locale": {
+        "decimal": ".",
+        "currency": "GBP",
+        "timezone": "UTC",
+        "dateFormat": "yyyy-MM-dd"
+      },
+      "columns": [
+        {
+          "source": "reference",
+          "target": "reference",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "occurred_at",
+          "target": "occurred_at",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "amount",
+          "target": "amount",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "concat",
+              "columns": [
+                "currency"
+              ],
+              "separator": " "
+            }
+          ]
+        },
+        {
+          "source": "counterparty",
+          "target": "counterparty",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        {
+          "source": "category",
+          "target": "category",
+          "transforms": [
+            {
+              "op": "trim"
+            },
+            {
+              "op": "lower"
+            }
+          ]
+        },
+        {
+          "source": "quantity",
+          "target": "quantity",
+          "transforms": [
+            {
+              "op": "trim"
+            }
+          ]
+        }
+      ],
+      "skipRows": 0,
+      "entityType": "transaction"
+    },
+    "correlationId": "f2251092-398b-43d4-bc6a-413bfb6ce3ee",
+    "at": "2026-12-18T15:13:57.231Z"
+  },
+  {
+    "id": "48",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "ai.generate",
+    "targetType": "ai_generation",
+    "targetId": "06d9bef7-7b52-414d-a166-e6f0403a1c80",
+    "before": null,
+    "after": {
+      "kind": "auto",
+      "error": null,
+      "issues": 0,
+      "status": "proposed",
+      "objects": [
+        {
+          "key": "largest_amount",
+          "kind": "metric",
+          "action": "create"
+        },
+        {
+          "key": "spending_by_region",
+          "kind": "page",
+          "action": "create"
+        }
+      ],
+      "usageId": "33c323e8-cd82-456f-9671-5c104e758ffd",
+      "instruction": "a dashboard of spending by counterparty region per month with the top five categories"
+    },
+    "correlationId": "53379f65-cb78-4871-8a24-76c5aeee9fff",
+    "at": "2026-12-18T15:13:57.513Z"
+  },
+  {
+    "id": "49",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "ai.edit",
+    "targetType": "ai_generation",
+    "targetId": "06d9bef7-7b52-414d-a166-e6f0403a1c80",
+    "before": {
+      "status": "proposed",
+      "proposal": {
+        "objects": [
+          {
+            "kind": "metric",
+            "document": {
+              "key": "largest_amount",
+              "name": "Largest amount",
+              "field": "amount",
+              "format": {
+                "kind": "money",
+                "currency": "GBP"
+              },
+              "entityType": "transaction",
+              "aggregation": "max"
+            }
+          },
+          {
+            "kind": "page",
+            "document": {
+              "key": "spending_by_region",
+              "kind": "page",
+              "title": "Spending by region",
+              "layout": {
+                "columns": 12
+              },
+              "filters": [
+                {
+                  "type": "date_range",
+                  "label": "Period",
+                  "dimension": "transaction.occurred_at"
+                }
+              ],
+              "widgets": [
+                {
+                  "h": 2,
+                  "w": 12,
+                  "x": 0,
+                  "y": 0,
+                  "type": "filter_bar",
+                  "options": {
+                    "filters": [
+                      {
+                        "type": "date_range",
+                        "label": "Period",
+                        "dimension": "transaction.occurred_at"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "h": 6,
+                  "w": 12,
+                  "x": 0,
+                  "y": 2,
+                  "type": "line_chart",
+                  "query": {
+                    "time": {
+                      "to": "2027-01-01",
+                      "from": "2025-12-01",
+                      "grain": "month"
+                    },
+                    "filters": [],
+                    "metrics": [
+                      "total_amount"
+                    ],
+                    "dimensions": []
+                  },
+                  "options": {
+                    "title": "Spending per month"
+                  }
+                },
+                {
+                  "h": 6,
+                  "w": 6,
+                  "x": 0,
+                  "y": 8,
+                  "type": "bar_chart",
+                  "query": {
+                    "filters": [],
+                    "metrics": [
+                      "total_amount"
+                    ],
+                    "orderBy": [
+                      {
+                        "dir": "desc",
+                        "ref": "total_amount"
+                      }
+                    ],
+                    "dimensions": [
+                      "party.region"
+                    ]
+                  },
+                  "options": {
+                    "title": "Spending by counterparty region"
+                  }
+                },
+                {
+                  "h": 6,
+                  "w": 6,
+                  "x": 6,
+                  "y": 8,
+                  "type": "table",
+                  "query": {
+                    "limit": 5,
+                    "filters": [],
+                    "metrics": [
+                      "total_amount",
+                      "largest_amount"
+                    ],
+                    "orderBy": [
+                      {
+                        "dir": "desc",
+                        "ref": "total_amount"
+                      }
+                    ],
+                    "dimensions": [
+                      "transaction.category"
+                    ]
+                  },
+                  "options": {
+                    "title": "Top five categories"
+                  }
+                }
+              ],
+              "permission": "pages.view",
+              "description": "Spending per month, by counterparty region, and the five largest categories."
+            }
+          }
+        ],
+        "explanation": "Adds a largest amount metric for the category table, and a page with spending per month, by counterparty region and the top five categories."
+      }
+    },
+    "after": {
+      "issues": 0,
+      "status": "proposed",
+      "proposal": {
+        "objects": [
+          {
+            "kind": "metric",
+            "document": {
+              "key": "largest_amount",
+              "name": "Largest amount",
+              "field": "amount",
+              "format": {
+                "kind": "money",
+                "currency": "GBP"
+              },
+              "entityType": "transaction",
+              "aggregation": "max"
+            }
+          },
+          {
+            "kind": "page",
+            "document": {
+              "key": "spending_by_region",
+              "kind": "page",
+              "title": "Spending by region",
+              "layout": {
+                "columns": 12
+              },
+              "filters": [
+                {
+                  "type": "date_range",
+                  "label": "Period",
+                  "dimension": "transaction.occurred_at"
+                }
+              ],
+              "widgets": [
+                {
+                  "h": 2,
+                  "w": 12,
+                  "x": 0,
+                  "y": 0,
+                  "type": "filter_bar",
+                  "options": {
+                    "filters": [
+                      {
+                        "type": "date_range",
+                        "label": "Period",
+                        "dimension": "transaction.occurred_at"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "h": 6,
+                  "w": 12,
+                  "x": 0,
+                  "y": 2,
+                  "type": "line_chart",
+                  "query": {
+                    "time": {
+                      "to": "2027-01-01",
+                      "from": "2025-12-01",
+                      "grain": "month"
+                    },
+                    "filters": [],
+                    "metrics": [
+                      "total_amount"
+                    ],
+                    "dimensions": []
+                  },
+                  "options": {
+                    "title": "Spending per month (edited)"
+                  }
+                },
+                {
+                  "h": 6,
+                  "w": 6,
+                  "x": 0,
+                  "y": 8,
+                  "type": "bar_chart",
+                  "query": {
+                    "filters": [],
+                    "metrics": [
+                      "total_amount"
+                    ],
+                    "orderBy": [
+                      {
+                        "dir": "desc",
+                        "ref": "total_amount"
+                      }
+                    ],
+                    "dimensions": [
+                      "party.region"
+                    ]
+                  },
+                  "options": {
+                    "title": "Spending by counterparty region"
+                  }
+                },
+                {
+                  "h": 6,
+                  "w": 6,
+                  "x": 6,
+                  "y": 8,
+                  "type": "table",
+                  "query": {
+                    "limit": 5,
+                    "filters": [],
+                    "metrics": [
+                      "total_amount",
+                      "largest_amount"
+                    ],
+                    "orderBy": [
+                      {
+                        "dir": "desc",
+                        "ref": "total_amount"
+                      }
+                    ],
+                    "dimensions": [
+                      "transaction.category"
+                    ]
+                  },
+                  "options": {
+                    "title": "Top five categories"
+                  }
+                }
+              ],
+              "permission": "pages.view",
+              "description": "Spending per month, by counterparty region, and the five largest categories."
+            }
+          }
+        ],
+        "explanation": "Adds a largest amount metric for the category table, and a page with spending per month, by counterparty region and the top five categories."
+      }
+    },
+    "correlationId": "47419233-b0b5-48e6-896e-df78770ecc36",
+    "at": "2026-12-18T15:13:58.500Z"
+  },
+  {
+    "id": "50",
+    "actorType": "ai",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "semantic.create",
+    "targetType": "semantic_metric",
+    "targetId": "56d47069-44fe-4941-839c-942fe367acdf",
+    "before": null,
+    "after": {
+      "key": "largest_amount",
+      "name": "Largest amount",
+      "field": "amount",
+      "format": {
+        "kind": "money",
+        "currency": "GBP"
+      },
+      "entityType": "transaction",
+      "aggregation": "max"
+    },
+    "correlationId": "e015ee3b-be06-4147-9040-ee0acc507aef",
+    "at": "2026-12-18T15:13:58.838Z"
+  },
+  {
+    "id": "51",
+    "actorType": "ai",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "config.save",
+    "targetType": "config_object",
+    "targetId": "ba646566-073e-4cde-9869-1333ca2fff6c",
+    "before": null,
+    "after": {
+      "key": "spending_by_region",
+      "kind": "page",
+      "title": "Spending by region",
+      "layout": {
+        "columns": 12
+      },
+      "filters": [
+        {
+          "type": "date_range",
+          "label": "Period",
+          "dimension": "transaction.occurred_at"
+        }
+      ],
+      "widgets": [
+        {
+          "h": 2,
+          "w": 12,
+          "x": 0,
+          "y": 0,
+          "type": "filter_bar",
+          "options": {
+            "filters": [
+              {
+                "type": "date_range",
+                "label": "Period",
+                "dimension": "transaction.occurred_at"
+              }
+            ]
+          }
+        },
+        {
+          "h": 6,
+          "w": 12,
+          "x": 0,
+          "y": 2,
+          "type": "line_chart",
+          "query": {
+            "time": {
+              "to": "2027-01-01",
+              "from": "2025-12-01",
+              "grain": "month"
+            },
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Spending per month (edited)"
+          }
+        },
+        {
+          "h": 6,
+          "w": 6,
+          "x": 0,
+          "y": 8,
+          "type": "bar_chart",
+          "query": {
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "orderBy": [
+              {
+                "dir": "desc",
+                "ref": "total_amount"
+              }
+            ],
+            "dimensions": [
+              "party.region"
+            ]
+          },
+          "options": {
+            "title": "Spending by counterparty region"
+          }
+        },
+        {
+          "h": 6,
+          "w": 6,
+          "x": 6,
+          "y": 8,
+          "type": "table",
+          "query": {
+            "limit": 5,
+            "filters": [],
+            "metrics": [
+              "total_amount",
+              "largest_amount"
+            ],
+            "orderBy": [
+              {
+                "dir": "desc",
+                "ref": "total_amount"
+              }
+            ],
+            "dimensions": [
+              "transaction.category"
+            ]
+          },
+          "options": {
+            "title": "Top five categories"
+          }
+        }
+      ],
+      "permission": "pages.view",
+      "description": "Spending per month, by counterparty region, and the five largest categories."
+    },
+    "correlationId": "e015ee3b-be06-4147-9040-ee0acc507aef",
+    "at": "2026-12-18T15:13:58.838Z"
+  },
+  {
+    "id": "52",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "ai.approve",
+    "targetType": "ai_generation",
+    "targetId": "06d9bef7-7b52-414d-a166-e6f0403a1c80",
+    "before": {
+      "status": "proposed"
+    },
+    "after": {
+      "status": "approved",
+      "approvedBy": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+      "requestedBy": {
+        "id": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+        "type": "user"
+      },
+      "createdObjects": [
+        {
+          "id": null,
+          "key": "largest_amount",
+          "kind": "metric",
+          "index": 0,
+          "action": "create",
+          "version": 1
+        },
+        {
+          "id": null,
+          "key": "spending_by_region",
+          "kind": "page",
+          "index": 1,
+          "action": "create",
+          "version": 1
+        }
+      ]
+    },
+    "correlationId": "e015ee3b-be06-4147-9040-ee0acc507aef",
+    "at": "2026-12-18T15:13:58.838Z"
+  },
+  {
+    "id": "53",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "config.publish",
+    "targetType": "config_object",
+    "targetId": "ba646566-073e-4cde-9869-1333ca2fff6c",
+    "before": null,
+    "after": {
+      "key": "spending_by_region",
+      "kind": "page",
+      "title": "Spending by region",
+      "layout": {
+        "columns": 12
+      },
+      "filters": [
+        {
+          "type": "date_range",
+          "label": "Period",
+          "dimension": "transaction.occurred_at"
+        }
+      ],
+      "widgets": [
+        {
+          "h": 2,
+          "w": 12,
+          "x": 0,
+          "y": 0,
+          "type": "filter_bar",
+          "options": {
+            "filters": [
+              {
+                "type": "date_range",
+                "label": "Period",
+                "dimension": "transaction.occurred_at"
+              }
+            ]
+          }
+        },
+        {
+          "h": 6,
+          "w": 12,
+          "x": 0,
+          "y": 2,
+          "type": "line_chart",
+          "query": {
+            "time": {
+              "to": "2027-01-01",
+              "from": "2025-12-01",
+              "grain": "month"
+            },
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Spending per month (edited)"
+          }
+        },
+        {
+          "h": 6,
+          "w": 6,
+          "x": 0,
+          "y": 8,
+          "type": "bar_chart",
+          "query": {
+            "filters": [],
+            "metrics": [
+              "total_amount"
+            ],
+            "orderBy": [
+              {
+                "dir": "desc",
+                "ref": "total_amount"
+              }
+            ],
+            "dimensions": [
+              "party.region"
+            ]
+          },
+          "options": {
+            "title": "Spending by counterparty region"
+          }
+        },
+        {
+          "h": 6,
+          "w": 6,
+          "x": 6,
+          "y": 8,
+          "type": "table",
+          "query": {
+            "limit": 5,
+            "filters": [],
+            "metrics": [
+              "total_amount",
+              "largest_amount"
+            ],
+            "orderBy": [
+              {
+                "dir": "desc",
+                "ref": "total_amount"
+              }
+            ],
+            "dimensions": [
+              "transaction.category"
+            ]
+          },
+          "options": {
+            "title": "Top five categories"
+          }
+        }
+      ],
+      "permission": "pages.view",
+      "description": "Spending per month, by counterparty region, and the five largest categories."
+    },
+    "correlationId": "5e189f72-a24f-410e-9a3f-262cba14fc56",
+    "at": "2026-12-18T15:13:59.589Z"
+  },
+  {
+    "id": "54",
+    "actorType": "user",
+    "actorId": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+    "action": "ai.generate",
+    "targetType": "ai_generation",
+    "targetId": "86f6134b-b789-4e04-a53b-4d3500a1d192",
+    "before": null,
+    "after": {
+      "kind": "auto",
+      "error": null,
+      "issues": 2,
+      "status": "invalid",
+      "objects": [],
+      "usageId": "d858ddb0-180f-4426-9d5d-0c7b4886b8d1",
+      "instruction": "a page only the finance team can see, with a new permission for them and the demo insights module switched on"
+    },
+    "correlationId": "d4784d9a-e4f8-4344-81a0-8449288f8bf0",
+    "at": "2026-12-18T15:14:01.278Z"
+  }
+]

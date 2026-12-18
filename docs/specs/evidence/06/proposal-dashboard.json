@@ -1,0 +1,229 @@
+{
+  "id": "06d9bef7-7b52-414d-a166-e6f0403a1c80",
+  "kind": "auto",
+  "purpose": "generate_config",
+  "status": "approved",
+  "instruction": "a dashboard of spending by counterparty region per month with the top five categories",
+  "sourceId": null,
+  "entityType": null,
+  "proposal": {
+    "objects": [
+      {
+        "kind": "metric",
+        "document": {
+          "key": "largest_amount",
+          "name": "Largest amount",
+          "field": "amount",
+          "format": {
+            "kind": "money",
+            "currency": "GBP"
+          },
+          "entityType": "transaction",
+          "aggregation": "max"
+        }
+      },
+      {
+        "kind": "page",
+        "document": {
+          "key": "spending_by_region",
+          "kind": "page",
+          "title": "Spending by region",
+          "layout": {
+            "columns": 12
+          },
+          "filters": [
+            {
+              "type": "date_range",
+              "label": "Period",
+              "dimension": "transaction.occurred_at"
+            }
+          ],
+          "widgets": [
+            {
+              "h": 2,
+              "w": 12,
+              "x": 0,
+              "y": 0,
+              "type": "filter_bar",
+              "options": {
+                "filters": [
+                  {
+                    "type": "date_range",
+                    "label": "Period",
+                    "dimension": "transaction.occurred_at"
+                  }
+                ]
+              }
+            },
+            {
+              "h": 6,
+              "w": 12,
+              "x": 0,
+              "y": 2,
+              "type": "line_chart",
+              "query": {
+                "time": {
+                  "to": "2027-01-01",
+                  "from": "2025-12-01",
+                  "grain": "month"
+                },
+                "filters": [],
+                "metrics": [
+                  "total_amount"
+                ],
+                "dimensions": []
+              },
+              "options": {
+                "title": "Spending per month (edited)"
+              }
+            },
+            {
+              "h": 6,
+              "w": 6,
+              "x": 0,
+              "y": 8,
+              "type": "bar_chart",
+              "query": {
+                "filters": [],
+                "metrics": [
+                  "total_amount"
+                ],
+                "orderBy": [
+                  {
+                    "dir": "desc",
+                    "ref": "total_amount"
+                  }
+                ],
+                "dimensions": [
+                  "party.region"
+                ]
+              },
+              "options": {
+                "title": "Spending by counterparty region"
+              }
+            },
+            {
+              "h": 6,
+              "w": 6,
+              "x": 6,
+              "y": 8,
+              "type": "table",
+              "query": {
+                "limit": 5,
+                "filters": [],
+                "metrics": [
+                  "total_amount",
+                  "largest_amount"
+                ],
+                "orderBy": [
+                  {
+                    "dir": "desc",
+                    "ref": "total_amount"
+                  }
+                ],
+                "dimensions": [
+                  "transaction.category"
+                ]
+              },
+              "options": {
+                "title": "Top five categories"
+              }
+            }
+          ],
+          "permission": "pages.view",
+          "description": "Spending per month, by counterparty region, and the five largest categories."
+        }
+      }
+    ],
+    "explanation": "Adds a largest amount metric for the category table, and a page with spending per month, by counterparty region and the top five categories."
+  },
+  "validation": {
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "objects": [
+      {
+        "key": "largest_amount",
+        "kind": "metric",
+        "index": 0,
+        "action": "create"
+      },
+      {
+        "key": "spending_by_region",
+        "kind": "page",
+        "index": 1,
+        "action": "create"
+      }
+    ]
+  },
+  "contextSummary": {
+    "menus": [
+      "demo_insights",
+      "main"
+    ],
+    "pages": [
+      "by_region",
+      "overview",
+      "variance"
+    ],
+    "metrics": [
+      "average_amount",
+      "record_count",
+      "total_amount"
+    ],
+    "characters": 7716,
+    "dimensions": [
+      "party.region",
+      "transaction.category",
+      "transaction.counterparty",
+      "transaction.occurred_at"
+    ],
+    "entityTypes": [
+      "item",
+      "party",
+      "transaction"
+    ],
+    "widgetTypes": [
+      "kpi_card",
+      "table",
+      "bar_chart",
+      "line_chart",
+      "filter_bar",
+      "text_block",
+      "variance_card"
+    ]
+  },
+  "error": null,
+  "approvalError": null,
+  "provider": "fake",
+  "model": "recorded-fixtures",
+  "attempts": 1,
+  "usageId": "33c323e8-cd82-456f-9671-5c104e758ffd",
+  "requestedBy": {
+    "type": "user",
+    "id": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f"
+  },
+  "reviewedBy": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+  "reviewedAt": "2026-12-18T15:13:58.850Z",
+  "reason": null,
+  "createdObjects": [
+    {
+      "id": null,
+      "key": "largest_amount",
+      "kind": "metric",
+      "index": 0,
+      "action": "create",
+      "version": 1
+    },
+    {
+      "id": null,
+      "key": "spending_by_region",
+      "kind": "page",
+      "index": 1,
+      "action": "create",
+      "version": 1
+    }
+  ],
+  "createdAt": "2026-12-18T15:13:57.513Z",
+  "updatedAt": "2026-12-18T15:13:58.850Z"
+}

@@ -1,0 +1,291 @@
+{
+  "tenant": "acme",
+  "checkpoints": [
+    {
+      "action": "Tenant created; onboarding opened",
+      "completed": 1,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "todo",
+        "mappings": "todo",
+        "ingestion": "todo",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "0 entity types defined",
+        "sources": "0 sources, 0 upload sources with records",
+        "mappings": "0 of 0 sources with runs mapped",
+        "ingestion": "0 succeeded runs with records, 0 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": "02-onboarding-start.png"
+    },
+    {
+      "action": "Entity type created",
+      "completed": 1,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "todo",
+        "mappings": "todo",
+        "ingestion": "todo",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "0 sources, 0 upload sources with records",
+        "mappings": "0 of 0 sources with runs mapped",
+        "ingestion": "0 succeeded runs with records, 0 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": null
+    },
+    {
+      "action": "CSV uploaded",
+      "completed": 2,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "todo",
+        "ingestion": "todo",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "0 sources, 1 upload source with records",
+        "mappings": "0 of 1 source with runs mapped",
+        "ingestion": "0 succeeded runs with records, 0 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": "05-onboarding-after-upload.png"
+    },
+    {
+      "action": "REST source created and run",
+      "completed": 2,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "todo",
+        "ingestion": "todo",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "0 of 2 sources with runs mapped",
+        "ingestion": "0 succeeded runs with records, 0 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": null
+    },
+    {
+      "action": "CSV mapped (the REST source still is not)",
+      "completed": 2,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "todo",
+        "ingestion": "todo",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "1 of 2 sources with runs mapped",
+        "ingestion": "0 succeeded runs with records, 0 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": null
+    },
+    {
+      "action": "Both sources mapped",
+      "completed": 3,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "done",
+        "ingestion": "todo",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "2 of 2 sources with runs mapped",
+        "ingestion": "0 succeeded runs with records, 0 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": "10-onboarding-after-mappings.png"
+    },
+    {
+      "action": "Both sources run with their mappings",
+      "completed": 4,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "done",
+        "ingestion": "done",
+        "dashboards": "todo",
+        "modules": "todo",
+        "users": "todo",
+        "access": "todo"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "2 of 2 sources with runs mapped",
+        "ingestion": "2 succeeded runs with records, 8 records",
+        "dashboards": "0 published pages",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 0 published menus"
+      },
+      "screenshot": "12-onboarding-after-runs.png"
+    },
+    {
+      "action": "Page built, published and added to the menu",
+      "completed": 6,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "done",
+        "ingestion": "done",
+        "dashboards": "done",
+        "modules": "todo",
+        "users": "todo",
+        "access": "done"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "2 of 2 sources with runs mapped",
+        "ingestion": "2 succeeded runs with records, 8 records",
+        "dashboards": "1 published page",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 1 published menu"
+      },
+      "screenshot": "14-onboarding-after-page.png"
+    },
+    {
+      "action": "Modules step marked not needed",
+      "completed": 7,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "done",
+        "ingestion": "done",
+        "dashboards": "done",
+        "modules": "not_needed",
+        "users": "todo",
+        "access": "done"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "2 of 2 sources with runs mapped",
+        "ingestion": "2 succeeded runs with records, 8 records",
+        "dashboards": "1 published page",
+        "modules": "0 modules enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 1 published menu"
+      },
+      "screenshot": null
+    },
+    {
+      "action": "Customer module enabled",
+      "completed": 7,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "done",
+        "ingestion": "done",
+        "dashboards": "done",
+        "modules": "done",
+        "users": "todo",
+        "access": "done"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "2 of 2 sources with runs mapped",
+        "ingestion": "2 succeeded runs with records, 8 records",
+        "dashboards": "1 published page",
+        "modules": "1 module enabled",
+        "users": "1 user, 0 besides the first administrator with a role",
+        "access": "active, 1 published menu"
+      },
+      "screenshot": null
+    },
+    {
+      "action": "Role and user created",
+      "completed": 8,
+      "total": 8,
+      "statuses": {
+        "tenant": "done",
+        "sources": "done",
+        "mappings": "done",
+        "ingestion": "done",
+        "dashboards": "done",
+        "modules": "done",
+        "users": "done",
+        "access": "done"
+      },
+      "details": {
+        "tenant": "1 entity type defined",
+        "sources": "1 source, 1 upload source with records",
+        "mappings": "2 of 2 sources with runs mapped",
+        "ingestion": "2 succeeded runs with records, 8 records",
+        "dashboards": "1 published page",
+        "modules": "1 module enabled",
+        "users": "2 users, 1 besides the first administrator with a role",
+        "access": "active, 1 published menu"
+      },
+      "screenshot": "19-onboarding-complete.png"
+    }
+  ]
+}

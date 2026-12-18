@@ -1,0 +1,111 @@
+{
+  "kind": "page",
+  "key": "cash_overview_mxt4m6h2",
+  "title": "Cash overview",
+  "description": "Cash in and out across every source, built in the page builder.",
+  "permission": "pages.view",
+  "filters": [
+    {
+      "dimension": "transaction.category",
+      "type": "in",
+      "label": "Category"
+    },
+    {
+      "dimension": "transaction.occurred_at",
+      "type": "date_range",
+      "label": "Period"
+    }
+  ],
+  "layout": {
+    "columns": 12
+  },
+  "widgets": [
+    {
+      "type": "kpi_card",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 4,
+      "query": {
+        "metrics": [
+          "total_amount"
+        ],
+        "dimensions": [],
+        "filters": []
+      },
+      "options": {
+        "title": "Total amount, all periods"
+      }
+    },
+    {
+      "type": "line_chart",
+      "x": 3,
+      "y": 0,
+      "w": 9,
+      "h": 4,
+      "query": {
+        "metrics": [
+          "total_amount"
+        ],
+        "dimensions": [],
+        "filters": [],
+        "time": {
+          "field": "transaction.occurred_at",
+          "from": "2025-12-01",
+          "to": "2027-01-01",
+          "grain": "month"
+        }
+      },
+      "options": {
+        "title": "Total amount by month",
+        "showDots": true
+      }
+    },
+    {
+      "type": "bar_chart",
+      "x": 6,
+      "y": 4,
+      "w": 6,
+      "h": 4,
+      "query": {
+        "metrics": [
+          "record_count"
+        ],
+        "dimensions": [
+          "transaction.category"
+        ],
+        "filters": [],
+        "orderBy": [
+          {
+            "ref": "record_count",
+            "dir": "desc"
+          }
+        ],
+        "limit": 5
+      },
+      "options": {
+        "title": "Records by category",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "table",
+      "x": 0,
+      "y": 4,
+      "w": 6,
+      "h": 5,
+      "query": {
+        "metrics": [
+          "total_amount"
+        ],
+        "dimensions": [
+          "party.region"
+        ],
+        "filters": []
+      },
+      "options": {
+        "title": "By region"
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "86f6134b-b789-4e04-a53b-4d3500a1d192",
+  "kind": "auto",
+  "purpose": "generate_config",
+  "status": "invalid",
+  "instruction": "a page only the finance team can see, with a new permission for them and the demo insights module switched on",
+  "sourceId": null,
+  "entityType": null,
+  "proposal": {
+    "objects": [
+      {
+        "kind": "permission",
+        "document": {
+          "permission": {
+            "key": "finance.view",
+            "roles": [
+              "Viewer"
+            ],
+            "description": "See finance pages"
+          }
+        }
+      },
+      {
+        "kind": "module",
+        "document": {
+          "module": {
+            "key": "demo_insights",
+            "enabled": true
+          }
+        }
+      },
+      {
+        "kind": "page",
+        "document": {
+          "key": "finance_only",
+          "kind": "page",
+          "title": "Finance",
+          "filters": [],
+          "widgets": [
+            {
+              "h": 3,
+              "w": 4,
+              "x": 0,
+              "y": 0,
+              "type": "kpi_card",
+              "query": {
+                "filters": [],
+                "metrics": [
+                  "total_amount"
+                ]
+              },
+              "options": {
+                "title": "Total amount"
+              }
+            }
+          ],
+          "permission": "finance.view"
+        }
+      }
+    ],
+    "explanation": "Creates a finance permission, switches on the insights module and adds a page only finance can open."
+  },
+  "validation": {
+    "valid": false,
+    "issues": [
+      {
+        "path": "objects.0.kind",
+        "message": "a proposal never creates or changes permission objects: permissions, roles, modules, schedules, users and secrets stay human actions"
+      },
+      {
+        "path": "objects.1.kind",
+        "message": "a proposal never creates or changes module objects: permissions, roles, modules, schedules, users and secrets stay human actions"
+      }
+    ],
+    "warnings": [],
+    "objects": []
+  },
+  "contextSummary": {
+    "menus": [
+      "demo_insights",
+      "main"
+    ],
+    "pages": [
+      "by_region",
+      "overview",
+      "spending_by_region",
+      "variance"
+    ],
+    "metrics": [
+      "average_amount",
+      "largest_amount",
+      "record_count",
+      "total_amount"
+    ],
+    "characters": 7930,
+    "dimensions": [
+      "party.region",
+      "transaction.category",
+      "transaction.counterparty",
+      "transaction.occurred_at"
+    ],
+    "entityTypes": [
+      "item",
+      "party",
+      "transaction"
+    ],
+    "widgetTypes": [
+      "kpi_card",
+      "table",
+      "bar_chart",
+      "line_chart",
+      "filter_bar",
+      "text_block",
+      "variance_card"
+    ]
+  },
+  "error": null,
+  "approvalError": null,
+  "provider": "fake",
+  "model": "recorded-fixtures",
+  "attempts": 2,
+  "usageId": "d858ddb0-180f-4426-9d5d-0c7b4886b8d1",
+  "requestedBy": {
+    "type": "user",
+    "id": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f"
+  },
+  "reviewedBy": null,
+  "reviewedAt": null,
+  "reason": null,
+  "createdObjects": null,
+  "createdAt": "2026-12-18T15:14:01.278Z",
+  "updatedAt": "2026-12-18T15:14:01.278Z"
+}

@@ -1,0 +1,236 @@
+{
+  "id": "20ada3e2-f61c-4849-b0cf-89b39ee09451",
+  "kind": "mapping",
+  "purpose": "suggest_mapping",
+  "status": "approved",
+  "instruction": "",
+  "sourceId": "7d35c6ee-17da-432d-9498-d51fc2e38155",
+  "entityType": "transaction",
+  "proposal": {
+    "objects": [
+      {
+        "kind": "mapping",
+        "document": {
+          "kind": "mapping",
+          "locale": {
+            "decimal": ".",
+            "currency": "GBP",
+            "timezone": "UTC",
+            "dateFormat": "yyyy-MM-dd"
+          },
+          "columns": [
+            {
+              "source": "reference",
+              "target": "reference",
+              "transforms": [
+                {
+                  "op": "trim"
+                }
+              ]
+            },
+            {
+              "source": "occurred_at",
+              "target": "occurred_at",
+              "transforms": [
+                {
+                  "op": "trim"
+                }
+              ]
+            },
+            {
+              "source": "amount",
+              "target": "amount",
+              "transforms": [
+                {
+                  "op": "trim"
+                },
+                {
+                  "op": "concat",
+                  "columns": [
+                    "currency"
+                  ],
+                  "separator": " "
+                }
+              ]
+            },
+            {
+              "source": "counterparty",
+              "target": "counterparty",
+              "transforms": [
+                {
+                  "op": "trim"
+                }
+              ]
+            },
+            {
+              "source": "category",
+              "target": "category",
+              "transforms": [
+                {
+                  "op": "trim"
+                },
+                {
+                  "op": "lower"
+                }
+              ]
+            },
+            {
+              "source": "quantity",
+              "target": "quantity",
+              "transforms": [
+                {
+                  "op": "trim"
+                }
+              ]
+            }
+          ],
+          "skipRows": 0,
+          "entityType": "transaction"
+        },
+        "sourceId": "7d35c6ee-17da-432d-9498-d51fc2e38155"
+      }
+    ],
+    "explanation": "Maps each movement column to the transaction field of the same name. The amount is joined with its currency so the money field keeps both; categories are lower-cased."
+  },
+  "validation": {
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "objects": [
+      {
+        "key": "transaction",
+        "kind": "mapping",
+        "index": 0,
+        "action": "update"
+      }
+    ],
+    "mappingPreview": {
+      "rows": [
+        {
+          "data": {
+            "amount": "820.03 EUR",
+            "category": "services",
+            "quantity": "17",
+            "reference": "MV-30381235",
+            "occurred_at": "2026-12-17",
+            "counterparty": "Delta Inc"
+          },
+          "errors": [],
+          "source": {
+            "id": 30381235,
+            "amount": 820.03,
+            "category": "services",
+            "currency": "EUR",
+            "quantity": 17,
+            "reference": "MV-30381235",
+            "occurred_at": "2026-12-17",
+            "counterparty": "Delta Inc"
+          },
+          "externalId": "30381235",
+          "rawRecordId": "5b508e82-32ce-4ffb-a1c5-14c078131839"
+        },
+        {
+          "data": {
+            "amount": "109.44 GBP",
+            "category": "rent",
+            "quantity": "12",
+            "reference": "MV-30381234",
+            "occurred_at": "2026-12-18",
+            "counterparty": "Epsilon BV"
+          },
+          "errors": [],
+          "source": {
+            "id": 30381234,
+            "amount": 109.44,
+            "category": "rent",
+            "currency": "GBP",
+            "quantity": 12,
+            "reference": "MV-30381234",
+            "occurred_at": "2026-12-18",
+            "counterparty": "Epsilon BV"
+          },
+          "externalId": "30381234",
+          "rawRecordId": "d37daeea-6128-4d19-95ea-a924544dd561"
+        },
+        {
+          "data": {
+            "amount": "5375.65 GBP",
+            "category": "rent",
+            "quantity": "16",
+            "reference": "MV-30381236",
+            "occurred_at": "2026-12-18",
+            "counterparty": "Eta Oy"
+          },
+          "errors": [],
+          "source": {
+            "id": 30381236,
+            "amount": 5375.65,
+            "category": "rent",
+            "currency": "GBP",
+            "quantity": 16,
+            "reference": "MV-30381236",
+            "occurred_at": "2026-12-18",
+            "counterparty": "Eta Oy"
+          },
+          "externalId": "30381236",
+          "rawRecordId": "8873804d-8d91-401f-a82e-8bac7562498a"
+        }
+      ],
+      "runId": "f6611fa6-a878-4a9f-94b2-bc9aa2b35892",
+      "summary": {
+        "previewed": 3,
+        "wouldCreate": 3,
+        "wouldReject": 0
+      },
+      "missingColumns": []
+    }
+  },
+  "contextSummary": {
+    "runId": "f6611fa6-a878-4a9f-94b2-bc9aa2b35892",
+    "source": {
+      "id": "7d35c6ee-17da-432d-9498-d51fc2e38155",
+      "name": "Movements API",
+      "connector": "rest_api"
+    },
+    "columns": [
+      "id",
+      "amount",
+      "category",
+      "currency",
+      "quantity",
+      "reference",
+      "occurred_at",
+      "counterparty"
+    ],
+    "characters": 1758,
+    "entityType": "transaction",
+    "sampleRecords": 3,
+    "redactedColumns": []
+  },
+  "error": null,
+  "approvalError": null,
+  "provider": "fake",
+  "model": "recorded-fixtures",
+  "attempts": 1,
+  "usageId": "62769df4-2c83-4937-973a-2aa8cc09f9fc",
+  "requestedBy": {
+    "type": "user",
+    "id": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f"
+  },
+  "reviewedBy": "8f3f1055-d843-4cd5-8ce9-cf18f92adc2f",
+  "reviewedAt": "2026-12-18T15:13:56.967Z",
+  "reason": null,
+  "createdObjects": [
+    {
+      "id": "0e65c1db-1037-466e-b578-e39597f104d0",
+      "key": "transaction",
+      "kind": "mapping",
+      "index": 0,
+      "action": "update",
+      "version": 2,
+      "sourceId": "7d35c6ee-17da-432d-9498-d51fc2e38155"
+    }
+  ],
+  "createdAt": "2026-12-18T15:13:56.004Z",
+  "updatedAt": "2026-12-18T15:13:56.967Z"
+}
