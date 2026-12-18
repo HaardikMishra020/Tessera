@@ -65,6 +65,9 @@ export interface WriteOptions {
   dryRun?: boolean;
 }
 
+/** Marker a parser puts on a field whose transform failed, so the rejection carries that message. */
+export const TRANSFORM_ERROR = '__transformError';
+
 /** Stable hash of the natural key values: the same values always produce the same hash. */
 export function naturalKeyHash(
   entityTypeId: string,
@@ -131,7 +134,15 @@ async function validateAndNormalise(
       errors.push({ field: key, message: 'not a field of this entity type' });
   }
   for (const field of entityType.fields) {
-    const result = normaliseValue(field, candidate.data[field.key], locale);
+    const raw = candidate.data[field.key];
+    if (raw && typeof raw === 'object' && TRANSFORM_ERROR in raw) {
+      errors.push({
+        field: field.key,
+        message: String((raw as Record<string, unknown>)[TRANSFORM_ERROR]),
+      });
+      continue;
+    }
+    const result = normaliseValue(field, raw, locale);
     if (!result.ok) {
       errors.push({ field: field.key, message: result.error });
       continue;

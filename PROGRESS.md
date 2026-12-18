@@ -4,12 +4,12 @@ This file is the single place that says where the work stands. Agents read it fi
 
 ## Now
 
-|                  |                                                                                        |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                    |
-| Next task        | T1.9 Mapping parser: transform library, preview endpoint, replay processor with report |
-| Blocked          | Nothing                                                                                |
-| Last updated     | 2026-12-18                                                                             |
+|                  |                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                              |
+| Next task        | T1.10 Semantic layer: dimension and metric definitions, model from tenant config, query endpoint |
+| Blocked          | Nothing                                                                                          |
+| Last updated     | 2026-12-18                                                                                       |
 
 How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
 
@@ -19,7 +19,7 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 
 | #   | Increment                                     | Spec                             | Status                      | Gate |
 | --- | --------------------------------------------- | -------------------------------- | --------------------------- | ---- |
-| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (8 of 16 tasks) | [ ]  |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (9 of 16 tasks) | [ ]  |
 | 2   | Structured ingestion                          | not written                      | Pending                     | [ ]  |
 | 3   | Unstructured ingestion and APIs               | not written                      | Pending                     | [ ]  |
 | 4   | Dashboard and report builder                  | not written                      | Pending                     | [ ]  |
@@ -40,7 +40,7 @@ Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic quer
 - [x] T1.6 Entity types, semantic field types, archetypes
 - [x] T1.7 Records table and the write pipeline: validate, normalise, deduplicate, lineage
 - [x] T1.8 CSV and XLSX upload to raw records
-- [ ] T1.9 Mapping parser, preview, replay
+- [x] T1.9 Mapping parser, preview, replay
 - [ ] T1.10 Semantic model, query compiler, Postgres JSONB dialect
 - [ ] T1.11 Semantic query API, result metadata, Redis cache
 - [ ] T1.12 Configuration objects with draft and published versions; pages, menus, filter sets
@@ -110,6 +110,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 
 | Date       | Entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | T1.9 done: transform library (trim, upper, lower, parse_date, parse_number, map_value, default, concat, split) with table-driven tests; `MappingParser` reporting transform failures per field so rejections list every problem; parsers API (GET/PUT `entity-types/:key/parser` with version check, POST `.../parser/preview` dry-run of the latest upload's first 50 rows, POST `uploads/:runId/replay`); worker registers the mapping parser and runs `records.replay` with a created/merged/rejected report; replay fixture test shows identical typed records and untouched raw records. 20 + 6 + 2 new tests.     |
 | 2026-12-18 | T1.8 done: `@tessera/connector-sdk` (Connector interface, canonical content hashing, CSV and XLSX parsing, S3 and in-memory object storage); `IngestionRepository`; uploads API (one upload source per entity type, a run per file, file in object storage, one raw record per distinct row, idempotent re-upload, `upload.parse` enqueued when a parser exists); BullMQ `ingestion` and `maintenance` queues; worker `upload.parse`/`records.replay` processor over the `Parser` interface and the `outbox.drain` repeatable job. 5 connector tests, 5 API tests, 4 worker tests; worker booted against compose Redis. |
 | 2026-12-18 | T1.7 done: migration 0005 (`data_sources`, `connector_runs`, immutable `raw_records`, `parsers`, `records` partitioned by tenant with `app.ensure_records_partition()`, `record_sources` lineage, `rejected_records`; RLS on all); `writeCandidates` pipeline in `@tessera/parser-sdk` (validate, normalise, resolve references by natural key, in-batch merge, dry run) over a `RecordStore` interface; `PgRecordStore` with a single upsert statement; records API (list, rejected, direct write) with read-permission enforcement. 6 pipeline tests, 4 isolation tests, 5 API tests.                                 |
 | 2026-12-18 | T1.6 done: migration 0004 `entity_types` (RLS), `EntityTypeRepository`, API `entity-types` module (list, get, create from definition or archetype, optimistic update, archive; audit and `entity_types.changed` events; reference targets checked per tenant), `normaliseValue` and `parseDecimal` in `@tessera/parser-sdk` with 33 table-driven tests; 8 API tests; shared API test harness.                                                                                                                                                                                                                           |

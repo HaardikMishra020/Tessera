@@ -6,7 +6,15 @@ export const JOB_QUEUE = Symbol('JOB_QUEUE');
 /** Job payloads the API enqueues and the worker processes. Keep them small: ids, never data. */
 export interface JobPayloads {
   'upload.parse': { tenantId: string; runId: string };
-  'records.replay': { tenantId: string; runId: string; parserId: string };
+  'records.replay': {
+    tenantId: string;
+    /** The replay run that records the report. */
+    runId: string;
+    parserId: string;
+    /** The upload whose raw records are replayed. */
+    sourceRunId: string;
+    wholeSource: boolean;
+  };
 }
 
 export type JobName = keyof JobPayloads;

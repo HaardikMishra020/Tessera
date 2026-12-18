@@ -1,7 +1,7 @@
 import { systemContext } from '@tessera/core';
 import { IngestionRepository, tenantScope } from '@tessera/db';
 import { seed, startTestDatabase, type TestDatabase } from '@tessera/db/testing';
-import type { Parser } from '@tessera/parser-sdk';
+import { DEFAULT_LOCALE, type Parser } from '@tessera/parser-sdk';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEventBus, drainOutbox } from '../src/processors/outbox-drain';
 import { markRunFailed, processParseJob } from '../src/processors/upload-parse';
@@ -80,7 +80,7 @@ describe('upload.parse processor', () => {
     const runId = await newRun([{ code: 'A' }]);
     const result = await processParseJob(
       { tenantId, runId },
-      { db: tdb.app.db, parserFactory: () => passthrough },
+      { db: tdb.app.db, parserFactory: () => ({ parser: passthrough, locale: DEFAULT_LOCALE }) },
     );
     expect(result.skipped).toBe('no_parser');
     const [run] = await tdb.admin<
@@ -106,7 +106,7 @@ describe('upload.parse processor', () => {
     ]);
     const result = await processParseJob(
       { tenantId, runId },
-      { db: tdb.app.db, parserFactory: () => passthrough },
+      { db: tdb.app.db, parserFactory: () => ({ parser: passthrough, locale: DEFAULT_LOCALE }) },
     );
     expect(result).toMatchObject({ rawRecords: 3, created: 1, merged: 0, rejected: 1 });
     const [run] = await tdb.admin<
@@ -135,7 +135,10 @@ describe('upload.parse processor', () => {
       },
     };
     await expect(
-      processParseJob({ tenantId, runId }, { db: tdb.app.db, parserFactory: () => broken }),
+      processParseJob(
+        { tenantId, runId },
+        { db: tdb.app.db, parserFactory: () => ({ parser: broken, locale: DEFAULT_LOCALE }) },
+      ),
     ).rejects.toThrow(/boom/);
     await markRunFailed(tdb.app.db, tenantId, runId, 'boom');
     const [run] = await tdb.admin<

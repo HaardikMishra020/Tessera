@@ -19,7 +19,9 @@ export interface ParseJob {
   runId: string;
   /** Replay only: the parser version to use; otherwise the source's active parser. */
   parserId?: string;
-  /** Replay only: run through every raw record of the source, not just this run's. */
+  /** Replay only: the upload run whose raw records are replayed; counts go on `runId`. */
+  sourceRunId?: string;
+  /** Replay only: run through every raw record of the source, not just one upload's. */
   wholeSource?: boolean;
 }
 
@@ -29,13 +31,12 @@ export interface ParseJobResult extends Omit<WriteReport, 'rejections'> {
   skipped?: 'no_parser';
 }
 
-/** Builds a Parser from a stored parsers row. The mapping implementation registers itself (T1.9). */
-export type ParserFactory = (row: ParserRow, locale: NormaliseLocale) => Parser;
+/** Builds a Parser (and the locale its values are written in) from a stored parsers row. */
+export type ParserFactory = (row: ParserRow) => { parser: Parser; locale: NormaliseLocale };
 
 export interface ParseDeps {
   db: Database;
   parserFactory: ParserFactory;
-  locale?: NormaliseLocale;
 }
 
 /**
@@ -68,11 +69,10 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
         skipped: 'no_parser',
       };
     }
-    const locale = deps.locale ?? { decimal: '.', dateFormat: 'yyyy-MM-dd', timezone: 'UTC' };
-    const parser = deps.parserFactory(parserRow, locale);
+    const { parser, locale } = deps.parserFactory(parserRow);
     const raws = job.wholeSource
       ? await ingestion.rawRecordsOfSource(run.sourceId)
-      : await ingestion.rawRecordsOfRun(run.id);
+      : await ingestion.rawRecordsOfRun(job.sourceRunId ?? run.id);
     try {
       const candidates: CandidateRecord[] = [];
       for (const raw of raws) {
@@ -86,7 +86,7 @@ export async function processParseJob(job: ParseJob, deps: ParseDeps): Promise<P
       if (job.wholeSource) {
         for (const r of raws) await ingestion.clearRejectionsForRun(r.runId);
       } else {
-        await ingestion.clearRejectionsForRun(run.id);
+        await ingestion.clearRejectionsForRun(job.sourceRunId ?? run.id);
       }
       const report = await writeCandidates(candidates, new PgRecordStore(tx, job.tenantId), {
         locale,
