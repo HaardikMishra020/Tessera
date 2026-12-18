@@ -24,6 +24,7 @@ export {
   type ProvisionUser,
 } from './tenants';
 export { IdentityRepository, type RoleRow, type UserRow } from './repositories/identity';
+export { RoleRepository, type RoleDetailRow, type RolePatch } from './repositories/roles';
 export { AuditLogRepository, type AuditLogRow } from './repositories/audit-log';
 export { EntityTypeRepository, type EntityTypeRow } from './repositories/entity-types';
 export { PgRecordStore, type RecordRow } from './repositories/records';

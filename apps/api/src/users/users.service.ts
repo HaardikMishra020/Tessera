@@ -11,9 +11,10 @@ import {
 import {
   IdentityRepository,
   PgAuditWriter,
+  RoleRepository,
   tenantScope,
   type DatabaseHandle,
-  type RoleRow,
+  type RoleDetailRow,
   type UserRow,
 } from '@tessera/db';
 import { z } from 'zod';
@@ -38,7 +39,8 @@ export interface UserView {
   updatedAt: string;
 }
 
-export type RoleView = RoleRow;
+/** A role with its permissions and how many users hold it. */
+export type RoleView = RoleDetailRow;
 
 function toView(u: UserRow): UserView {
   return {
@@ -81,9 +83,7 @@ export class UsersService {
 
   async listRoles(ctx: TenantContext): Promise<RoleView[]> {
     this.requireAny(ctx, ['users.manage', 'roles.manage']);
-    return tenantScope(this.database.db, ctx, (tx) =>
-      new IdentityRepository(tx, ctx.tenantId).listRoles(),
-    );
+    return tenantScope(this.database.db, ctx, (tx) => new RoleRepository(tx, ctx.tenantId).list());
   }
 
   async createUser(ctx: TenantContext, body: unknown): Promise<UserView> {
