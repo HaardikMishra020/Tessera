@@ -94,6 +94,7 @@ docs/                   Everything this file points to
 - British spelling in documents and UI text (normalise, organisation). Code identifiers follow library conventions.
 - Packages are consumed as TypeScript source through their `exports` field; there is no per-package build step. Apps compile them (Next.js via `transpilePackages`, API and worker via tsx and tsup).
 - TypeScript stays on 5.x until NestJS supports decorator metadata on a newer major.
+- NestJS constructor parameters always carry an explicit `@Inject(Token)`: tsx and tsup (esbuild) do not emit decorator metadata, so type-based injection resolves to `undefined` at runtime.
 
 ## Do not
 

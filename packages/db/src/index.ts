@@ -14,4 +14,5 @@ export type { TenantRoute } from './routing';
 export { migrate, ensureApplicationRole, MIGRATIONS_DIR } from './migrate';
 export { PgAuditWriter } from './audit-writer';
 export { PgOutboxAppender, PgOutboxDrainer, PgOutboxStore } from './outbox-store';
+export { seed, type SeedOptions, type SeedResult } from './seed';
 export * as schema from './schema';

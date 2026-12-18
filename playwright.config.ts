@@ -1,15 +1,32 @@
+import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
+if (existsSync('.env')) process.loadEnvFile('.env');
+
+/**
+ * End-to-end tests run against the web app and the API started from source, on top of the local
+ * docker-compose Postgres, migrated and seeded by e2e/global-setup.ts. Tenants are addressed as
+ * `<slug>.localhost`, which browsers resolve to loopback without any hosts-file entry.
+ */
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: process.env['CI'] ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:3000', trace: 'on-first-retry' },
-  webServer: {
-    command: 'pnpm --filter @tessera/web dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 120_000,
-  },
+  globalSetup: './e2e/global-setup.ts',
+  use: { baseURL: 'http://tenant-a.localhost:3000', trace: 'on-first-retry' },
+  webServer: [
+    {
+      command: 'pnpm --filter @tessera/api dev',
+      url: `http://localhost:${process.env['API_PORT'] ?? '4000'}/api/v1/health`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+    },
+    {
+      command: 'pnpm --filter @tessera/web dev',
+      url: 'http://localhost:3000/healthz',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 180_000,
+    },
+  ],
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
 });

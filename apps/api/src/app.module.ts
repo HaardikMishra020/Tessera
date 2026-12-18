@@ -1,10 +1,17 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module';
+import { DomainErrorFilter } from './common/domain-error.filter';
+import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { TenantsModule } from './tenants/tenants.module';
 
 /**
- * Root module. Feature modules (tenants, auth, entity-types, records, uploads, semantic, config, admin)
- * are added by the tasks of Spec 01. Controllers are active only in this process; queue processors
- * only in apps/worker.
+ * Root module. Feature modules are added by the tasks of Spec 01. Controllers are active only in
+ * this process; queue processors only in apps/worker.
  */
-@Module({ imports: [HealthModule] })
+@Module({
+  imports: [DatabaseModule, TenantsModule, AuthModule, HealthModule],
+  providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
+})
 export class AppModule {}

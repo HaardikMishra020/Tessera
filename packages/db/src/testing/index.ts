@@ -36,3 +36,4 @@ export async function startTestDatabase(): Promise<TestDatabase> {
 }
 
 export { dbErrorMessage, expectDbError } from './expect-db-error';
+export { seed } from '../seed';

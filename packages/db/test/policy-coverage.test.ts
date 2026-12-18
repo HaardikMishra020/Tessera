@@ -11,6 +11,7 @@ const PLATFORM_TABLES = new Set([
   'tenants',
   'tenant_routing',
   'platform_admins',
+  'platform_sessions',
   'schema_migrations',
 ]);
 /** Platform tables keyed by tenant_id that hold no tenant data and are read by the platform itself, so no policy. */

@@ -1,0 +1,28 @@
+import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
+import { DomainError } from '@tessera/core';
+import type { Response } from 'express';
+
+/** Maps DomainError to its HTTP status and a stable JSON body; everything else becomes 500. */
+@Catch()
+export class DomainErrorFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const res = host.switchToHttp().getResponse<Response>();
+    if (exception instanceof DomainError) {
+      res.status(exception.status).json({
+        error: exception.code,
+        message: exception.message,
+        details: exception.details ?? null,
+      });
+      return;
+    }
+    if (exception instanceof HttpException) {
+      const body = exception.getResponse();
+      res
+        .status(exception.getStatus())
+        .json(typeof body === 'string' ? { error: 'http', message: body } : body);
+      return;
+    }
+    console.error('[@tessera/api] unhandled error', exception);
+    res.status(500).json({ error: 'internal', message: 'Internal error' });
+  }
+}
