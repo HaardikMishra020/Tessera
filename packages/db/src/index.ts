@@ -16,4 +16,5 @@ export { PgAuditWriter } from './audit-writer';
 export { PgOutboxAppender, PgOutboxDrainer, PgOutboxStore } from './outbox-store';
 export { seed, type SeedOptions, type SeedResult } from './seed';
 export { EntityTypeRepository, type EntityTypeRow } from './repositories/entity-types';
+export { PgRecordStore, type RecordRow } from './repositories/records';
 export * as schema from './schema';

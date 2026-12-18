@@ -5,3 +5,5 @@
  */
 export * from './decimal';
 export * from './normalise';
+export * from './pipeline';
+export * from './parser';

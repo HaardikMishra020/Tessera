@@ -57,6 +57,7 @@ export async function seed(admin: Sql, app: Database, options: SeedOptions): Pro
       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name RETURNING id`;
     if (!tenant) throw new Error(`could not upsert tenant ${slug}`);
     await admin`INSERT INTO tenant_routing (tenant_id) VALUES (${tenant.id}) ON CONFLICT DO NOTHING`;
+    await admin`SELECT app.ensure_records_partition(${tenant.id}::uuid)`;
 
     const ctx = systemContext(tenant.id, []);
     const userEmails = await tenantScope(app, ctx, async (tx) => {

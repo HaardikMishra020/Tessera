@@ -68,6 +68,9 @@ importers:
       '@tessera/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tessera/parser-sdk':
+        specifier: workspace:*
+        version: link:../../packages/parser-sdk
       '@tessera/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -149,6 +152,9 @@ importers:
       '@tessera/core':
         specifier: workspace:*
         version: link:../core
+      '@tessera/parser-sdk':
+        specifier: workspace:*
+        version: link:../parser-sdk
       '@tessera/schemas':
         specifier: workspace:*
         version: link:../schemas

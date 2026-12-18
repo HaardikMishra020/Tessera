@@ -4,12 +4,12 @@ This file is the single place that says where the work stands. Agents read it fi
 
 ## Now
 
-|                  |                                                                                           |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                       |
-| Next task        | T1.7 Records: partitioned `records` table, `writeCandidates` pipeline, `rejected_records` |
-| Blocked          | Nothing                                                                                   |
-| Last updated     | 2026-12-18                                                                                |
+|                  |                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                         |
+| Next task        | T1.8 CSV and XLSX upload: object storage, upload API, raw records, `upload.parse` processor |
+| Blocked          | Nothing                                                                                     |
+| Last updated     | 2026-12-18                                                                                  |
 
 How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
 
@@ -19,7 +19,7 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 
 | #   | Increment                                     | Spec                             | Status                      | Gate |
 | --- | --------------------------------------------- | -------------------------------- | --------------------------- | ---- |
-| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (6 of 16 tasks) | [ ]  |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (7 of 16 tasks) | [ ]  |
 | 2   | Structured ingestion                          | not written                      | Pending                     | [ ]  |
 | 3   | Unstructured ingestion and APIs               | not written                      | Pending                     | [ ]  |
 | 4   | Dashboard and report builder                  | not written                      | Pending                     | [ ]  |
@@ -38,7 +38,7 @@ Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic quer
 - [x] T1.4 Auth, session with tenant claim, subdomain middleware, seed script
 - [x] T1.5 `packages/schemas`: all configuration schemas with fixtures, JSON Schema generation
 - [x] T1.6 Entity types, semantic field types, archetypes
-- [ ] T1.7 Records table and the write pipeline: validate, normalise, deduplicate, lineage
+- [x] T1.7 Records table and the write pipeline: validate, normalise, deduplicate, lineage
 - [ ] T1.8 CSV and XLSX upload to raw records
 - [ ] T1.9 Mapping parser, preview, replay
 - [ ] T1.10 Semantic model, query compiler, Postgres JSONB dialect
@@ -110,6 +110,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 
 | Date       | Entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | T1.7 done: migration 0005 (`data_sources`, `connector_runs`, immutable `raw_records`, `parsers`, `records` partitioned by tenant with `app.ensure_records_partition()`, `record_sources` lineage, `rejected_records`; RLS on all); `writeCandidates` pipeline in `@tessera/parser-sdk` (validate, normalise, resolve references by natural key, in-batch merge, dry run) over a `RecordStore` interface; `PgRecordStore` with a single upsert statement; records API (list, rejected, direct write) with read-permission enforcement. 6 pipeline tests, 4 isolation tests, 5 API tests.       |
 | 2026-12-18 | T1.6 done: migration 0004 `entity_types` (RLS), `EntityTypeRepository`, API `entity-types` module (list, get, create from definition or archetype, optimistic update, archive; audit and `entity_types.changed` events; reference targets checked per tenant), `normaliseValue` and `parseDecimal` in `@tessera/parser-sdk` with 33 table-driven tests; 8 API tests; shared API test harness.                                                                                                                                                                                                 |
 | 2026-12-18 | T1.5 done: `@tessera/schemas` with field, entity type, archetype (plus the four templates as data), mapping parser and transforms, metric, dimension, relation, semantic query, widget, page, menu, filter set and config object schemas; `SCHEMA_REGISTRY`; JSON Schema generation into `json/` with a staleness check in `pnpm lint`. 28 fixture tests.                                                                                                                                                                                                                                     |
 | 2026-12-18 | T1.4 done: sessions owned by the API (opaque hashed tokens, HttpOnly host-only cookie, Argon2id, revocation), tenant resolved from the host and the session looked up inside that tenant's scope so cross-tenant tokens are invisible; platform administrators sign in on `PLATFORM_HOST` and act on a tenant (audited); Next.js `proxy.ts` resolves the tenant, forwards `/api/v1` with `X-Forwarded-Host`, renders 404 for unknown hosts; `pnpm db:seed` implemented. Semantic query compiler (core of T1.10) landed in `packages/semantic` with 35 tests. API integration tests 13, e2e 8. |
