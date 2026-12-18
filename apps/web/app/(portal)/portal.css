@@ -1,0 +1,172 @@
+/*
+ * Portal stylesheet. The widget package styles itself inline from these variables and exposes
+ * `tessera-*` class names; this file sets the variables, lays out the shell and the page grid,
+ * and nothing more. Design tokens move to @tessera/ui when that package arrives.
+ */
+:root {
+  --tessera-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tessera-text: #1d2430;
+  --tessera-text-muted: #5b6472;
+  --tessera-border: #e2e5ea;
+  --tessera-surface: #ffffff;
+  --tessera-background: #f5f6f8;
+  --tessera-accent: #3056d3;
+  --tessera-danger: #b42318;
+  --tessera-warning-bg: #fff4d6;
+  --tessera-warning-text: #7a4b00;
+  /* Height of one layout grid row; a widget with h: 3 is three of these plus the gaps between. */
+  --tessera-row: 72px;
+  --tessera-gap: 16px;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--tessera-background);
+  color: var(--tessera-text);
+  font-family: var(--tessera-font);
+}
+
+a {
+  color: var(--tessera-accent);
+}
+
+.tessera-portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.tessera-portal__header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  min-height: 56px;
+  background: var(--tessera-surface);
+  border-bottom: 1px solid var(--tessera-border);
+}
+
+.tessera-portal__tenant {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--tessera-text);
+  text-decoration: none;
+}
+
+.tessera-portal__user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--tessera-text-muted);
+}
+
+.tessera-portal__main {
+  flex: 1;
+  padding: 24px;
+}
+
+.tessera-menu__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tessera-menu__list .tessera-menu__list {
+  gap: 4px 12px;
+  padding-left: 8px;
+}
+
+.tessera-menu__link {
+  font-size: 14px;
+  color: var(--tessera-text);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.tessera-menu__link[aria-current='page'] {
+  border-bottom-color: var(--tessera-accent);
+  font-weight: 600;
+}
+
+.tessera-menu__group,
+.tessera-menu__empty {
+  font-size: 13px;
+  color: var(--tessera-text-muted);
+  margin: 0;
+}
+
+.tessera-banner {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--tessera-warning-bg);
+  color: var(--tessera-warning-text);
+  font-size: 13px;
+}
+
+.tessera-notice {
+  max-width: 40rem;
+  padding: 16px 20px;
+  border: 1px solid var(--tessera-border);
+  border-radius: 8px;
+  background: var(--tessera-surface);
+}
+
+.tessera-notice h1 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.tessera-notice p {
+  margin: 0;
+  color: var(--tessera-text-muted);
+}
+
+.tessera-page__title {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+
+.tessera-page__filters {
+  margin-bottom: var(--tessera-gap);
+}
+
+.tessera-page__grid {
+  display: grid;
+  gap: var(--tessera-gap);
+}
+
+.tessera-page__cell {
+  min-width: 0;
+  min-height: 0;
+}
+
+.tessera-page__cell > .tessera-widget {
+  height: 100%;
+}
+
+.tessera-widget--invalid {
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px dashed var(--tessera-danger);
+  border-radius: 8px;
+  background: var(--tessera-surface);
+  color: var(--tessera-danger);
+  font-size: 13px;
+}
+
+.tessera-widget--invalid .tessera-widget__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.tessera-widget--invalid .tessera-widget__message {
+  margin: 0;
+}

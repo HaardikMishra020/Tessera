@@ -20,9 +20,12 @@ interface WidgetProps<TOptions> {
   loading: boolean;
   error: string | null;
   query?: SemanticQuery; // for the time grain and filters
+  filters?: readonly FilterValue[]; // the page's current filter values (filter widgets show them)
   onFilterChange?: (filters: FilterValue[]) => void; // filter widgets only
 }
 ```
+
+A filter widget type also declares `filterDimensions(options)`: the dimensions an instance controls. The page renderer replaces exactly those entries of the page filter state when the widget emits, so several filter sources on one page never overwrite each other.
 
 `ColumnMeta` comes from the semantic query API (`@tessera/semantic`): key, kind (`dimension`, `metric`, `time`), type, format, currency, unit. Numeric aggregates arrive as numeric strings. Every cell goes through `formatValue(value, column, { grain, locale })`; nothing else formats a value. Percent metrics are fractions (`0.25` renders as `25.0%`); dates render in UTC.
 

@@ -26,10 +26,23 @@ type FilterBarState = Record<string, ControlState | undefined>;
 
 const EMPTY_DATE: DateState = { preset: null, range: null };
 
-function initialState(options: FilterBarOptions, now: Date): FilterBarState {
+/**
+ * The state the bar starts with: a value the page already holds for a control (restored from the
+ * URL, for example) wins; otherwise a date control's default preset applies.
+ */
+function initialState(
+  options: FilterBarOptions,
+  now: Date,
+  filters: readonly FilterValue[] = [],
+): FilterBarState {
   const state: FilterBarState = {};
   for (const control of options.filters) {
-    if (control.type === 'date_range' && control.defaultPreset) {
+    const given = filters.find((f) => f.dimension === control.dimension);
+    if (control.type === 'select' && given?.type === 'in' && given.value.length > 0) {
+      state[control.dimension] = { type: 'select', selected: [...given.value] };
+    } else if (control.type === 'date_range' && given?.type === 'date_range') {
+      state[control.dimension] = { type: 'date_range', preset: null, range: given.value };
+    } else if (control.type === 'date_range' && control.defaultPreset) {
       state[control.dimension] = {
         type: 'date_range',
         preset: control.defaultPreset,
@@ -88,17 +101,20 @@ export function FilterBar({
   data,
   loading,
   error,
+  filters,
   onFilterChange,
 }: WidgetProps<FilterBarOptions>) {
   const [now] = useState(() => new Date());
-  const [state, setState] = useState<FilterBarState>(() => initialState(options, now));
+  const [state, setState] = useState<FilterBarState>(() => initialState(options, now, filters));
   /** Bumped on clear so the date inputs drop their typed text with the state. */
   const [generation, setGeneration] = useState(0);
 
-  // A default preset is a filter from the first render, so the page learns about it once on mount.
+  // A default preset is a filter from the first render, so the page learns about it once on
+  // mount. Values the page passed in are already known to it and are not reported back.
   useEffect(() => {
+    const known = new Set((filters ?? []).map((f) => f.dimension));
     const initial = toFilterValues(options, state);
-    if (initial.length > 0) onFilterChange?.(initial);
+    if (initial.some((f) => !known.has(f.dimension))) onFilterChange?.(initial);
     // Mount only: later changes are reported by `commit`.
   }, []);
 

@@ -31,6 +31,11 @@ export interface WidgetProps<TOptions = unknown> {
   error: string | null;
   /** The query the data came from, so a widget can read the time grain and the filters. */
   query?: SemanticQuery | undefined;
+  /**
+   * The page's current filter values, so a filter widget can show a state it did not create
+   * (one restored from the URL, or set by another control on the page).
+   */
+  filters?: readonly FilterValue[] | undefined;
   /** Filter widgets call this; the renderer re-queries every widget on the page (R1.34). */
   onFilterChange?: ((filters: FilterValue[]) => void) | undefined;
 }
@@ -56,4 +61,9 @@ export interface WidgetTypeDefinition<TOptions = unknown> {
   optionsSchema: z.ZodType<TOptions>;
   querySpec: QuerySpec;
   examples: readonly WidgetExample<TOptions>[];
+  /**
+   * Filter widgets only: the dimensions an instance with these options controls. The page
+   * renderer replaces exactly those entries of the page filter state when the widget emits.
+   */
+  filterDimensions?: ((options: TOptions) => string[]) | undefined;
 }
