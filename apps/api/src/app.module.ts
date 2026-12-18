@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { ParsersModule } from './parsers/parsers.module';
 import { QueueModule } from './queue/job-queue';
 import { RecordsModule } from './records/records.module';
+import { SemanticModule } from './semantic/semantic.module';
 import { StorageModule } from './storage/storage.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { TenantsModule } from './tenants/tenants.module';
@@ -27,6 +28,7 @@ import { TenantsModule } from './tenants/tenants.module';
     RecordsModule,
     UploadsModule,
     ParsersModule,
+    SemanticModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

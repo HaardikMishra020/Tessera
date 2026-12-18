@@ -25,4 +25,10 @@ export {
   type RawRecordInsert,
   type RawRecordRow,
 } from './repositories/ingestion';
+export {
+  SemanticDefinitionRepository,
+  type SemanticDefinitionKind,
+  type SemanticDefinitionRow,
+} from './repositories/semantic-definitions';
+export { executeCompiled } from './execute';
 export * as schema from './schema';
