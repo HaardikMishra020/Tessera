@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
+import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
@@ -14,6 +15,7 @@ import { SemanticModule } from './semantic/semantic.module';
 import { StorageModule } from './storage/storage.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { TenantsModule } from './tenants/tenants.module';
+import { UsersModule } from './users/users.module';
 
 /**
  * Root module. Feature modules are added by the tasks of Spec 01. Controllers are active only in
@@ -33,6 +35,8 @@ import { TenantsModule } from './tenants/tenants.module';
     ParsersModule,
     SemanticModule,
     ConfigModule,
+    UsersModule,
+    AuditModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],

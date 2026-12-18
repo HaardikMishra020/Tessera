@@ -11,6 +11,7 @@ import {
   type TenantContext,
 } from '@tessera/core';
 import { PgAuditWriter, schema, tenantScope, type DatabaseHandle } from '@tessera/db';
+import type { ResolvedTenant } from '../common/request-state';
 import { DATABASE } from '../database/database.module';
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -227,6 +228,21 @@ export class AuthService {
       admin: { id: row.adminId, email: row.email, sessionId: row.sessionId },
       actingTenantId: row.actingTenantId,
     };
+  }
+
+  /** The tenant a platform session acts on, for the request state and `/auth/me`. Platform table, no scope. */
+  async tenantById(id: string): Promise<ResolvedTenant | null> {
+    const [row] = await this.database.db
+      .select({
+        id: schema.tenants.id,
+        slug: schema.tenants.slug,
+        name: schema.tenants.name,
+        status: schema.tenants.status,
+      })
+      .from(schema.tenants)
+      .where(eq(schema.tenants.id, id))
+      .limit(1);
+    return row ?? null;
   }
 
   /** R1.14: choose the tenant a platform administrator acts on. Audited inside that tenant. */

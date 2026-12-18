@@ -9,7 +9,9 @@ import { AuthService } from './auth.service';
 
 /**
  * Global guard. On a tenant host the cookie must name a live session of that tenant; on the platform
- * host it must name a platform session, whose acting tenant becomes the TenantContext (R1.7, R1.14).
+ * host it must name a platform session, whose acting tenant becomes the TenantContext (R1.7, R1.14)
+ * and is attached as `state.tenant`, so `/auth/me` and every tenant-scoped route answer for the
+ * acting tenant exactly as they would on its own host (the admin console relies on this, T1.15).
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -31,9 +33,10 @@ export class AuthGuard implements CanActivate {
       const principal = await this.auth.authenticatePlatform(token);
       if (!principal) throw new UnauthenticatedError('Session expired or revoked');
       state.platformAdmin = principal.admin;
-      if (principal.actingTenantId)
+      if (principal.actingTenantId) {
         state.ctx = this.auth.platformContext(principal.admin.id, principal.actingTenantId);
-      else if (!platformOnly) throw new ForbiddenError('Choose a tenant to act on first');
+        state.tenant = await this.auth.tenantById(principal.actingTenantId);
+      } else if (!platformOnly) throw new ForbiddenError('Choose a tenant to act on first');
       return true;
     }
     if (platformOnly) throw new ForbiddenError('Platform administrators only');
