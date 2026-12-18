@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fakeGateway } from '@tessera/ai/testing';
 import {
   ConnectorRegistry,
   fetchedRecord,
@@ -8,10 +9,11 @@ import {
   type ConnectorDefinition,
   type FetchPage,
 } from '@tessera/connector-sdk';
-import { SecretBox, systemContext } from '@tessera/core';
+import { InMemoryAiUsageStore, SecretBox, systemContext } from '@tessera/core';
 import {
   ConfigObjectRepository,
   DataSourceRepository,
+  DEMO_DOCUMENTS,
   DEMO_FX_RATES,
   DEMO_REPORTING_CURRENCY,
   DEMO_SOURCE_NAMES,
@@ -55,7 +57,9 @@ import { processParseJob } from '../src/processors/upload-parse';
  * The connector modules cannot be imported here (apps never depend on modules), so `rest_api` and
  * `postgres` are fakes with the real connectors' keys and secret fields: the REST fake serves
  * `fixtures/demo/*.json` the way the stand-in server does, the database fake reads the
- * `demo_source.movements` table the seed fills, above the stored cursor.
+ * `demo_source.movements` table the seed fills, above the stored cursor. The `pdf` fake accepts
+ * files as the PDF connector does, and the AI parser of the PDF source runs on the fake provider
+ * with the recorded outputs of packages/ai/fixtures (Spec 03, T3.6).
  */
 const ROOT = resolve(import.meta.dirname, '../../..');
 
@@ -65,11 +69,20 @@ const EXPECTED = { rawTransactions: 520, typedTransactions: 512, rejected: 8, pa
 const LIVE = { parties: 8, newParties: 2, restMovements: 400, dbMovements: 300, addedOnRerun: 5 };
 const DEMO_SERVER_URL = 'http://localhost:4600';
 const DATABASE_URL = 'postgres://reader:reader-password@stand-in.local:5432/source';
+/**
+ * The three demo statements with the recorded fake outputs and the demo threshold of 0.95: the
+ * printed rows (8 + 40, confidence 0.97) are written, the scanned statement's six rows (0.9, and
+ * ST-904 at 0.55) wait for review.
+ */
+const PDF = { files: 3, written: 48, queued: 6 };
 
 let tdb: TestDatabase;
 let first: DemoSeedResult;
 let second: DemoSeedResult;
 const secretBox = SecretBox.fromKey(randomBytes(32));
+const storage = new MemoryObjectStorage();
+const aiUsage = new InMemoryAiUsageStore();
+const ai = fakeGateway([], { includeRecorded: true, store: aiUsage });
 /** Connection strings the database fake received: the seed must hand the connector the plaintext. */
 const databaseConnections: string[] = [];
 
@@ -82,6 +95,7 @@ const PLATFORM_TABLES = [
   'records',
   'record_sources',
   'rejected_records',
+  'review_items',
   'semantic_definitions',
   'config_objects',
   'config_object_versions',
@@ -160,22 +174,50 @@ const postgresFake: ConnectorDefinition<{ connectionString: string }> = {
   },
 };
 
+/** The PDF connector's file intake, without reading the PDF: every `.pdf` is accepted. */
+const pdfFake: ConnectorDefinition<{ description?: string | undefined }> = {
+  key: 'pdf',
+  name: 'PDF documents (fake)',
+  description: 'Receives PDF files by upload',
+  configSchema: z.object({ description: z.string().optional() }),
+  secretFields: [],
+  test: async () => ({ ok: true, message: 'ok' }),
+  fetch: async function* (): AsyncIterable<FetchPage> {
+    yield* [];
+  },
+  files: {
+    extensions: ['.pdf'],
+    maxBytes: 32 * 1024 * 1024,
+    inspect: async (file) => ({
+      ok: true,
+      contentType: 'application/pdf',
+      summary: { pageCount: file.name.includes('2026-10') ? 2 : 1 },
+    }),
+  },
+};
+
 function registry(): ConnectorRegistry {
   const r = new ConnectorRegistry();
   r.register(restFake);
   r.register(postgresFake);
+  r.register(pdfFake);
   return r;
 }
 
 async function runSeed(): Promise<DemoSeedResult> {
-  const parseRun: ParseRunner = (job) => processParseJob(job, { db: tdb.app.db, parserFactory });
+  const parseRun: ParseRunner = (job) =>
+    processParseJob(job, {
+      db: tdb.app.db,
+      parserFactory,
+      ai: { gateway: ai.gateway, documents: storage },
+    });
   const connectors = registry();
   const runConnector: ConnectorRunner = (job) =>
     processConnectorRun(job, { db: tdb.app.db, registry: connectors, secretBox, parserFactory });
   return seedDemo(tdb.admin, tdb.app.db, {
     tenantUserPassword: 'tenant-local-password',
     fixturesDir: resolve(ROOT, 'fixtures'),
-    storage: new MemoryObjectStorage(),
+    storage,
     parseRun,
     validateWidget,
     connectors,
@@ -266,7 +308,7 @@ async function liveSourceRows(tenantId: string) {
            (SELECT count(*)::int FROM parsers p WHERE p.source_id = ds.id AND p.status = 'active') AS parsers,
            (SELECT count(*)::int FROM connector_runs r WHERE r.source_id = ds.id AND r.status = 'succeeded') AS runs
     FROM data_sources ds
-    WHERE ds.tenant_id = ${tenantId} AND ds.connector_type <> 'upload'
+    WHERE ds.tenant_id = ${tenantId} AND ds.connector_type NOT IN ('upload', 'pdf')
     ORDER BY ds.name`;
 }
 
@@ -285,7 +327,11 @@ afterAll(async () => {
 });
 
 const totalTransactions =
-  EXPECTED.typedTransactions + LIVE.restMovements + LIVE.dbMovements + LIVE.addedOnRerun;
+  EXPECTED.typedTransactions +
+  LIVE.restMovements +
+  LIVE.dbMovements +
+  PDF.written +
+  LIVE.addedOnRerun;
 
 describe('demo seed', () => {
   it('builds the demo tenant with the fixtures parsed through the worker code path', () => {
@@ -309,7 +355,7 @@ describe('demo seed', () => {
     expect(first.records).toEqual({
       party: LIVE.parties,
       item: 0,
-      transaction: EXPECTED.typedTransactions + LIVE.restMovements + LIVE.dbMovements,
+      transaction: EXPECTED.typedTransactions + LIVE.restMovements + LIVE.dbMovements + PDF.written,
     });
     expect(first.definitions).toBe(7);
     expect(first.pages).toEqual(['overview', 'by_region']);
@@ -415,22 +461,129 @@ describe('demo seed', () => {
       [DEMO_SOURCE_NAMES.partiesApi, 1],
     ]);
     const counts = await countRows(first.tenant.id);
-    expect(counts['data_sources']).toBe(5); // two upload sources and three live sources
-    expect(counts['parsers']).toBe(5);
-    expect(counts['connector_runs']).toBe(2 + 4);
+    expect(counts['data_sources']).toBe(6); // two upload sources, three live sources, one PDF source
+    expect(counts['parsers']).toBe(6);
+    expect(counts['connector_runs']).toBe(2 + 4 + 1);
     expect(counts['raw_records']).toBe(
       EXPECTED.rawTransactions +
         EXPECTED.parties +
         LIVE.parties +
         LIVE.restMovements +
         LIVE.dbMovements +
-        LIVE.addedOnRerun,
+        LIVE.addedOnRerun +
+        PDF.files,
     );
     expect(counts['records']).toBe(totalTransactions + LIVE.parties);
     expect(counts['rejected_records']).toBe(EXPECTED.rejected);
+    expect(counts['review_items']).toBe(PDF.queued);
     expect(counts['config_objects']).toBe(4); // two pages, the menu and the rate table
     // One draft and one published history row per object, written once.
     expect(counts['config_object_versions']).toBe(8);
+  });
+
+  it('creates the PDF source with the AI parser and parses the statements (Spec 03, R3.26)', async () => {
+    const documents = first.documents;
+    expect(documents).toMatchObject({
+      name: DEMO_DOCUMENTS.sourceName,
+      created: true,
+      uploaded: PDF.files,
+      parse: {
+        rawRecords: PDF.files,
+        created: PDF.written,
+        merged: 0,
+        rejected: 0,
+        queued: PDF.queued,
+      },
+      pendingReview: PDF.queued,
+    });
+    expect(documents.notParsedBecause).toBeUndefined();
+    const sourceId = documents.sourceId ?? '';
+
+    const [source] = await tdb.admin<
+      { name: string; connector_type: string; health: string; config: Record<string, unknown> }[]
+    >`SELECT name, connector_type, health, config FROM data_sources WHERE id = ${sourceId}`;
+    expect(source).toMatchObject({ name: 'Statements', connector_type: 'pdf', health: 'healthy' });
+    expect(source?.config['description']).toEqual(DEMO_DOCUMENTS.description);
+
+    // The fixture's parser on `transaction`, with the demo threshold.
+    const parsers = await tdb.admin<{ kind: string; definition: Record<string, unknown> }[]>`
+      SELECT kind, definition FROM parsers WHERE source_id = ${sourceId} AND status = 'active'`;
+    expect(parsers).toHaveLength(1);
+    expect(parsers[0]?.kind).toBe('ai');
+    expect(parsers[0]?.definition).toMatchObject({
+      kind: 'ai',
+      entityType: 'transaction',
+      confidenceThreshold: DEMO_DOCUMENTS.confidenceThreshold,
+    });
+
+    // One raw record per statement, its file in object storage under the content hash.
+    const raws = await tdb.admin<
+      { external_id: string; storage_key: string; payload: Record<string, unknown> }[]
+    >`SELECT external_id, storage_key, payload FROM raw_records WHERE source_id = ${sourceId} ORDER BY external_id`;
+    expect(raws.map((r) => r.external_id)).toEqual([...DEMO_DOCUMENTS.files].sort());
+    for (const raw of raws) {
+      expect(raw.storage_key).toMatch(/\/files\/[0-9a-f]{64}\.pdf$/);
+      expect(raw.payload).toMatchObject({
+        contentType: 'application/pdf',
+        storageKey: raw.storage_key,
+      });
+      const stored = await storage.get(raw.storage_key);
+      expect(new TextDecoder().decode(stored.slice(0, 5))).toBe('%PDF-');
+    }
+
+    // Written records keep their lineage to the statement they came from.
+    const [lineage] = await tdb.admin<{ records: number; raws: number }[]>`
+      SELECT count(DISTINCT rs.record_id)::int AS records, count(DISTINCT rs.raw_record_id)::int AS raws
+      FROM record_sources rs JOIN raw_records rr ON rr.id = rs.raw_record_id
+      WHERE rr.source_id = ${sourceId}`;
+    expect(lineage).toEqual({ records: PDF.written, raws: 2 });
+
+    // The scanned statement's rows wait for review, ST-904 with the lowest confidence.
+    const items = await tdb.admin<{ reference: string; confidence: number; status: string }[]>`
+      SELECT "values"->>'reference' AS reference, confidence, status FROM review_items
+      WHERE source_id = ${sourceId} ORDER BY "values"->>'reference'`;
+    expect(items.map((i) => i.reference)).toEqual([
+      'ST-901',
+      'ST-902',
+      'ST-903',
+      'ST-904',
+      'ST-905',
+      'ST-906',
+    ]);
+    expect(items.every((i) => i.status === 'pending')).toBe(true);
+    expect(items.find((i) => i.reference === 'ST-904')?.confidence).toBeCloseTo(0.55);
+
+    // One model call per statement through the gateway, and the writes audited as the API does.
+    expect(aiUsage.rows.map((r) => [r.purpose, r.outcome])).toEqual(
+      Array.from({ length: PDF.files }, () => ['extract_records', 'ok']),
+    );
+    const audited = await tdb.admin<{ action: string }[]>`
+      SELECT action FROM audit_log WHERE tenant_id = ${first.tenant.id}
+        AND (target_id = ${sourceId} OR after->>'sourceId' = ${sourceId}
+          OR target_id IN (SELECT id::text FROM parsers WHERE source_id = ${sourceId}))
+      ORDER BY id`;
+    expect(audited.map((a) => a.action)).toEqual([
+      'sources.create',
+      'parsers.create',
+      'sources.files_upload',
+    ]);
+  });
+
+  it('uploads, extracts and queues nothing again on a rerun (idempotent with the fake provider)', async () => {
+    expect(second.documents).toMatchObject({
+      sourceId: first.documents.sourceId,
+      created: false,
+      uploaded: 0,
+      runId: null,
+      parse: null,
+      notParsedBecause: 'already_parsed',
+      pendingReview: PDF.queued,
+    });
+    // No second model call; raw records, records and review items are counted in the test above.
+    expect(aiUsage.rows).toHaveLength(PDF.files);
+    const [runs] = await tdb.admin<{ n: number }[]>`
+      SELECT count(*)::int AS n FROM connector_runs WHERE source_id = ${first.documents.sourceId ?? ''}`;
+    expect(runs?.n).toBe(1);
   });
 
   it('varies only the demo_source stand-in on a rerun, so new rows arrive (R2.20)', async () => {

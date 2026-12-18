@@ -47,6 +47,12 @@ import {
   type DemoUpload,
 } from './demo/documents';
 import { ensureDemoSource, type DemoSourceOutcome, type DemoSourceRow } from './demo/demo-source';
+import {
+  markDemoDocumentsRunFailed,
+  pendingReviewOf,
+  prepareDemoDocuments,
+  type DemoDocumentsOutcome,
+} from './demo/pdf-source';
 import { demoLiveSources, type DemoLiveSource, type DemoSourceEnv } from './demo/sources';
 import { PgOutboxAppender } from './outbox-store';
 import { ConfigObjectRepository, type ConfigObjectKind } from './repositories/config-objects';
@@ -74,6 +80,13 @@ export {
   DEMO_METRICS,
 } from './demo/documents';
 export { DEMO_SOURCE_SCHEMA_SQL } from './demo/demo-source';
+export {
+  DEMO_DOCUMENTS,
+  demoAiParser,
+  type DemoDocumentsOutcome,
+  type DemoDocumentsParse,
+  type DemoDocumentsSkip,
+} from './demo/pdf-source';
 export {
   DEMO_SOURCE_NAMES,
   demoLiveSources,
@@ -114,6 +127,8 @@ export interface ParseRunReport {
   created: number;
   merged: number;
   rejected: number;
+  /** AI parsers: candidates held for review instead of written (Spec 03, R3.16). */
+  queued?: number;
 }
 
 export type ParseRunner = (job: ParseRunRequest) => Promise<ParseRunReport>;
@@ -138,6 +153,14 @@ export interface DemoSeedOptions {
    * both hand over `processParseJob` with the worker's parser factory.
    */
   parseRun: ParseRunner;
+  /**
+   * Spec 03 (R3.26): set when the configured AI provider cannot run (for example
+   * `AI_PROVIDER=groq` without `GROQ_API_KEY`). The demo statements are still uploaded to the PDF
+   * source, but not parsed: the upload run is marked failed with this message and the rest of the
+   * demo is seeded as usual; the next seed with credentials parses it. Otherwise `parseRun` must
+   * be able to run an AI parser (the hosts hand it the AI gateway).
+   */
+  aiUnavailable?: string;
   /** Validates each page widget before publishing; omitted means schema validation only. */
   validateWidget?: WidgetValidator;
   /** The `demo_source` stand-in: rows added on every rerun so new records appear (R2.20). */
@@ -199,6 +222,8 @@ export interface DemoSeedResult {
   demoSource: DemoSourceOutcome;
   /** The live sources, in run order. */
   sources: DemoLiveSourceOutcome[];
+  /** The PDF source with the AI parser and its statements (Spec 03, R3.26). */
+  documents: DemoDocumentsOutcome;
 }
 
 const DEFAULT_NEW_ROWS_ON_RERUN = 5;
@@ -320,6 +345,9 @@ export async function seedDemo(
     sources.push(outcome);
   }
 
+  // 7. The PDF source and its statements, last, so a provider without credentials skips only this.
+  const documents = await seedDemoDocuments(app, ctx, pending.types, options, log);
+
   const records = await tenantScope(app, ctx, async (tx) => {
     const store = new PgRecordStore(tx, tenant.id);
     const counts: Record<string, number> = {};
@@ -336,7 +364,76 @@ export async function seedDemo(
     pages,
     demoSource,
     sources,
+    documents,
   };
+}
+
+/**
+ * The PDF source (Spec 03, R3.26): created and uploaded inside a tenant scope, then parsed outside
+ * it through `parseRun`, as the worker's `upload.parse` would. A provider that cannot run (no
+ * credentials) never fails the seed: the run is marked failed with a clear message and the next
+ * seed retries it.
+ */
+async function seedDemoDocuments(
+  app: Database,
+  ctx: TenantContext,
+  types: ReadonlyMap<string, EntityTypeRow>,
+  options: DemoSeedOptions,
+  log: (line: string) => void,
+): Promise<DemoDocumentsOutcome> {
+  const prepared = await tenantScope(app, ctx, (tx) =>
+    prepareDemoDocuments(
+      tx,
+      ctx,
+      types,
+      {
+        fixturesDir: options.fixturesDir,
+        storage: options.storage,
+        connectors: options.connectors,
+      },
+      log,
+    ),
+  );
+  const outcome = prepared.outcome;
+  const sourceId = outcome.sourceId;
+  if (!sourceId) return outcome;
+  const runId = prepared.runToParse;
+  if (runId) {
+    const skipBecause = options.aiUnavailable;
+    if (skipBecause) {
+      const message = `not parsed: ${skipBecause}`;
+      await markDemoDocumentsRunFailed(app, ctx, sourceId, runId, message);
+      outcome.notParsedBecause = 'ai_unavailable';
+      outcome.message = skipBecause;
+      log(
+        `documents ${outcome.name}: ${message}. The statements are stored; run pnpm demo:seed again once the provider can run.`,
+      );
+    } else {
+      try {
+        const report = await options.parseRun({ tenantId: ctx.tenantId, runId });
+        outcome.parse = {
+          rawRecords: report.rawRecords,
+          created: report.created,
+          merged: report.merged,
+          rejected: report.rejected,
+          queued: report.queued ?? 0,
+        };
+        log(
+          `documents ${outcome.name}: raw ${report.rawRecords}, created ${report.created}, merged ${report.merged}, queued for review ${report.queued ?? 0}, rejected ${report.rejected}`,
+        );
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        await markDemoDocumentsRunFailed(app, ctx, sourceId, runId, message);
+        outcome.notParsedBecause = 'parse_failed';
+        outcome.message = message;
+        log(
+          `documents ${outcome.name}: the AI parse failed and was skipped (${message}). The rest of the demo is seeded; fix the provider settings and run pnpm demo:seed again.`,
+        );
+      }
+    }
+  }
+  outcome.pendingReview = await pendingReviewOf(app, ctx, sourceId);
+  return outcome;
 }
 
 interface LiveSourceRow {
