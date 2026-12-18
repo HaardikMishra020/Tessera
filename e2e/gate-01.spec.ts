@@ -634,7 +634,7 @@ test.describe('Spec 01 gate', () => {
     // one value per currency in the KPI, a currency column in the table, one series per currency.
     await expect(kpi).toHaveText(/£[\d,]+\.\d{2}/);
     const chart = page.locator('[data-widget-type="bar_chart"]');
-    await expect(chart.locator('svg.recharts-surface')).toBeVisible();
+    await expect(chart.locator('svg.recharts-surface[role="application"]')).toBeVisible();
     const bars = chart.locator('.recharts-bar-rectangle');
     await expect.poll(() => bars.count()).toBeGreaterThan(1);
     const rows = page.locator('[data-widget-type="table"] tbody tr');
