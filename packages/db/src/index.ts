@@ -1,5 +1,15 @@
 /**
- * @tessera/db
- * Drizzle schema, migrations and tenant scope arrive in task T1.2. See docs/specs/01-metadata-core.md.
+ * @tessera/db: the only package that talks to Postgres.
+ * - createDatabase: connection pools for the application and maintenance roles
+ * - tenantScope: the mandatory wrapper for every tenant-scoped query
+ * - migrate: forward-only SQL migration runner
+ * - schema: Drizzle table definitions mirroring the SQL migrations
  */
-export const PACKAGE_NAME = '@tessera/db' as const;
+export { createDatabase } from './client';
+export type { Database, DatabaseHandle, Schema } from './client';
+export { tenantScope } from './tenant-scope';
+export type { TenantScopeContext, TenantTransaction } from './tenant-scope';
+export { resolveTenantRoute } from './routing';
+export type { TenantRoute } from './routing';
+export { migrate, ensureApplicationRole, MIGRATIONS_DIR } from './migrate';
+export * as schema from './schema';

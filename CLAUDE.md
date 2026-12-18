@@ -28,7 +28,7 @@ This file is the entry point for any coding agent. Keep it short; it points to t
 These are enforced in review and, where possible, by lint and tests. The full list with reasons is in `docs/CONSTITUTION.md`.
 
 - No business nouns in core packages or in `apps/`. Entity types, fields, metrics and pages are data; the code knows only their kinds.
-- Every tenant-scoped table has `tenant_id` and a row-level security policy. Application code never bypasses it.
+- Every tenant-scoped table has `tenant_id` and a row-level security policy created in the same migration. Application code never bypasses it: every tenant-scoped query runs inside `tenantScope()` from `@tessera/db`, and every new table gets an isolation test built on `startTestDatabase()` from `@tessera/db/testing`.
 - Raw records are immutable. Fix a parser and replay; never edit a raw or typed record by hand.
 - Widgets and pages never hold SQL. All data access from the UI goes through the semantic query API.
 - Configuration objects are validated by the Zod schemas in `packages/schemas`. No parallel validation elsewhere.
@@ -58,7 +58,7 @@ pnpm test               # unit and integration tests (Vitest, Testcontainers)
 pnpm test:e2e           # Playwright end-to-end tests
 pnpm lint               # ESLint including module-boundary rules
 pnpm typecheck          # tsc across all workspaces
-pnpm db:migrate         # apply migrations to the local database
+pnpm db:migrate         # apply packages/db/migrations to the local database (needs .env)
 pnpm db:seed            # platform admin plus two sample tenants
 ```
 

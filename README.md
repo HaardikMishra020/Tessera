@@ -23,4 +23,4 @@ Point the agent at this folder. `CLAUDE.md` tells it to read `PROGRESS.md`, pick
 
 ## Development
 
-Requires Node 22 or newer, pnpm 11 and Docker. Run `pnpm install`, copy `.env.example` to `.env`, then `pnpm dev` to bring up Postgres, Redis and MinIO in Docker and start web (port 3000), API (port 4000) and worker. `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm test:e2e` are the checks CI runs.
+Requires Node 22 or newer, pnpm 11 and Docker. Run `pnpm install`, copy `.env.example` to `.env` (change the `*_PORT` values there if Postgres, Redis or MinIO ports are already in use on your machine), then `pnpm dev` to bring up Postgres, Redis and MinIO in Docker and start web (port 3000), API (port 4000) and worker. `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm test:e2e` are the checks CI runs.
