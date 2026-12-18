@@ -4,12 +4,12 @@ This file is the single place that says where the work stands. Agents read it fi
 
 ## Now
 
-|                  |                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                                                                |
-| Next task        | T1.11 Semantic query cache in Redis with invalidation on record write (result metadata already delivered in T1.10) |
-| Blocked          | Nothing                                                                                                            |
-| Last updated     | 2026-12-18                                                                                                         |
+|                  |                                                                         |
+| ---------------- | ----------------------------------------------------------------------- |
+| Active increment | 1: Metadata core (`docs/specs/01-metadata-core.md`)                     |
+| Next task        | T1.12 and T1.13 in progress (parallel agents); then T1.14, T1.15, T1.16 |
+| Blocked          | Nothing                                                                 |
+| Last updated     | 2026-12-18                                                              |
 
 How to update this file: tick the task in the increment section below, add a line to the log with the date and the pull request, move "Next task" forward, and record any blocker under "Open questions". Do not tick a gate; a person does that after seeing the evidence named in the spec.
 
@@ -19,7 +19,7 @@ Legend: `[ ]` not started · `[~]` in progress (write the task id in "Now") · `
 
 | #   | Increment                                     | Spec                             | Status                       | Gate |
 | --- | --------------------------------------------- | -------------------------------- | ---------------------------- | ---- |
-| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (10 of 16 tasks) | [ ]  |
+| 1   | Metadata core                                 | `docs/specs/01-metadata-core.md` | In progress (11 of 16 tasks) | [ ]  |
 | 2   | Structured ingestion                          | not written                      | Pending                      | [ ]  |
 | 3   | Unstructured ingestion and APIs               | not written                      | Pending                      | [ ]  |
 | 4   | Dashboard and report builder                  | not written                      | Pending                      | [ ]  |
@@ -42,7 +42,7 @@ Gate: a pilot tenant's dashboard renders from uploaded CSV through semantic quer
 - [x] T1.8 CSV and XLSX upload to raw records
 - [x] T1.9 Mapping parser, preview, replay
 - [x] T1.10 Semantic model, query compiler, Postgres JSONB dialect
-- [ ] T1.11 Semantic query API, result metadata, Redis cache
+- [x] T1.11 Semantic query API, result metadata, Redis cache
 - [ ] T1.12 Configuration objects with draft and published versions; pages, menus, filter sets
 - [ ] T1.13 Widget registry and six core widgets; `modules/platform-bi` manifest
 - [ ] T1.14 Portal page renderer with filters and permission-aware menu
@@ -110,6 +110,7 @@ Newest first. One line per task completion, gate, spec approval or notable event
 
 | Date       | Entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | T1.11 done: POST /semantic/query cached in Redis per tenant under sha256(canonical query + model definition hash + write version of every entity type read); API record writes and worker parse/replay INCR the version after commit; worker now publishes records.written via the outbox; responses carry cache: hit/miss/bypass; TTL via SEMANTIC_CACHE_TTL_SECONDS (600). JSON Schema freshness check is now structural so Prettier layout cannot make it stale.                                                                                                                                                                                                                                 |
 | 2026-12-18 | Environment: MinIO's own images are no longer pullable anonymously, so docker-compose uses `bitnamilegacy/minio` (same server, same S3 API); e2e global setup now starts Postgres, Redis and MinIO; Redis got a healthcheck so `--wait` is real. The `raw_records.seq` column was added to migration 0005 before any environment but a local seed database had it; local volumes were reset. e2e: 8 passed.                                                                                                                                                                                                                                                                                         |
 | 2026-12-18 | T1.10 done: `semantic_definitions` table (dimensions and metrics as validated documents, RLS); model built from entity types plus stored definitions, relations derived from reference fields; definitions API (`GET/PUT/DELETE /semantic/definitions/{dimensions,metrics}/:key`, `GET /semantic/model`) that saves only if the whole model still builds; `POST /semantic/query` compiles with the Postgres JSONB dialect, checks `readPermission` per entity type, runs inside `tenantScope` through `executeCompiled`, returns column metadata (R1.28) and, with `?explain=true`, the SQL for gate evidence. 6 API tests on seeded rows incl. refused restricted type and cross-tenant emptiness. |
 | 2026-12-18 | T1.9 done: transform library (trim, upper, lower, parse_date, parse_number, map_value, default, concat, split) with table-driven tests; `MappingParser` reporting transform failures per field so rejections list every problem; parsers API (GET/PUT `entity-types/:key/parser` with version check, POST `.../parser/preview` dry-run of the latest upload's first 50 rows, POST `uploads/:runId/replay`); worker registers the mapping parser and runs `records.replay` with a created/merged/rejected report; replay fixture test shows identical typed records and untouched raw records. 20 + 6 + 2 new tests.                                                                                 |

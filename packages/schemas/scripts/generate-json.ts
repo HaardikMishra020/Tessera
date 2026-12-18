@@ -20,7 +20,15 @@ for (const [name, schema] of Object.entries(SCHEMA_REGISTRY)) {
         return '';
       }
     })();
-    if (current !== json) {
+    // Compare structurally: Prettier reflows the committed files, and layout is not drift.
+    const same = ((): boolean => {
+      try {
+        return JSON.stringify(JSON.parse(current)) === JSON.stringify(JSON.parse(json));
+      } catch {
+        return false;
+      }
+    })();
+    if (!same) {
       stale += 1;
       console.error(
         `[@tessera/schemas] ${name}.schema.json is stale; run pnpm --filter @tessera/schemas json`,
