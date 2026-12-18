@@ -65,7 +65,7 @@ beforeAll(async () => {
   const registry = new ConnectorRegistry();
   for (const { manifest } of await loadModules(['@tessera/connector-pdf'], (n) => import(n)))
     for (const c of manifest.connectors ?? []) if (isConnectorDefinition(c)) registry.register(c);
-  h = await startHarness({ storage, queue, connectors: registry, ai: ai.gateway });
+  h = await startHarness({ storage, queue, connectors: registry, aiGateway: ai.gateway });
   adminA = await h.signIn(HOST_A, 'admin@tenant-a.local');
   adminB = await h.signIn(HOST_B, 'admin@tenant-b.local');
   const [t] = await h.tdb.admin<{ id: string }[]>`SELECT id FROM tenants WHERE slug = 'tenant-a'`;

@@ -435,6 +435,27 @@ export class ConfigService {
     return seeded;
   }
 
+  /**
+   * Dry-run validation of a document exactly as a draft save checks it, without writing anything:
+   * for configuration proposals (Spec 06, R6.11). Returns the parsed document or the issues.
+   */
+  checkDraft(
+    kind: ConfigObjectKind,
+    body: unknown,
+  ): { ok: true; document: ConfigObject } | { ok: false; issues: Issue[] } {
+    const key =
+      body !== null && typeof body === 'object' && 'key' in body && typeof body.key === 'string'
+        ? body.key
+        : '';
+    try {
+      return { ok: true, document: this.validate(kind, key, body) };
+    } catch (e) {
+      if (!(e instanceof ValidationError)) throw e;
+      const issues = (e.details?.['issues'] ?? []) as Issue[];
+      return { ok: false, issues: issues.length > 0 ? issues : [{ path: '', message: e.message }] };
+    }
+  }
+
   /** Schema, registered permission keys, and each widget's options (R1.31). */
   private validate(kind: ConfigObjectKind, key: string, body: unknown): ConfigObject {
     const parsed = SCHEMAS[kind].safeParse(body);

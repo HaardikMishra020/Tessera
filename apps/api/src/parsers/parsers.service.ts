@@ -216,6 +216,17 @@ export class ParsersService {
       (b !== null && typeof b === 'object' && b.kind === undefined && 'rawRecordId' in b)
     )
       return this.previewAi(ctx, sourceId, body);
+    return this.previewMappingBySource(ctx, sourceId, body, runId);
+  }
+
+  /** A mapping parser preview over a source's samples, writing nothing (used by the assistant too). */
+  previewMappingBySource(
+    ctx: TenantContext,
+    sourceId: string,
+    body: unknown,
+    runId: string | null,
+  ): Promise<MappingPreview> {
+    this.registry.require(ctx, 'sources.manage');
     return tenantScope(this.database.db, ctx, async (tx) => {
       const source = await this.sourceOrThrow(tx, ctx, sourceId);
       const type = await this.targetTypeOf(tx, ctx, source, body);

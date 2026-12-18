@@ -431,4 +431,132 @@ export const FIXTURES: Record<SchemaName, { valid: unknown[]; invalid: unknown[]
       { name: 'X', connector: 'rest', config: {}, schedule: { kind: 'interval' } },
     ],
   },
+  generationRequest: {
+    valid: [
+      { kind: 'page', instruction: 'A page of total amount by category per month' },
+      { kind: 'auto', instruction: 'A dashboard by region' },
+      { kind: 'mapping', sourceId: '00000000-0000-4000-8000-000000000001' },
+      {
+        kind: 'mapping',
+        sourceId: '00000000-0000-4000-8000-000000000001',
+        entityType: 'movement',
+        instruction: 'Dates are day first',
+      },
+    ],
+    invalid: [
+      { kind: 'page', instruction: '' },
+      { kind: 'mapping' },
+      { kind: 'page', instruction: 'x', sourceId: '00000000-0000-4000-8000-000000000001' },
+      { kind: 'role', instruction: 'make me an admin' },
+      { kind: 'metric', instruction: 'x'.repeat(4001) },
+    ],
+  },
+  proposal: {
+    valid: [
+      {
+        explanation: 'Adds a largest amount metric.',
+        objects: [
+          {
+            kind: 'metric',
+            document: {
+              key: 'largest_amount',
+              name: 'Largest amount',
+              entityType: 'movement',
+              aggregation: 'max',
+              field: 'amount',
+            },
+          },
+        ],
+      },
+      {
+        explanation: 'Maps the sample columns.',
+        objects: [
+          {
+            kind: 'mapping',
+            sourceId: '00000000-0000-4000-8000-000000000001',
+            document: {
+              kind: 'mapping',
+              entityType: 'movement',
+              columns: [{ source: 'Ref', target: 'reference' }],
+            },
+          },
+        ],
+      },
+    ],
+    invalid: [
+      { explanation: 'nothing', objects: [] },
+      { explanation: 'x', objects: [{ kind: 'role', document: { name: 'Admin' } }] },
+      {
+        explanation: 'mapping without source',
+        objects: [
+          {
+            kind: 'mapping',
+            document: { kind: 'mapping', entityType: 'm', columns: [{ source: 'a', target: 'b' }] },
+          },
+        ],
+      },
+    ],
+  },
+  proposalWire: {
+    valid: [
+      {
+        explanation: 'A page.',
+        objects: [
+          {
+            kind: 'page',
+            page: {
+              key: 'by_category',
+              permission: 'pages.view',
+              widgets: [
+                {
+                  type: 'kpi_card',
+                  x: 0,
+                  y: 0,
+                  w: 4,
+                  h: 2,
+                  query: { metrics: ['total_amount'] },
+                  options: [{ key: 'title', valueJson: '"Total"' }],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      {
+        explanation: 'A mapping.',
+        objects: [
+          {
+            kind: 'mapping',
+            mapping: {
+              entityType: 'movement',
+              columns: [
+                {
+                  source: 'Status',
+                  target: 'status',
+                  transforms: [{ op: 'map_value', map: [{ from: 'Paid', to: 'paid' }] }],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+    invalid: [
+      { explanation: 'x', objects: [] },
+      { explanation: 'x', objects: [{ kind: 'permission', permission: { key: 'a.b' } }] },
+      {
+        explanation: 'open map',
+        objects: [
+          {
+            kind: 'page',
+            page: {
+              key: 'p',
+              permission: 'pages.view',
+              widgets: [{ type: 't', x: 0, y: 0, w: 1, h: 1, options: { title: 'x' } }],
+            },
+          },
+        ],
+      },
+    ],
+  },
 };

@@ -1,0 +1,404 @@
+[
+  {
+    "purpose": "suggest_mapping",
+    "match": "instruction",
+    "key": "4da4c2c5784f1aeeb508e950f4effbb9e4b3cb44817aaa5dd33ea433d8beccc9",
+    "note": "Spec 06 gate step 2: \"Suggest mapping\" on the demo source \"Movements API\" for entity type transaction, with no instruction typed. Matched on the instruction only.",
+    "responses": [
+      {
+        "output": {
+          "explanation": "Maps each movement column to the transaction field of the same name. The amount is joined with its currency so the money field keeps both; categories are lower-cased.",
+          "objects": [
+            {
+              "kind": "mapping",
+              "mapping": {
+                "entityType": "transaction",
+                "columns": [
+                  {
+                    "source": "reference",
+                    "target": "reference",
+                    "transforms": [
+                      {
+                        "op": "trim"
+                      }
+                    ]
+                  },
+                  {
+                    "source": "occurred_at",
+                    "target": "occurred_at",
+                    "transforms": [
+                      {
+                        "op": "trim"
+                      }
+                    ]
+                  },
+                  {
+                    "source": "amount",
+                    "target": "amount",
+                    "transforms": [
+                      {
+                        "op": "trim"
+                      },
+                      {
+                        "op": "concat",
+                        "columns": ["currency"],
+                        "separator": " "
+                      }
+                    ]
+                  },
+                  {
+                    "source": "counterparty",
+                    "target": "counterparty",
+                    "transforms": [
+                      {
+                        "op": "trim"
+                      }
+                    ]
+                  },
+                  {
+                    "source": "category",
+                    "target": "category",
+                    "transforms": [
+                      {
+                        "op": "trim"
+                      },
+                      {
+                        "op": "lower"
+                      }
+                    ]
+                  },
+                  {
+                    "source": "quantity",
+                    "target": "quantity",
+                    "transforms": [
+                      {
+                        "op": "trim"
+                      }
+                    ]
+                  }
+                ],
+                "locale": {
+                  "decimal": ".",
+                  "dateFormat": "yyyy-MM-dd",
+                  "timezone": "UTC",
+                  "currency": "GBP"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "inputTokens": 3200,
+      "outputTokens": 650
+    }
+  },
+  {
+    "purpose": "generate_config",
+    "match": "instruction",
+    "key": "e604078d7e300444d968523d0827e9c2fd944237ab643bca650a2cf2311ae099",
+    "note": "Kind page, instruction \"a page showing total amount by category with a monthly trend\" on the demo tenant. Matched on the instruction only.",
+    "responses": [
+      {
+        "output": {
+          "explanation": "One page with the total amount, its split by category and its trend per month, filtered by period and category.",
+          "objects": [
+            {
+              "kind": "page",
+              "page": {
+                "key": "amount_by_category",
+                "title": "Total amount by category",
+                "description": "The total amount, by category and by month.",
+                "permission": "pages.view",
+                "filters": [
+                  {
+                    "dimension": "transaction.occurred_at",
+                    "type": "date_range",
+                    "label": "Period"
+                  },
+                  {
+                    "dimension": "transaction.category",
+                    "type": "in",
+                    "label": "Category"
+                  }
+                ],
+                "widgets": [
+                  {
+                    "type": "filter_bar",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 2,
+                    "options": [
+                      {
+                        "key": "filters",
+                        "valueJson": "[{\"type\":\"date_range\",\"dimension\":\"transaction.occurred_at\",\"label\":\"Period\"},{\"type\":\"select\",\"dimension\":\"transaction.category\",\"label\":\"Category\"}]"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "kpi_card",
+                    "x": 0,
+                    "y": 2,
+                    "w": 4,
+                    "h": 3,
+                    "query": {
+                      "metrics": ["total_amount"]
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Total amount\""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bar_chart",
+                    "x": 4,
+                    "y": 2,
+                    "w": 8,
+                    "h": 6,
+                    "query": {
+                      "metrics": ["total_amount"],
+                      "dimensions": ["transaction.category"],
+                      "orderBy": [
+                        {
+                          "ref": "total_amount",
+                          "dir": "desc"
+                        }
+                      ]
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Total amount by category\""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "line_chart",
+                    "x": 0,
+                    "y": 8,
+                    "w": 12,
+                    "h": 6,
+                    "query": {
+                      "metrics": ["total_amount"],
+                      "time": {
+                        "from": "2025-12-01",
+                        "to": "2027-01-01",
+                        "grain": "month"
+                      }
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Monthly trend\""
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "inputTokens": 5400,
+      "outputTokens": 900
+    }
+  },
+  {
+    "purpose": "generate_config",
+    "match": "instruction",
+    "key": "195fad57257f99b6b006bb6bd2fb63e68af2205fc4f60edb0a590b91e4616918",
+    "note": "Spec 06 gate step 3: kind auto, instruction \"a dashboard of spending by counterparty region per month with the top five categories\" on the demo tenant. Proposes metric largest_amount and page spending_by_region. Matched on the instruction only.",
+    "responses": [
+      {
+        "output": {
+          "explanation": "Adds a largest amount metric for the category table, and a page with spending per month, by counterparty region and the top five categories.",
+          "objects": [
+            {
+              "kind": "metric",
+              "metric": {
+                "key": "largest_amount",
+                "name": "Largest amount",
+                "entityType": "transaction",
+                "aggregation": "max",
+                "field": "amount",
+                "format": {
+                  "kind": "money",
+                  "currency": "GBP"
+                }
+              }
+            },
+            {
+              "kind": "page",
+              "page": {
+                "key": "spending_by_region",
+                "title": "Spending by region",
+                "description": "Spending per month, by counterparty region, and the five largest categories.",
+                "permission": "pages.view",
+                "filters": [
+                  {
+                    "dimension": "transaction.occurred_at",
+                    "type": "date_range",
+                    "label": "Period"
+                  }
+                ],
+                "widgets": [
+                  {
+                    "type": "filter_bar",
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 2,
+                    "options": [
+                      {
+                        "key": "filters",
+                        "valueJson": "[{\"type\":\"date_range\",\"dimension\":\"transaction.occurred_at\",\"label\":\"Period\"}]"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "line_chart",
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6,
+                    "query": {
+                      "metrics": ["total_amount"],
+                      "time": {
+                        "from": "2025-12-01",
+                        "to": "2027-01-01",
+                        "grain": "month"
+                      }
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Spending per month\""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bar_chart",
+                    "x": 0,
+                    "y": 8,
+                    "w": 6,
+                    "h": 6,
+                    "query": {
+                      "metrics": ["total_amount"],
+                      "dimensions": ["party.region"],
+                      "orderBy": [
+                        {
+                          "ref": "total_amount",
+                          "dir": "desc"
+                        }
+                      ]
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Spending by counterparty region\""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "table",
+                    "x": 6,
+                    "y": 8,
+                    "w": 6,
+                    "h": 6,
+                    "query": {
+                      "metrics": ["total_amount", "largest_amount"],
+                      "dimensions": ["transaction.category"],
+                      "orderBy": [
+                        {
+                          "ref": "total_amount",
+                          "dir": "desc"
+                        }
+                      ],
+                      "limit": 5
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Top five categories\""
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "inputTokens": 5600,
+      "outputTokens": 1300
+    }
+  },
+  {
+    "purpose": "generate_config",
+    "match": "instruction",
+    "key": "95429cc21d437edf155f25a2dc7232cad99fde964095c887240786a4006fc525",
+    "note": "Spec 06 gate step 3, refusal: kind auto, instruction \"a page only the finance team can see, with a new permission for them and the demo insights module switched on\". The output asks for a permission and a module and is stored as invalid (R6.12). Matched on the instruction only.",
+    "responses": [
+      {
+        "output": {
+          "explanation": "Creates a finance permission, switches on the insights module and adds a page only finance can open.",
+          "objects": [
+            {
+              "kind": "permission",
+              "permission": {
+                "key": "finance.view",
+                "description": "See finance pages",
+                "roles": ["Viewer"]
+              }
+            },
+            {
+              "kind": "module",
+              "module": {
+                "key": "demo_insights",
+                "enabled": true
+              }
+            },
+            {
+              "kind": "page",
+              "page": {
+                "key": "finance_only",
+                "title": "Finance",
+                "permission": "finance.view",
+                "widgets": [
+                  {
+                    "type": "kpi_card",
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 3,
+                    "query": {
+                      "metrics": ["total_amount"]
+                    },
+                    "options": [
+                      {
+                        "key": "title",
+                        "valueJson": "\"Total amount\""
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "inputTokens": 5500,
+      "outputTokens": 500
+    }
+  }
+]

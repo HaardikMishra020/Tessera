@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { providerFromEnv } from '../src/factory';
 import { DEFAULT_FIXTURES_DIR, loadFixtures } from '../src/providers/fake';
-import { fakeGateway } from '../src/testing';
+import { fakeFixture, fakeGateway } from '../src/testing';
 
 const ctx = createTenantContext({
   tenantId: '00000000-0000-4000-8000-00000000000d',
@@ -39,5 +39,33 @@ describe('recorded fixtures in packages/ai/fixtures', () => {
       attempt: 0,
     });
     expect(response.kind).toBe('output');
+  });
+});
+
+describe('fixtures matched on the instruction only', () => {
+  it('answer any context, and a full-input fixture wins over them', async () => {
+    const loose = fakeFixture(
+      { purpose: 'generate_config', instruction: 'Propose a thing.' },
+      [{ output: { pairs: [{ column: 'any', field: 'context' }] } }],
+      undefined,
+      { match: 'instruction' },
+    );
+    const exact = fakeFixture(
+      { purpose: 'generate_config', instruction: 'Propose a thing.', context: 'exact' },
+      [{ output: { pairs: [{ column: 'exact', field: 'context' }] } }],
+    );
+    const { gateway } = fakeGateway([loose, exact]);
+    const run = (context: string) =>
+      gateway.run(ctx, {
+        ...request,
+        purpose: 'generate_config',
+        instruction: 'Propose a thing.',
+        context,
+      });
+    expect((await run('whatever the tenant has today')).output.pairs[0]?.column).toBe('any');
+    expect((await run('exact')).output.pairs[0]?.column).toBe('exact');
+    await expect(
+      gateway.run(ctx, { ...request, purpose: 'generate_config', instruction: 'Something else.' }),
+    ).rejects.toThrow(/No recorded AI fixture/);
   });
 });
