@@ -42,6 +42,8 @@ export const fieldSchema = z
     unit: z.string().min(1).max(32).optional(),
     /** Category vocabulary. */
     options: categoryOptionsSchema.optional(),
+    /** Never sent to an AI model: samples are redacted with `redactSensitive` (Spec 03, R3.7). */
+    sensitive: z.boolean().optional(),
   })
   .superRefine((f, ctx) => {
     if (f.type === 'reference' && !f.referenceTo) {

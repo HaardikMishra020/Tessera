@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
+import { AiModule } from './ai/ai.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
 @Module({
   imports: [
     DatabaseModule,
+    AiModule,
     QueueModule,
     StorageModule,
     QueryCacheModule,

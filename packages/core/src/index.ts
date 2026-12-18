@@ -12,3 +12,4 @@ export * from './password';
 export * from './module-manifest';
 export * from './module-loader';
 export * from './secrets';
+export * from './ai';

@@ -54,6 +54,12 @@ export {
   type ConfigObjectVersionRow,
   type ConfigVersionState,
 } from './repositories/config-objects';
+export {
+  AiUsageRepository,
+  PgAiUsageStore,
+  monthStartUtc,
+  type AiUsageRow,
+} from './repositories/ai-usage';
 export { executeCompiled } from './execute';
 export * as schema from './schema';
 export {

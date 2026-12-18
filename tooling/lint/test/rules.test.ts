@@ -43,6 +43,30 @@ describe('ESLint: no-domain-nouns on fixtures', () => {
   });
 });
 
+describe('ESLint: provider SDK imports outside packages/ai', () => {
+  it('reports each provider SDK import in a core package fixture', async () => {
+    const eslint = new ESLint({
+      cwd: root,
+      overrideConfigFile: path.join(root, 'eslint.config.js'),
+    });
+    const [result] = await eslint.lintFiles([
+      'tooling/lint/fixtures/packages/core/imports-provider-sdk.ts',
+    ]);
+    const restricted = (result?.messages ?? []).filter((m) => m.ruleId === 'no-restricted-imports');
+    expect(restricted.map((m) => m.line)).toEqual([2, 3]);
+    expect(restricted[0]?.message).toMatch(/Only @tessera\/ai may import a model provider SDK/);
+  });
+
+  it('allows the imports inside packages/ai', async () => {
+    const eslint = new ESLint({
+      cwd: root,
+      overrideConfigFile: path.join(root, 'eslint.config.js'),
+    });
+    const [result] = await eslint.lintFiles(['packages/ai/src/providers/anthropic.ts']);
+    expect(result?.messages.filter((m) => m.ruleId === 'no-restricted-imports')).toHaveLength(0);
+  });
+});
+
 describe('dependency-cruiser boundary rules on fixtures', () => {
   it('fires each boundary rule at least once', () => {
     // Invoke the CLI through node to avoid shell wrappers on Windows.

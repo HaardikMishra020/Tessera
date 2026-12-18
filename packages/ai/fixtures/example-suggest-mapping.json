@@ -1,0 +1,16 @@
+{
+  "purpose": "suggest_mapping",
+  "key": "3ce3e07a1cdfb05de1a1aed13b57c8efa4230a1166e3a6021e204b5cf922c851",
+  "note": "Example recorded fixture, loaded by test/fixtures.test.ts. Instruction: 'Example fixture: map each column name to a field key.' Context: 'Columns: Label, Amount'.",
+  "responses": [
+    {
+      "output": {
+        "pairs": [
+          { "column": "Label", "field": "label" },
+          { "column": "Amount", "field": "amount" }
+        ]
+      }
+    }
+  ],
+  "usage": { "inputTokens": 120, "outputTokens": 40 }
+}

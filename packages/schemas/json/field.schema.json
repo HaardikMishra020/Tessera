@@ -75,6 +75,9 @@
           }
         }
       }
+    },
+    "sensitive": {
+      "type": "boolean"
     }
   },
   "required": [

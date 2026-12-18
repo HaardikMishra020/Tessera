@@ -99,6 +99,9 @@
                 }
               }
             }
+          },
+          "sensitive": {
+            "type": "boolean"
           }
         },
         "required": [
