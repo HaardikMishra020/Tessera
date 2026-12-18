@@ -18,6 +18,7 @@ One name per concept. Use these names in code, configuration, documents and UI. 
 | Parser                 | A mapping, AI extraction definition or code parser that turns raw records into candidate records | Transformer, mapper, extractor                        |
 | Candidate record       | A parser's output before validation and deduplication                                            | Draft record                                          |
 | Typed record           | A validated, normalised record stored against an entity type                                     | Entity, row, document                                 |
+| Review item            | A candidate record an AI parser held back, waiting for a reviewer to approve, correct or reject  | Exception, flagged record, task                       |
 | Entity type            | A tenant-defined kind of record with typed fields, a natural key and a time field                | Table, schema, object type, model                     |
 | Field                  | A named, typed attribute of an entity type                                                       | Column, property, attribute                           |
 | Semantic field type    | A platform-defined field type with its own validation, normalisation and supported aggregations  | Data type                                             |

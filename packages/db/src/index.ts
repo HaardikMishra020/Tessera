@@ -70,6 +70,15 @@ export {
   type AiUsageRow,
 } from './repositories/ai-usage';
 export {
+  ReviewItemRepository,
+  type PendingReviewCount,
+  type ReviewItemFilter,
+  type ReviewItemListRow,
+  type ReviewItemQueueInput,
+  type ReviewItemRow,
+  type ReviewStatus,
+} from './repositories/review-items';
+export {
   readCurrencySettings,
   TenantSettingsRepository,
   type CurrencySettings,

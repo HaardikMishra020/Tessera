@@ -8,3 +8,4 @@ export * from './semantic';
 export * from './config-objects';
 export * from './modules';
 export * from './ai';
+export * from './review';
