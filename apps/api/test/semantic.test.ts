@@ -123,15 +123,12 @@ describe('semantic definitions (R1.25)', () => {
     ).toBe(200);
     expect(
       (
-        await h
-          .as(HOST_A, adminA)
-          .put('/semantic/definitions/metrics/activity_count')
-          .send({
-            key: 'activity_count',
-            name: 'Activities',
-            entityType: 'activity',
-            aggregation: 'count',
-          })
+        await h.as(HOST_A, adminA).put('/semantic/definitions/metrics/activity_count').send({
+          key: 'activity_count',
+          name: 'Activities',
+          entityType: 'activity',
+          aggregation: 'count',
+        })
       ).status,
     ).toBe(200);
     expect(
@@ -148,16 +145,13 @@ describe('semantic definitions (R1.25)', () => {
       ).status,
     ).toBe(200);
 
-    const badField = await h
-      .as(HOST_A, adminA)
-      .put('/semantic/definitions/metrics/nope')
-      .send({
-        key: 'nope',
-        name: 'Nope',
-        entityType: 'activity',
-        aggregation: 'sum',
-        field: 'missing',
-      });
+    const badField = await h.as(HOST_A, adminA).put('/semantic/definitions/metrics/nope').send({
+      key: 'nope',
+      name: 'Nope',
+      entityType: 'activity',
+      aggregation: 'sum',
+      field: 'missing',
+    });
     expect(badField.status).toBe(400);
     expect(badField.body.details.issues[0].path).toBe('unknown_field');
     const badFormula = await h

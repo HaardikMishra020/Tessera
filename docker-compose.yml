@@ -17,15 +17,22 @@ services:
   redis:
     image: redis:7
     ports: ['${REDIS_PORT:-6379}:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 2s
+      retries: 15
   minio:
-    image: minio/minio
-    command: server /data --console-address ':9001'
+    # MinIO's own images (docker.io/minio, quay.io/minio) stopped being pullable anonymously in
+    # 2025; the Bitnami legacy build is the same server with the same S3 API. Any S3-compatible
+    # store works: only S3_* in .env has to change.
+    image: bitnamilegacy/minio:latest
     environment:
       MINIO_ROOT_USER: tessera
       MINIO_ROOT_PASSWORD: tessera-local-secret
     ports: ['${MINIO_PORT:-9000}:9000', '${MINIO_CONSOLE_PORT:-9001}:9001']
     volumes:
-      - minio-data:/data
+      - minio-data:/bitnami/minio/data
 volumes:
   postgres-data:
   minio-data:

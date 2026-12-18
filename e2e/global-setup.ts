@@ -13,7 +13,7 @@ export default function globalSetup(): void {
   const run = (cmd: string): void => {
     execSync(cmd, { cwd: root, stdio: 'inherit' });
   };
-  run('docker compose up -d --wait postgres');
+  run('docker compose up -d --wait postgres redis minio');
   run('pnpm db:migrate');
   run('pnpm db:seed');
 }
