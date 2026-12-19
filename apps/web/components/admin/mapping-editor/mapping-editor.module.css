@@ -5,7 +5,15 @@
 
 .editor {
   display: grid;
+  /* One column no wider than the page: the wide field table scrolls inside .tableWrap. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--tessera-space-4);
+}
+
+/* A fieldset's default minimum width is its content's, which would push the editor past the page. */
+.editor fieldset {
+  min-width: 0;
 }
 
 .toolbar {

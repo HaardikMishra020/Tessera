@@ -31,7 +31,8 @@
     "demo": "tsx scripts/demo.ts",
     "demo:seed": "tsx --env-file-if-exists=.env scripts/demo-seed.ts",
     "demo:pdfs": "tsx scripts/make-demo-pdfs.ts",
-    "ai:fixtures": "tsx scripts/ai-fixtures.ts"
+    "ai:fixtures": "tsx scripts/ai-fixtures.ts",
+    "screenshots": "tsx scripts/readme-screenshots.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

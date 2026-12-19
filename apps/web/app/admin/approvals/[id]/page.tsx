@@ -89,7 +89,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
           ) : undefined
         }
       />
-      <dl>
+      <dl className={admin.facts}>
         <div>
           <dt>Instruction</dt>
           <dd data-testid="proposal-instruction">{proposal.instruction || '(none)'}</dd>

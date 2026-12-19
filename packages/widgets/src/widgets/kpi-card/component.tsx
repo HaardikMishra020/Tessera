@@ -41,21 +41,34 @@ export function KpiCard({ options, data, loading, error, query }: WidgetProps<Kp
   const values = data && column ? kpiValues(data, column, { grain: query?.time?.grain }) : [];
   const missing = data && !column ? `metric "${options.metric ?? ''}" is not in the result` : null;
   const several = values.length > 1;
+  // The longest figure decides the size: it fills the card's width at most (about 0.62 em per
+  // character in tabular figures), up to the full size, so a long total never runs out of its card.
+  const longest = Math.max(1, ...values.map((v) => v.text.length));
+  const fit = `calc(100cqi / ${(longest * 0.62).toFixed(2)})`;
 
   return (
     <WidgetFrame title={options.title} loading={loading} error={error ?? missing} data={data}>
       <div
         className="tessera-kpi"
-        style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+        // A size container, so the figure scales down in a narrow card instead of being cut off.
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          containerType: 'inline-size',
+        }}
       >
         <div
           className="tessera-kpi__value"
           style={{
             display: 'flex',
             flexDirection: 'column',
-            fontSize: several ? 24 : 'var(--tessera-text-2xl, 34px)',
+            fontSize: several
+              ? `clamp(14px, ${fit}, 24px)`
+              : `clamp(14px, ${fit}, var(--tessera-text-2xl, 34px))`,
             fontWeight: 600,
-            lineHeight: several ? '30px' : '42px',
+            lineHeight: 1.25,
             fontVariantNumeric: 'tabular-nums',
           }}
         >

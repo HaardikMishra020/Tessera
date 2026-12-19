@@ -306,6 +306,37 @@
   accent-color: var(--tessera-accent);
 }
 
+/* A label wrapping a checkbox or radio sits on one line with it, beating `.form label`. */
+.form label:has(> input[type='checkbox']),
+.form label:has(> input[type='radio']) {
+  display: flex;
+  align-items: center;
+  gap: var(--tessera-space-2);
+  color: var(--tessera-text);
+}
+
+/* A definition list of facts (label, value) as two aligned columns. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--tessera-space-2) var(--tessera-space-6);
+  margin: 0 0 var(--tessera-space-6);
+  font-size: var(--tessera-text-base);
+}
+
+.facts > div {
+  display: contents;
+}
+
+.facts dt {
+  color: var(--tessera-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--tessera-text);
+}
+
 /* Tabs */
 
 .tabs {
