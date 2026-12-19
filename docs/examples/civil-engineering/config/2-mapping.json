@@ -1,0 +1,66 @@
+{
+  "kind": "mapping",
+  "entityType": "cube_test",
+  "skipRows": 0,
+  "locale": { "decimal": ".", "dateFormat": "yyyy-MM-dd", "timezone": "Europe/London" },
+  "columns": [
+    { "source": "Cube Ref", "target": "cube_ref", "transforms": [{ "op": "trim" }] },
+    { "source": "Project", "target": "project", "transforms": [{ "op": "trim" }] },
+    { "source": "Structural Element", "target": "element", "transforms": [{ "op": "trim" }] },
+    { "source": "Pour Location", "target": "pour_location", "transforms": [] },
+    {
+      "source": "Concrete Grade",
+      "target": "grade",
+      "transforms": [
+        { "op": "trim" },
+        { "op": "upper" },
+        {
+          "op": "map_value",
+          "map": {
+            "C25-30": "C25/30",
+            "C30-37": "C30/37",
+            "C32-40": "C32/40",
+            "C35-45": "C35/45",
+            "C40-50": "C40/50"
+          }
+        }
+      ]
+    },
+    {
+      "source": "Cast Date",
+      "target": "cast_date",
+      "transforms": [
+        { "op": "split", "separator": "T", "index": 0 },
+        { "op": "parse_date", "format": "yyyy-MM-dd" }
+      ]
+    },
+    {
+      "source": "Test Date",
+      "target": "test_date",
+      "transforms": [{ "op": "parse_date", "format": "dd/MM/yyyy" }]
+    },
+    { "source": "Age (days)", "target": "age_days", "transforms": [{ "op": "parse_number" }] },
+    { "source": "Slump (mm)", "target": "slump", "transforms": [{ "op": "parse_number" }] },
+    {
+      "source": "Specified Strength (MPa)",
+      "target": "specified_strength",
+      "transforms": [{ "op": "parse_number" }]
+    },
+    {
+      "source": "Measured Strength (MPa)",
+      "target": "measured_strength",
+      "transforms": [{ "op": "parse_number" }]
+    },
+    {
+      "source": "Result",
+      "target": "result",
+      "transforms": [
+        { "op": "trim" },
+        { "op": "map_value", "map": { "pass": "Pass", "fail": "Fail" } }
+      ]
+    },
+    { "source": "Supplier", "target": "supplier", "transforms": [{ "op": "trim" }] },
+    { "source": "Lab Technician", "target": "technician", "transforms": [] },
+    { "source": "Remarks", "target": "remarks", "transforms": [] }
+  ]
+}

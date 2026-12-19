@@ -1,0 +1,9 @@
+{
+  "kind": "menu",
+  "key": "main",
+  "items": [
+    { "label": "Overview", "pageKey": "overview" },
+    { "label": "By region", "pageKey": "by_region" },
+    { "label": "Concrete quality", "pageKey": "concrete_quality" }
+  ]
+}

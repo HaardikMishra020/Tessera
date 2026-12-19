@@ -1,0 +1,34 @@
+[
+  { "key": "cube_test.project", "name": "Project", "entityType": "cube_test", "field": "project" },
+  {
+    "key": "cube_test.element",
+    "name": "Structural element",
+    "entityType": "cube_test",
+    "field": "element"
+  },
+  {
+    "key": "cube_test.grade",
+    "name": "Concrete grade",
+    "entityType": "cube_test",
+    "field": "grade"
+  },
+  {
+    "key": "cube_test.supplier",
+    "name": "Supplier",
+    "entityType": "cube_test",
+    "field": "supplier"
+  },
+  { "key": "cube_test.result", "name": "Result", "entityType": "cube_test", "field": "result" },
+  {
+    "key": "cube_test.age_days",
+    "name": "Age (days)",
+    "entityType": "cube_test",
+    "field": "age_days"
+  },
+  {
+    "key": "cube_test.test_date",
+    "name": "Test date",
+    "entityType": "cube_test",
+    "field": "test_date"
+  }
+]

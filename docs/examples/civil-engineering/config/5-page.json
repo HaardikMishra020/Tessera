@@ -1,0 +1,200 @@
+{
+  "kind": "page",
+  "key": "concrete_quality",
+  "title": "Concrete quality",
+  "permission": "pages.view",
+  "filters": [
+    {
+      "dimension": "cube_test.project",
+      "type": "in",
+      "label": "Project"
+    },
+    {
+      "dimension": "cube_test.supplier",
+      "type": "in",
+      "label": "Supplier"
+    },
+    {
+      "dimension": "cube_test.test_date",
+      "type": "date_range",
+      "label": "Test date"
+    }
+  ],
+  "layout": {
+    "columns": 12
+  },
+  "widgets": [
+    {
+      "type": "kpi_card",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "query": {
+        "metrics": ["cube_count"],
+        "dimensions": []
+      },
+      "options": {
+        "title": "Cubes tested",
+        "caption": "Selected filters"
+      }
+    },
+    {
+      "type": "kpi_card",
+      "x": 3,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "query": {
+        "metrics": ["pass_rate"],
+        "dimensions": []
+      },
+      "options": {
+        "title": "Pass rate",
+        "caption": "7-day and 28-day cubes"
+      }
+    },
+    {
+      "type": "kpi_card",
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "query": {
+        "metrics": ["failed_cubes"],
+        "dimensions": []
+      },
+      "options": {
+        "title": "Failed cubes",
+        "caption": "Flagged to the structural engineer"
+      }
+    },
+    {
+      "type": "kpi_card",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "query": {
+        "metrics": ["avg_28day_strength"],
+        "dimensions": []
+      },
+      "options": {
+        "title": "Average 28-day strength",
+        "caption": "28-day cubes only"
+      }
+    },
+    {
+      "type": "line_chart",
+      "x": 0,
+      "y": 3,
+      "w": 8,
+      "h": 6,
+      "query": {
+        "metrics": ["avg_28day_strength", "avg_28day_specified"],
+        "dimensions": [],
+        "time": {
+          "field": "cube_test.test_date",
+          "grain": "month",
+          "from": "2026-01-01",
+          "to": "2027-01-01"
+        }
+      },
+      "options": {
+        "title": "28-day strength against specified, by month"
+      }
+    },
+    {
+      "type": "bar_chart",
+      "x": 8,
+      "y": 3,
+      "w": 4,
+      "h": 6,
+      "query": {
+        "metrics": ["strength_vs_specified"],
+        "dimensions": ["cube_test.supplier"],
+        "orderBy": [
+          {
+            "ref": "strength_vs_specified",
+            "dir": "asc"
+          }
+        ]
+      },
+      "options": {
+        "title": "Strength vs specified, by supplier",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "bar_chart",
+      "x": 0,
+      "y": 9,
+      "w": 6,
+      "h": 6,
+      "query": {
+        "metrics": ["failed_cubes"],
+        "dimensions": ["cube_test.element"],
+        "orderBy": [
+          {
+            "ref": "failed_cubes",
+            "dir": "desc"
+          }
+        ],
+        "limit": 10
+      },
+      "options": {
+        "title": "Failed cubes by structural element",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "type": "table",
+      "x": 6,
+      "y": 9,
+      "w": 6,
+      "h": 6,
+      "query": {
+        "metrics": ["cube_count", "failed_cubes", "pass_rate", "avg_28day_strength"],
+        "dimensions": ["cube_test.grade"],
+        "orderBy": [
+          {
+            "ref": "cube_test.grade",
+            "dir": "asc"
+          }
+        ]
+      },
+      "options": {
+        "title": "By concrete grade",
+        "pageSize": 10
+      }
+    },
+    {
+      "type": "table",
+      "x": 0,
+      "y": 15,
+      "w": 12,
+      "h": 8,
+      "query": {
+        "metrics": [
+          "cube_count",
+          "failed_cubes",
+          "pass_rate",
+          "avg_28day_strength",
+          "strength_vs_specified"
+        ],
+        "dimensions": ["cube_test.project", "cube_test.supplier"],
+        "orderBy": [
+          {
+            "ref": "failed_cubes",
+            "dir": "desc"
+          }
+        ],
+        "limit": 100
+      },
+      "options": {
+        "title": "By project and supplier",
+        "pageSize": 25
+      }
+    }
+  ]
+}

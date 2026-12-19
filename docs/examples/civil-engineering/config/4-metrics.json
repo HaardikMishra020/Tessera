@@ -1,0 +1,52 @@
+[
+  {
+    "key": "cube_count",
+    "name": "Cubes tested",
+    "entityType": "cube_test",
+    "aggregation": "count"
+  },
+  {
+    "key": "passed_cubes",
+    "name": "Cubes passed",
+    "entityType": "cube_test",
+    "aggregation": "count",
+    "filters": [{ "ref": "cube_test.result", "op": "eq", "value": "Pass" }]
+  },
+  {
+    "key": "failed_cubes",
+    "name": "Cubes failed",
+    "entityType": "cube_test",
+    "aggregation": "count",
+    "filters": [{ "ref": "cube_test.result", "op": "eq", "value": "Fail" }]
+  },
+  {
+    "key": "pass_rate",
+    "name": "Pass rate",
+    "formula": "passed_cubes / cube_count",
+    "format": { "kind": "percent", "decimals": 1 }
+  },
+  {
+    "key": "avg_28day_strength",
+    "name": "Average 28-day strength (MPa)",
+    "entityType": "cube_test",
+    "aggregation": "avg",
+    "field": "measured_strength",
+    "filters": [{ "ref": "cube_test.age_days", "op": "eq", "value": 28 }],
+    "format": { "kind": "number", "decimals": 1 }
+  },
+  {
+    "key": "avg_28day_specified",
+    "name": "Average specified strength (MPa)",
+    "entityType": "cube_test",
+    "aggregation": "avg",
+    "field": "specified_strength",
+    "filters": [{ "ref": "cube_test.age_days", "op": "eq", "value": 28 }],
+    "format": { "kind": "number", "decimals": 1 }
+  },
+  {
+    "key": "strength_vs_specified",
+    "name": "28-day strength vs specified",
+    "formula": "avg_28day_strength / avg_28day_specified",
+    "format": { "kind": "percent", "decimals": 0 }
+  }
+]
