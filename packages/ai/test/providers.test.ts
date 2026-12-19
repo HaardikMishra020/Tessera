@@ -22,7 +22,7 @@ import { Gateway } from '../src/gateway';
 import { priceTableFromEnv } from '../src/prices';
 import { AnthropicProvider, ANTHROPIC_FALLBACK_BETA } from '../src/providers/anthropic';
 import { FakeProvider } from '../src/providers/fake';
-import { GroqProvider } from '../src/providers/groq';
+import { DEFAULT_GROQ_MAX_COMPLETION_TOKENS, GroqProvider } from '../src/providers/groq';
 import type { ProviderRequest } from '../src/providers/types';
 import { buildPdf } from './pdf';
 
@@ -297,14 +297,199 @@ describe('Groq provider request shape (mocked SDK client)', () => {
     await expect(
       new GroqProvider(undefined, groqMock(completion('{"a":', 'length')).client).complete(req),
     ).rejects.toThrow(/length/);
-    const error = await new GroqProvider(
-      undefined,
-      groqMock(Groq.APIError.generate(429, {}, 'slow down', new Headers())).client,
-    )
+    const waits: number[] = [];
+    const limited = groqMock(
+      Groq.APIError.generate(429, {}, 'slow down', new Headers({ 'retry-after': '7' })),
+    );
+    const error = await new GroqProvider(undefined, limited.client, {
+      sleep: async (ms) => {
+        waits.push(ms);
+      },
+    })
       .complete(req)
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AiProviderError);
     expect((error as AiProviderError).retryable).toBe(true);
+    // Three waits of Groq's retry-after (plus a small margin), then the fourth 429 is reported.
+    expect(limited.calls).toHaveLength(4);
+    expect(waits).toEqual([7250, 7250, 7250]);
+    expect((error as Error).message).toMatch(/resets in 7s/);
+  });
+
+  it('waits before a call when a limit Groq reported on the last response is used up', async () => {
+    const req: ProviderRequest = {
+      purpose: 'extract_records',
+      system: 's',
+      instruction: 'x'.repeat(4000),
+      jsonSchema: {},
+      schemaName: 'out',
+      effort: 'medium',
+      attempt: 0,
+    };
+    let clock = 1_000_000;
+    // The first response leaves 200 tokens of an 8,000-a-minute limit, refilling in 42s, and plenty
+    // of the daily request limit; the second call needs about 1,000 tokens, so it waits 42s first.
+    const headers = [
+      new Headers({
+        'x-ratelimit-limit-tokens': '8000',
+        'x-ratelimit-remaining-tokens': '200',
+        'x-ratelimit-reset-tokens': '42s',
+        'x-ratelimit-limit-requests': '1000',
+        'x-ratelimit-remaining-requests': '998',
+        'x-ratelimit-reset-requests': '2m52.8s',
+      }),
+      new Headers({ 'x-ratelimit-remaining-tokens': '7000', 'x-ratelimit-reset-tokens': '5s' }),
+    ];
+    const calls: unknown[] = [];
+    const client = {
+      chat: {
+        completions: {
+          create(params: ChatCompletionCreateParamsNonStreaming) {
+            calls.push(params);
+            const h = headers[calls.length - 1] ?? new Headers();
+            const data = completion('{}');
+            return Object.assign(Promise.resolve(data), {
+              withResponse: () => Promise.resolve({ data, response: { headers: h } }),
+            });
+          },
+        },
+      },
+    };
+    const waits: number[] = [];
+    const provider = new GroqProvider(undefined, client, {
+      now: () => clock,
+      sleep: async (ms) => {
+        waits.push(ms);
+        clock += ms;
+      },
+    });
+    await provider.complete(req);
+    expect(waits).toEqual([]);
+    await provider.complete(req);
+    expect(waits).toEqual([42_250]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('stops at once when the used-up limit resets later than the longest wait (a daily limit)', async () => {
+    const req: ProviderRequest = {
+      purpose: 'extract_records',
+      system: 's',
+      instruction: 'x',
+      jsonSchema: {},
+      schemaName: 'out',
+      effort: 'medium',
+      attempt: 0,
+    };
+    // No retry-after: the reset of the exhausted limit says how long, 3h12m away.
+    const refusal = Groq.APIError.generate(
+      429,
+      { error: { code: 'rate_limit_exceeded' } },
+      'Rate limit reached on requests per day (RPD)',
+      new Headers({
+        'x-ratelimit-remaining-requests': '0',
+        'x-ratelimit-reset-requests': '3h12m',
+        'x-ratelimit-remaining-tokens': '7900',
+        'x-ratelimit-reset-tokens': '1s',
+      }),
+    );
+    const mock = groqMock(refusal);
+    const waits: number[] = [];
+    const error = await new GroqProvider(undefined, mock.client, {
+      sleep: async (ms) => {
+        waits.push(ms);
+      },
+    })
+      .complete(req)
+      .catch((e: unknown) => e);
+    expect(waits).toEqual([]);
+    expect(mock.calls).toHaveLength(1);
+    expect(error).toBeInstanceOf(AiProviderError);
+    expect((error as AiProviderError).retryable).toBe(true);
+    expect((error as Error).message).toMatch(/requests limit is used up; it resets in 3h 12m/);
+    expect((error as Error).message).toMatch(/GROQ_MAX_RATE_LIMIT_WAIT_SECONDS \(90s\)/);
+  });
+
+  it('waits and retries a 413 that Groq marks rate_limit_exceeded', async () => {
+    const req: ProviderRequest = {
+      purpose: 'extract_records',
+      system: 's',
+      instruction: 'x',
+      jsonSchema: {},
+      schemaName: 'out',
+      effort: 'medium',
+      attempt: 0,
+    };
+    const tooLarge = Groq.APIError.generate(
+      413,
+      { error: { code: 'rate_limit_exceeded' } },
+      'rate_limit_exceeded: Request too large on tokens per minute (TPM)',
+      new Headers({ 'retry-after': '2' }),
+    );
+    let n = 0;
+    const calls: unknown[] = [];
+    const client = {
+      chat: {
+        completions: {
+          create(params: ChatCompletionCreateParamsNonStreaming) {
+            calls.push(params);
+            n += 1;
+            return n === 1 ? Promise.reject(tooLarge) : Promise.resolve(completion('{}'));
+          },
+        },
+      },
+    };
+    const waits: number[] = [];
+    const out = await new GroqProvider(undefined, client, {
+      sleep: async (ms) => {
+        waits.push(ms);
+      },
+    }).complete(req);
+    expect(out.kind).toBe('output');
+    expect(calls).toHaveLength(2);
+    expect(waits).toEqual([2250]);
+  });
+
+  it('sends an output cap, and explains a cut-off, an oversized request and invalid JSON', async () => {
+    const req: ProviderRequest = {
+      purpose: 'extract_records',
+      system: 's',
+      instruction: 'x',
+      jsonSchema: {},
+      schemaName: 'out',
+      effort: 'medium',
+      attempt: 0,
+    };
+    const ok = groqMock(completion('{}'));
+    await new GroqProvider(undefined, ok.client).complete(req);
+    expect(ok.calls[0]?.max_completion_tokens).toBe(DEFAULT_GROQ_MAX_COMPLETION_TOKENS);
+    const capped = groqMock(completion('{}'));
+    await new GroqProvider(undefined, capped.client, { maxCompletionTokens: 20000 }).complete(req);
+    expect(capped.calls[0]?.max_completion_tokens).toBe(20000);
+    await expect(
+      new GroqProvider(undefined, groqMock(completion('{"a":', 'length')).client).complete(req),
+    ).rejects.toThrow(/GROQ_MAX_COMPLETION_TOKENS/);
+    await expect(
+      new GroqProvider(
+        undefined,
+        groqMock(Groq.APIError.generate(413, {}, 'Request too large', new Headers())).client,
+      ).complete(req),
+    ).rejects.toThrow(/larger than a Groq account limit allows/);
+    await expect(
+      new GroqProvider(
+        undefined,
+        groqMock(
+          Groq.APIError.generate(
+            400,
+            { error: { code: 'json_validate_failed' } },
+            'json_validate_failed',
+            new Headers(),
+          ),
+        ).client,
+      ).complete(req),
+    ).rejects.toThrow(/not valid JSON/);
+    expect(() => new GroqProvider(undefined, undefined, { maxCompletionTokens: 10 })).toThrow(
+      InvariantError,
+    );
   });
 });
 
@@ -315,6 +500,25 @@ describe('providerFromEnv', () => {
       'claude-sonnet-5-5',
     );
     expect(providerFromEnv({ AI_PROVIDER: 'groq' }).model).toBe('openai/gpt-oss-120b');
+    expect(
+      (
+        providerFromEnv({
+          AI_PROVIDER: 'groq',
+          GROQ_MAX_COMPLETION_TOKENS: '16000',
+        }) as GroqProvider
+      ).maxCompletionTokens,
+    ).toBe(16000);
+    expect(
+      (
+        providerFromEnv({
+          AI_PROVIDER: 'groq',
+          GROQ_MAX_RATE_LIMIT_WAIT_SECONDS: '600',
+        }) as GroqProvider
+      ).maxRateLimitWaitMs,
+    ).toBe(600_000);
+    expect(() =>
+      providerFromEnv({ AI_PROVIDER: 'groq', GROQ_MAX_COMPLETION_TOKENS: 'lots' }),
+    ).toThrow(/GROQ_MAX_COMPLETION_TOKENS/);
     expect(providerFromEnv({ AI_PROVIDER: 'fake' })).toBeInstanceOf(FakeProvider);
     expect(() => providerFromEnv({ AI_PROVIDER: 'other' })).toThrow(/AI_PROVIDER must be one of/);
   });
