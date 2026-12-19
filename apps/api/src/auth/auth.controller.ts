@@ -3,7 +3,7 @@ import { ForbiddenError, UnauthenticatedError, ValidationError } from '@tessera/
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { clearSessionCookie, setSessionCookie } from '../common/cookies';
-import { PlatformOnly, Public } from '../common/decorators';
+import { AnySession, PlatformOnly, Public } from '../common/decorators';
 import { stateOf } from '../common/request-state';
 import { AuthService } from './auth.service';
 
@@ -44,6 +44,11 @@ export class AuthController {
     return { ok: true };
   }
 
+  /**
+   * Ends whatever session the cookie names and always clears the cookie: a tenant session, a platform
+   * session with or without an acting tenant, or one that has already expired.
+   */
+  @AnySession()
   @Post('sign-out')
   async signOut(
     @Req() req: Request,

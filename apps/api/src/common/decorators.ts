@@ -12,6 +12,14 @@ export const PLATFORM_ONLY = 'tessera:platform-only';
 export const PlatformOnly = (): MethodDecorator & ClassDecorator =>
   SetMetadata(PLATFORM_ONLY, true);
 
+export const ANY_SESSION = 'tessera:any-session';
+/**
+ * Route serves whatever session the cookie names, or none: a tenant session, a platform session with
+ * or without an acting tenant, or an expired or missing one. Only for routes that must work in every
+ * one of those states, such as sign-out; the handler checks `state.user` and `state.platformAdmin`.
+ */
+export const AnySession = (): MethodDecorator & ClassDecorator => SetMetadata(ANY_SESSION, true);
+
 /** The authenticated TenantContext. Only valid on non-public routes. */
 export const Ctx = createParamDecorator(
   (_data: unknown, context: ExecutionContext): TenantContext => {

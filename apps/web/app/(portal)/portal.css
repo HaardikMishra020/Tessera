@@ -75,6 +75,11 @@
   background: var(--tessera-surface-raised);
 }
 
+.tessera-portal__sign-out-error {
+  color: var(--tessera-danger);
+  font-size: 13px;
+}
+
 .tessera-portal__main {
   flex: 1;
   width: 100%;

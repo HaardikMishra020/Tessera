@@ -206,4 +206,113 @@ describe('platform administrators (R1.14)', () => {
       .set('Cookie', cookieOf(signIn));
     expect(res.status).toBe(401);
   });
+
+  it('signs out without choosing a tenant, and the session stops working', async () => {
+    const signIn = await request(server)
+      .post('/api/v1/auth/platform/sign-in')
+      .set('Host', ADMIN_HOST)
+      .send({ email: 'admin@tessera.local', password: 'admin-local-password' });
+    const cookie = cookieOf(signIn);
+    const tenantRoute = await request(server)
+      .get('/api/v1/auth/me')
+      .set('Host', ADMIN_HOST)
+      .set('Cookie', cookie);
+    expect(tenantRoute.status).toBe(403);
+    expect(tenantRoute.body.message).toMatch(/choose a tenant/i);
+
+    const signOut = await request(server)
+      .post('/api/v1/auth/sign-out')
+      .set('Host', ADMIN_HOST)
+      .set('Cookie', cookie);
+    expect(signOut.status).toBe(201);
+    expect(String(signOut.headers['set-cookie'])).toMatch(/tessera_session=;/);
+    const after = await request(server)
+      .get('/api/v1/auth/platform/me')
+      .set('Host', ADMIN_HOST)
+      .set('Cookie', cookie);
+    expect(after.status).toBe(401);
+  });
+
+  it('signs out while acting on a tenant', async () => {
+    const signIn = await request(server)
+      .post('/api/v1/auth/platform/sign-in')
+      .set('Host', ADMIN_HOST)
+      .send({ email: 'admin@tessera.local', password: 'admin-local-password' });
+    const cookie = cookieOf(signIn);
+    await request(server)
+      .post('/api/v1/auth/platform/act-as')
+      .set('Host', ADMIN_HOST)
+      .set('Cookie', cookie)
+      .send({ tenantSlug: 'tenant-a' });
+    expect(
+      (
+        await request(server)
+          .post('/api/v1/auth/sign-out')
+          .set('Host', ADMIN_HOST)
+          .set('Cookie', cookie)
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await request(server)
+          .get('/api/v1/auth/platform/me')
+          .set('Host', ADMIN_HOST)
+          .set('Cookie', cookie)
+      ).status,
+    ).toBe(401);
+  });
+});
+
+describe('sign-out in every session state', () => {
+  it('clears the cookie when the session is already revoked or missing', async () => {
+    const signIn = await request(server)
+      .post('/api/v1/auth/sign-in')
+      .set('Host', HOST_A)
+      .send({ email: 'admin@tenant-a.local', password: PASSWORD });
+    const cookie = cookieOf(signIn);
+    await request(server).post('/api/v1/auth/sign-out').set('Host', HOST_A).set('Cookie', cookie);
+    const again = await request(server)
+      .post('/api/v1/auth/sign-out')
+      .set('Host', HOST_A)
+      .set('Cookie', cookie);
+    expect(again.status).toBe(201);
+    expect(String(again.headers['set-cookie'])).toMatch(/tessera_session=;/);
+    const none = await request(server).post('/api/v1/auth/sign-out').set('Host', HOST_A);
+    expect(none.status).toBe(201);
+    const platformNone = await request(server)
+      .post('/api/v1/auth/sign-out')
+      .set('Host', ADMIN_HOST)
+      .set('Cookie', 'tessera_session=not-a-real-token');
+    expect(platformNone.status).toBe(201);
+  });
+
+  it('a tenant session cannot end a session of the other tenant', async () => {
+    const a = await request(server)
+      .post('/api/v1/auth/sign-in')
+      .set('Host', HOST_A)
+      .send({ email: 'admin@tenant-a.local', password: PASSWORD });
+    const cookieA = cookieOf(a);
+    const onB = await request(server)
+      .post('/api/v1/auth/sign-out')
+      .set('Host', HOST_B)
+      .set('Cookie', cookieA);
+    expect(onB.status).toBe(201);
+    const stillA = await request(server)
+      .get('/api/v1/auth/me')
+      .set('Host', HOST_A)
+      .set('Cookie', cookieA);
+    expect(stillA.status).toBe(200);
+  });
+
+  it('other tenant routes still refuse a platform session with no acting tenant', async () => {
+    const signIn = await request(server)
+      .post('/api/v1/auth/platform/sign-in')
+      .set('Host', ADMIN_HOST)
+      .send({ email: 'admin@tessera.local', password: 'admin-local-password' });
+    const res = await request(server)
+      .get('/api/v1/entity-types')
+      .set('Host', ADMIN_HOST)
+      .set('Cookie', cookieOf(signIn));
+    expect(res.status).toBe(403);
+  });
 });
