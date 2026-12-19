@@ -1,35 +1,53 @@
-import { jsonSchemaOf } from '@tessera/schemas';
+import { jsonSchemaOf, type SchemaName } from '@tessera/schemas';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { adminGet, adminGetOptional } from '@/lib/admin/api';
 import { authorLabel } from '@/lib/admin/assistant';
+import {
+  definitionOptions,
+  keyedOptions,
+  todayIso,
+  type PickerOption,
+} from '@/lib/admin/config-object-forms';
 import { hasPermission, portalUrl, type AdminSession } from '@/lib/admin/session';
 import type {
   ConfigKindSegment,
   ConfigObjectSummary,
   ConfigObjectView,
   ConfigVersionView,
+  DefinitionView,
 } from '@/lib/admin/types';
 import { loadUserNames } from '@/lib/admin/user-names';
 import { ActionButton } from './action-button';
 import styles from './admin.module.css';
+import { ConfigObjectEditor } from './forms/config-object-editor';
 import { JsonEditorForm } from './json-editor-form';
 import { SchemaOutline } from './schema-outline';
 
 /**
- * Server components for pages and menus (R1.30, R1.32, R1.36): list with draft and published
- * versions, a JSON form for the draft, publish, history with rollback, and a preview link to the
- * portal. Filter sets share the API but have no screen in this increment.
+ * Server components for pages, menus, filter sets and FX rate tables (R1.30, R1.32, R1.36): list
+ * with draft and published versions, an editor for the draft, publish, history with rollback, and
+ * for pages a preview link to the portal. Pages keep the JSON editor beside their visual builder;
+ * the other kinds are edited by form with a JSON tab (Spec 09, R9.1, R9.14 to R9.16).
  */
 
-const KINDS: Record<
-  ConfigKindSegment,
-  { singular: string; schema: 'page' | 'menu'; starter: unknown }
-> = {
+interface KindMeta {
+  title: string;
+  singular: string;
+  /** The registered schema whose outline is shown under the JSON editor, when there is one. */
+  schema: SchemaName | null;
+  /** The import screen's member for this kind (Spec 09, R9.26). */
+  importMember: string;
+  starter: () => unknown;
+}
+
+const KINDS: Record<ConfigKindSegment, KindMeta> = {
   pages: {
+    title: 'Pages',
     singular: 'page',
     schema: 'page',
-    starter: {
+    importMember: 'pages',
+    starter: () => ({
       kind: 'page',
       key: 'overview',
       title: 'Overview',
@@ -47,14 +65,75 @@ const KINDS: Record<
           options: { title: 'Total amount' },
         },
       ],
-    },
+    }),
   },
   menus: {
+    title: 'Menus',
     singular: 'menu',
     schema: 'menu',
-    starter: { kind: 'menu', key: 'main', items: [{ label: 'Overview', pageKey: 'overview' }] },
+    importMember: 'menus',
+    starter: () => ({ kind: 'menu', key: '', items: [{ label: '' }] }),
+  },
+  'filter-sets': {
+    title: 'Filter sets',
+    singular: 'filter set',
+    schema: null,
+    importMember: 'filterSets',
+    starter: () => ({
+      kind: 'filter_set',
+      key: '',
+      name: '',
+      filters: [{ dimension: '', type: 'in', label: '' }],
+    }),
+  },
+  'fx-rates': {
+    title: 'FX rate tables',
+    singular: 'FX rate table',
+    schema: 'fxRates',
+    importMember: 'fxRates',
+    starter: () => ({
+      kind: 'fx_rates',
+      key: '',
+      name: '',
+      baseCurrency: 'GBP',
+      rates: [{ currency: '', validFrom: todayIso(), rate: '' }],
+    }),
   },
 };
+
+/** A picker list the caller may not be allowed to read becomes an empty list, not an error page. */
+async function optionsOrEmpty(load: () => Promise<PickerOption[]>): Promise<PickerOption[]> {
+  try {
+    return await load();
+  } catch {
+    return [];
+  }
+}
+
+/** The picker data a kind's form needs, fetched here so the form fetches nothing on load. */
+async function pickerData(
+  kind: ConfigKindSegment,
+): Promise<{ pages?: PickerOption[]; dimensions?: PickerOption[] }> {
+  if (kind === 'menus')
+    return {
+      pages: await optionsOrEmpty(async () =>
+        keyedOptions(await adminGet<ConfigObjectSummary[]>('/config/pages')),
+      ),
+    };
+  if (kind === 'filter-sets')
+    return {
+      dimensions: await optionsOrEmpty(async () =>
+        definitionOptions(await adminGet<DefinitionView[]>('/semantic/definitions/dimensions')),
+      ),
+    };
+  return {};
+}
+
+function schemaOutline(meta: KindMeta) {
+  return meta.schema ? (
+    <SchemaOutline schema={jsonSchemaOf(meta.schema)} title={`${meta.singular} schema`} />
+  ) : null;
+}
 
 export async function ConfigObjectList({
   kind,
@@ -67,9 +146,17 @@ export async function ConfigObjectList({
   const objects = await adminGet<ConfigObjectSummary[]>(`/config/${kind}`);
   return (
     <>
-      <h1>{kind === 'pages' ? 'Pages' : 'Menus'}</h1>
+      <h1>{meta.title}</h1>
       <p>
         <Link href={`/admin/${kind}/new`}>Create a {meta.singular}</Link>
+        {kind !== 'pages' ? (
+          <>
+            {' · '}
+            <Link href={`/admin/import?kind=${meta.importMember}`} data-testid={`${kind}-import`}>
+              Import JSON
+            </Link>
+          </>
+        ) : null}
         {kind === 'pages' ? (
           <>
             {' · '}
@@ -131,22 +218,32 @@ export async function ConfigObjectList({
   );
 }
 
-export function ConfigObjectNew({ kind }: { kind: ConfigKindSegment }) {
+export async function ConfigObjectNew({ kind }: { kind: ConfigKindSegment }) {
   const meta = KINDS[kind];
+  const editor = {
+    method: 'PUT' as const,
+    path: `/config/${kind}/{key}?version=0`,
+    submitLabel: 'Save draft',
+    testId: 'config-editor',
+    nextHref: `/admin/${kind}/{key}`,
+  };
   return (
     <>
       <h1>Create a {meta.singular}</h1>
       <p>Saving creates the draft under the document&apos;s key; publish it from its page.</p>
-      <JsonEditorForm
-        initialValue={meta.starter}
-        method="PUT"
-        path={`/config/${kind}/{key}?version=0`}
-        submitLabel="Save draft"
-        testId="config-editor"
-        nextHref={`/admin/${kind}/{key}`}
-      >
-        <SchemaOutline schema={jsonSchemaOf(meta.schema)} title={`${meta.singular} schema`} />
-      </JsonEditorForm>
+      {kind === 'pages' ? (
+        <JsonEditorForm initialValue={meta.starter()} {...editor}>
+          {schemaOutline(meta)}
+        </JsonEditorForm>
+      ) : (
+        <ConfigObjectEditor
+          kind={kind}
+          initialValue={meta.starter()}
+          {...editor}
+          {...await pickerData(kind)}
+          jsonHelp={schemaOutline(meta)}
+        />
+      )}
     </>
   );
 }
@@ -166,6 +263,7 @@ export async function ConfigObjectEdit({
   if (!draft) notFound();
   const history = await adminGet<ConfigVersionView[]>(`${base}/history`);
   const names = await loadUserNames(session);
+  const picker = kind === 'pages' ? {} : await pickerData(kind);
   const canPublish = hasPermission(session, 'pages.publish');
   const unpublishedChanges = draft.publishedVersion !== draft.draftVersion;
   return (
@@ -223,16 +321,31 @@ export async function ConfigObjectEdit({
         />
       </div>
       <h2>Draft</h2>
-      <JsonEditorForm
-        key={draft.draftVersion}
-        initialValue={draft.document}
-        method="PUT"
-        path={`${base}?version=${draft.draftVersion}`}
-        submitLabel="Save draft"
-        testId="config-editor"
-      >
-        <SchemaOutline schema={jsonSchemaOf(meta.schema)} title={`${meta.singular} schema`} />
-      </JsonEditorForm>
+      {kind === 'pages' ? (
+        <JsonEditorForm
+          key={draft.draftVersion}
+          initialValue={draft.document}
+          method="PUT"
+          path={`${base}?version=${draft.draftVersion}`}
+          submitLabel="Save draft"
+          testId="config-editor"
+        >
+          {schemaOutline(meta)}
+        </JsonEditorForm>
+      ) : (
+        <ConfigObjectEditor
+          key={draft.draftVersion}
+          kind={kind}
+          initialValue={draft.document}
+          method="PUT"
+          path={`${base}?version=${draft.draftVersion}`}
+          submitLabel="Save draft"
+          testId="config-editor"
+          keyReadOnly
+          {...picker}
+          jsonHelp={schemaOutline(meta)}
+        />
+      )}
       <h2>History</h2>
       <table className={styles.table} data-testid="config-history">
         <thead>

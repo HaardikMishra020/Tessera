@@ -1,0 +1,452 @@
+{
+  "entityTypes": [
+    {
+      "key": "cube_test",
+      "name": "Concrete cube test",
+      "description": "One concrete cube crushed in the lab: which pour it came from, its age and the strength it reached.",
+      "fields": [
+        {
+          "key": "cube_ref",
+          "name": "Cube ref",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "project",
+          "name": "Project",
+          "type": "category",
+          "required": true
+        },
+        {
+          "key": "element",
+          "name": "Structural element",
+          "type": "category",
+          "required": true
+        },
+        {
+          "key": "pour_location",
+          "name": "Pour location",
+          "type": "text"
+        },
+        {
+          "key": "grade",
+          "name": "Concrete grade",
+          "type": "category",
+          "required": true,
+          "options": {
+            "values": ["C25/30", "C30/37", "C32/40", "C35/45", "C40/50"]
+          }
+        },
+        {
+          "key": "cast_date",
+          "name": "Cast date",
+          "type": "date"
+        },
+        {
+          "key": "test_date",
+          "name": "Test date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "age_days",
+          "name": "Age (days)",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "key": "slump",
+          "name": "Slump",
+          "type": "quantity",
+          "unit": "mm"
+        },
+        {
+          "key": "specified_strength",
+          "name": "Specified strength",
+          "type": "quantity",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "key": "measured_strength",
+          "name": "Measured strength",
+          "type": "quantity",
+          "unit": "MPa",
+          "required": true
+        },
+        {
+          "key": "result",
+          "name": "Result",
+          "type": "category",
+          "required": true,
+          "options": {
+            "values": ["Pass", "Fail"]
+          }
+        },
+        {
+          "key": "supplier",
+          "name": "Supplier",
+          "type": "category"
+        },
+        {
+          "key": "technician",
+          "name": "Lab technician",
+          "type": "text"
+        },
+        {
+          "key": "remarks",
+          "name": "Remarks",
+          "type": "text"
+        }
+      ],
+      "naturalKey": ["cube_ref"],
+      "timeField": "test_date"
+    }
+  ],
+  "dimensions": [
+    {
+      "key": "cube_test.project",
+      "name": "Project",
+      "entityType": "cube_test",
+      "field": "project"
+    },
+    {
+      "key": "cube_test.element",
+      "name": "Structural element",
+      "entityType": "cube_test",
+      "field": "element"
+    },
+    {
+      "key": "cube_test.grade",
+      "name": "Concrete grade",
+      "entityType": "cube_test",
+      "field": "grade"
+    },
+    {
+      "key": "cube_test.supplier",
+      "name": "Supplier",
+      "entityType": "cube_test",
+      "field": "supplier"
+    },
+    {
+      "key": "cube_test.result",
+      "name": "Result",
+      "entityType": "cube_test",
+      "field": "result"
+    },
+    {
+      "key": "cube_test.age_days",
+      "name": "Age (days)",
+      "entityType": "cube_test",
+      "field": "age_days"
+    },
+    {
+      "key": "cube_test.test_date",
+      "name": "Test date",
+      "entityType": "cube_test",
+      "field": "test_date"
+    }
+  ],
+  "metrics": [
+    {
+      "key": "cube_count",
+      "name": "Cubes tested",
+      "entityType": "cube_test",
+      "aggregation": "count"
+    },
+    {
+      "key": "passed_cubes",
+      "name": "Cubes passed",
+      "entityType": "cube_test",
+      "aggregation": "count",
+      "filters": [
+        {
+          "ref": "cube_test.result",
+          "op": "eq",
+          "value": "Pass"
+        }
+      ]
+    },
+    {
+      "key": "failed_cubes",
+      "name": "Cubes failed",
+      "entityType": "cube_test",
+      "aggregation": "count",
+      "filters": [
+        {
+          "ref": "cube_test.result",
+          "op": "eq",
+          "value": "Fail"
+        }
+      ]
+    },
+    {
+      "key": "pass_rate",
+      "name": "Pass rate",
+      "formula": "passed_cubes / cube_count",
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      }
+    },
+    {
+      "key": "avg_28day_strength",
+      "name": "Average 28-day strength (MPa)",
+      "entityType": "cube_test",
+      "aggregation": "avg",
+      "field": "measured_strength",
+      "filters": [
+        {
+          "ref": "cube_test.age_days",
+          "op": "eq",
+          "value": 28
+        }
+      ],
+      "format": {
+        "kind": "number",
+        "decimals": 1
+      }
+    },
+    {
+      "key": "avg_28day_specified",
+      "name": "Average specified strength (MPa)",
+      "entityType": "cube_test",
+      "aggregation": "avg",
+      "field": "specified_strength",
+      "filters": [
+        {
+          "ref": "cube_test.age_days",
+          "op": "eq",
+          "value": 28
+        }
+      ],
+      "format": {
+        "kind": "number",
+        "decimals": 1
+      }
+    },
+    {
+      "key": "strength_vs_specified",
+      "name": "28-day strength vs specified",
+      "formula": "avg_28day_strength / avg_28day_specified",
+      "format": {
+        "kind": "percent",
+        "decimals": 0
+      }
+    }
+  ],
+  "pages": [
+    {
+      "kind": "page",
+      "key": "concrete_quality",
+      "title": "Concrete quality",
+      "permission": "pages.view",
+      "filters": [
+        {
+          "dimension": "cube_test.project",
+          "type": "in",
+          "label": "Project"
+        },
+        {
+          "dimension": "cube_test.supplier",
+          "type": "in",
+          "label": "Supplier"
+        },
+        {
+          "dimension": "cube_test.test_date",
+          "type": "date_range",
+          "label": "Test date"
+        }
+      ],
+      "layout": {
+        "columns": 12
+      },
+      "widgets": [
+        {
+          "type": "kpi_card",
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 3,
+          "query": {
+            "metrics": ["cube_count"],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Cubes tested",
+            "caption": "Selected filters"
+          }
+        },
+        {
+          "type": "kpi_card",
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 3,
+          "query": {
+            "metrics": ["pass_rate"],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Pass rate",
+            "caption": "7-day and 28-day cubes"
+          }
+        },
+        {
+          "type": "kpi_card",
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 3,
+          "query": {
+            "metrics": ["failed_cubes"],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Failed cubes",
+            "caption": "Flagged to the structural engineer"
+          }
+        },
+        {
+          "type": "kpi_card",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 3,
+          "query": {
+            "metrics": ["avg_28day_strength"],
+            "dimensions": []
+          },
+          "options": {
+            "title": "Average 28-day strength",
+            "caption": "28-day cubes only"
+          }
+        },
+        {
+          "type": "line_chart",
+          "x": 0,
+          "y": 3,
+          "w": 8,
+          "h": 6,
+          "query": {
+            "metrics": ["avg_28day_strength", "avg_28day_specified"],
+            "dimensions": [],
+            "time": {
+              "field": "cube_test.test_date",
+              "grain": "month",
+              "from": "2026-01-01",
+              "to": "2027-01-01"
+            }
+          },
+          "options": {
+            "title": "28-day strength against specified, by month"
+          }
+        },
+        {
+          "type": "bar_chart",
+          "x": 8,
+          "y": 3,
+          "w": 4,
+          "h": 6,
+          "query": {
+            "metrics": ["strength_vs_specified"],
+            "dimensions": ["cube_test.supplier"],
+            "orderBy": [
+              {
+                "ref": "strength_vs_specified",
+                "dir": "asc"
+              }
+            ]
+          },
+          "options": {
+            "title": "Strength vs specified, by supplier",
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "type": "bar_chart",
+          "x": 0,
+          "y": 9,
+          "w": 6,
+          "h": 6,
+          "query": {
+            "metrics": ["failed_cubes"],
+            "dimensions": ["cube_test.element"],
+            "orderBy": [
+              {
+                "ref": "failed_cubes",
+                "dir": "desc"
+              }
+            ],
+            "limit": 10
+          },
+          "options": {
+            "title": "Failed cubes by structural element",
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "type": "table",
+          "x": 6,
+          "y": 9,
+          "w": 6,
+          "h": 6,
+          "query": {
+            "metrics": ["cube_count", "failed_cubes", "pass_rate", "avg_28day_strength"],
+            "dimensions": ["cube_test.grade"],
+            "orderBy": [
+              {
+                "ref": "cube_test.grade",
+                "dir": "asc"
+              }
+            ]
+          },
+          "options": {
+            "title": "By concrete grade",
+            "pageSize": 10
+          }
+        },
+        {
+          "type": "table",
+          "x": 0,
+          "y": 15,
+          "w": 12,
+          "h": 8,
+          "query": {
+            "metrics": [
+              "cube_count",
+              "failed_cubes",
+              "pass_rate",
+              "avg_28day_strength",
+              "strength_vs_specified"
+            ],
+            "dimensions": ["cube_test.project", "cube_test.supplier"],
+            "orderBy": [
+              {
+                "ref": "failed_cubes",
+                "dir": "desc"
+              }
+            ],
+            "limit": 100
+          },
+          "options": {
+            "title": "By project and supplier",
+            "pageSize": 25
+          }
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "kind": "menu",
+      "key": "civil",
+      "items": [
+        {
+          "label": "Concrete quality",
+          "pageKey": "concrete_quality"
+        }
+      ]
+    }
+  ]
+}

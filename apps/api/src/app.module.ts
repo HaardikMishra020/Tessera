@@ -6,6 +6,7 @@ import { AssistantModule } from './assistant/assistant.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
+import { ConfigImportModule } from './config-import/config-import.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
 import { DatabaseModule } from './database/database.module';
 import { EntityTypesModule } from './entity-types/entity-types.module';
@@ -51,6 +52,7 @@ import { UsersModule } from './users/users.module';
     SourcesModule,
     SemanticModule,
     ConfigModule,
+    ConfigImportModule,
     UsersModule,
     AuditModule,
     ModulesModule,

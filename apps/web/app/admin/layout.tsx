@@ -19,6 +19,13 @@ const SECTIONS: { href: string; label: string; permissions: string[] }[] = [
   { href: '/admin/semantic', label: 'Semantic', permissions: ['semantic.manage'] },
   { href: '/admin/pages', label: 'Pages', permissions: ['pages.edit'] },
   { href: '/admin/menus', label: 'Menus', permissions: ['pages.edit'] },
+  { href: '/admin/filter-sets', label: 'Filter sets', permissions: ['pages.edit'] },
+  { href: '/admin/fx-rates', label: 'FX rates', permissions: ['pages.edit'] },
+  {
+    href: '/admin/import',
+    label: 'Import',
+    permissions: ['entity_types.manage', 'semantic.manage', 'pages.edit'],
+  },
   { href: '/admin/users', label: 'Users and roles', permissions: ['users.manage', 'roles.manage'] },
   { href: '/admin/roles', label: 'Roles', permissions: ['roles.manage'] },
   { href: '/admin/modules', label: 'Modules', permissions: ['modules.manage'] },

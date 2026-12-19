@@ -58,11 +58,19 @@ export default async function SemanticPage() {
       <h2>Dimensions</h2>
       <p>
         <Link href="/admin/semantic/dimensions/new">Create a dimension</Link>
+        {' · '}
+        <Link href="/admin/import?kind=dimensions" data-testid="dimensions-import">
+          Import JSON
+        </Link>
       </p>
       <DefinitionTable kind="dimensions" rows={definitions.filter((d) => d.kind === 'dimension')} />
       <h2>Metrics</h2>
       <p>
         <Link href="/admin/semantic/metrics/new">Create a metric</Link>
+        {' · '}
+        <Link href="/admin/import?kind=metrics" data-testid="metrics-import">
+          Import JSON
+        </Link>
       </p>
       <DefinitionTable kind="metrics" rows={definitions.filter((d) => d.kind === 'metric')} />
       <h2>Available fields</h2>

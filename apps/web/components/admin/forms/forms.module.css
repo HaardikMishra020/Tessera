@@ -1,0 +1,113 @@
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--tessera-border);
+  margin-bottom: 0.75rem;
+}
+
+.tab {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--tessera-radius-small) var(--tessera-radius-small) 0 0;
+  background: none;
+  color: var(--tessera-text-muted, var(--tessera-text));
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--tessera-border);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  font-weight: 600;
+}
+
+.panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fieldset {
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.fieldset legend {
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0 0.25rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.6rem;
+  align-items: end;
+}
+
+.label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+}
+
+.check {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--tessera-text-muted, var(--tessera-text));
+}
+
+.fieldError {
+  font-size: 0.8rem;
+  color: var(--tessera-danger);
+}
+
+.item {
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  padding: 0.6rem;
+  display: grid;
+  gap: 0.5rem;
+  background: var(--tessera-surface);
+}
+
+.itemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.itemActions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.small {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface);
+  color: var(--tessera-text);
+  cursor: pointer;
+}
+
+.small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

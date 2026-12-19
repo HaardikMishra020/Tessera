@@ -38,8 +38,10 @@ async function ensureArchetypeType(page: Page, archetype: string): Promise<void>
   await expect(page.getByTestId('entity-type-list')).toBeVisible();
   if ((await page.getByTestId(`entity-type-${archetype}`).count()) > 0) return;
   await open(page, '/admin/entity-types/new');
-  await page.getByRole('combobox', { name: 'Archetype' }).selectOption(archetype);
-  await page.getByRole('button', { name: 'Create from archetype' }).click();
+  // Choosing an archetype fills the empty key, name and fields from it (Spec 09, R9.7).
+  await page.getByTestId('entity-type-archetype').selectOption(archetype);
+  await expect(page.getByTestId('entity-type-key')).toHaveValue(archetype);
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/entity-types/${archetype}$`));
 }
 
@@ -83,11 +85,12 @@ test.describe.serial('admin console walkthrough', () => {
     await ensureArchetypeType(page, 'party');
     await ensureArchetypeType(page, 'item');
     await open(page, '/admin/entity-types/new');
-    await page.getByRole('combobox', { name: 'Archetype' }).selectOption('transaction');
-    await page.getByLabel(/^Key/).fill(typeKey);
-    await page.getByLabel(/^Name/).fill(`Activity ${suffix}`);
-    await page.getByRole('button', { name: 'Create from archetype' }).click();
+    await page.getByTestId('entity-type-archetype').selectOption('transaction');
+    await page.getByTestId('entity-type-key').fill(typeKey);
+    await page.getByTestId('entity-type-name').fill(`Activity ${suffix}`);
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/admin/entity-types/${typeKey}$`));
+    await page.getByTestId('entity-type-editor-tab-json').click();
     await expect(page.getByTestId('entity-type-editor-text')).toHaveValue(/"occurred_at"/);
   });
 
@@ -147,6 +150,7 @@ test.describe.serial('admin console walkthrough', () => {
 
   test('defines a metric and a dimension', async () => {
     await open(page, '/admin/semantic/metrics/new');
+    await page.getByTestId('definition-editor-tab-json').click();
     await fillJson(page, 'definition-editor-text', {
       key: metricKey,
       name: 'Total amount',
@@ -159,6 +163,7 @@ test.describe.serial('admin console walkthrough', () => {
     await expect(page).toHaveURL(new RegExp(`/admin/semantic/metrics/${metricKey}$`));
 
     await open(page, '/admin/semantic/dimensions/new');
+    await page.getByTestId('definition-editor-tab-json').click();
     await fillJson(page, 'definition-editor-text', {
       key: dimensionKey,
       name: 'Category',
@@ -175,6 +180,7 @@ test.describe.serial('admin console walkthrough', () => {
 
   test('shows the API validation issues next to the JSON form', async () => {
     await open(page, '/admin/semantic/metrics/new');
+    await page.getByTestId('definition-editor-tab-json').click();
     await fillJson(page, 'definition-editor-text', {
       key: `broken_${suffix}`,
       name: 'Broken',
@@ -236,6 +242,7 @@ test.describe.serial('admin console walkthrough', () => {
     );
 
     await open(page, '/admin/menus/new');
+    await page.getByTestId('config-editor-tab-json').click();
     await fillJson(page, 'config-editor-text', {
       kind: 'menu',
       key: menuKey,

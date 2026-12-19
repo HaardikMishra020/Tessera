@@ -559,4 +559,30 @@ export const FIXTURES: Record<SchemaName, { valid: unknown[]; invalid: unknown[]
       },
     ],
   },
+  configImport: {
+    valid: [
+      {
+        dimensions: [
+          { key: 'example.category', name: 'Category', entityType: 'example', field: 'category' },
+        ],
+        metrics: [
+          { key: 'example_count', name: 'Examples', entityType: 'example', aggregation: 'count' },
+        ],
+      },
+      // Documents are not checked by the bundle: each kind's schema reports its own issues.
+      { pages: [{ anything: true }] },
+    ],
+    invalid: [
+      {},
+      { dimensions: [] },
+      { widgets: [{ key: 'x' }] },
+      { metrics: { key: 'x' } },
+      { dimensions: Array.from({ length: 201 }, () => ({})) },
+      {
+        dimensions: Array.from({ length: 200 }, () => ({})),
+        metrics: Array.from({ length: 200 }, () => ({})),
+        pages: Array.from({ length: 101 }, () => ({})),
+      },
+    ],
+  },
 };

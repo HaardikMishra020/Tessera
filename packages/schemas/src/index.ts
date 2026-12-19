@@ -14,5 +14,6 @@ export * from './money';
 export * from './source';
 export * from './onboarding';
 export * from './ai-generation';
+export * from './config-import';
 export { SCHEMA_REGISTRY, type SchemaName } from './registry';
 export { jsonSchemaOf, jsonSchemaOfZod, type JsonSchema } from './json-schema';

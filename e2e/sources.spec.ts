@@ -78,8 +78,10 @@ async function ensureArchetypeType(page: Page, archetype: string): Promise<void>
   await expect(page.getByTestId('entity-type-list')).toBeVisible();
   if ((await page.getByTestId(`entity-type-${archetype}`).count()) > 0) return;
   await open(page, '/admin/entity-types/new');
-  await page.getByRole('combobox', { name: 'Archetype' }).selectOption(archetype);
-  await page.getByRole('button', { name: 'Create from archetype' }).click();
+  // Choosing an archetype fills the empty key, name and fields from it (Spec 09, R9.7).
+  await page.getByTestId('entity-type-archetype').selectOption(archetype);
+  await expect(page.getByTestId('entity-type-key')).toHaveValue(archetype);
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/entity-types/${archetype}$`));
 }
 

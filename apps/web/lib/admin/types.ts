@@ -93,7 +93,8 @@ export interface SemanticModelView {
   metrics: { key: string; name: string }[];
 }
 
-export type ConfigKindSegment = 'pages' | 'menus';
+/** URL segment of each configuration object kind, as the config API names them. */
+export type ConfigKindSegment = 'pages' | 'menus' | 'filter-sets' | 'fx-rates';
 
 export interface ConfigObjectSummary {
   kind: string;

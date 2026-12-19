@@ -258,9 +258,14 @@ export class ConfigService {
 
   /**
    * `save` inside the caller's transaction, with the same checks, history row, audit row and
-   * event: for the approval of an AI proposal, which creates several objects in one transaction
-   * (Spec 06, R6.16). The context is the AI actor acting for the approver; `generationId` names
-   * the proposal on the version row. It writes the draft only; publishing stays a human step.
+   * event, for writes that create several objects in one transaction. It writes the draft only;
+   * publishing stays a human step.
+   *
+   * - The approval of an AI proposal (Spec 06, R6.16) passes the AI actor acting for the approver,
+   *   and `generationId` names the proposal on the version row.
+   * - A configuration import (Spec 09, R9.21) passes the person's own context and no generation.
+   *
+   * An AI actor always names its proposal, and a proposal is only ever written by an AI actor.
    */
   async saveDraftIn(
     tx: TenantTransaction,
@@ -269,11 +274,13 @@ export class ConfigService {
     key: string,
     body: unknown,
     expectedVersion: number | null,
-    generationId: string,
+    generationId: string | null,
   ): Promise<ConfigObjectView> {
     this.registry.require(ctx, 'pages.edit');
-    if (ctx.actorType !== 'ai' || ctx.actorId === null)
+    if (generationId !== null && (ctx.actorType !== 'ai' || ctx.actorId === null))
       throw new InvariantError('A proposal draft is written by an AI actor with its approver');
+    if (generationId === null && ctx.actorType === 'ai')
+      throw new InvariantError('An AI draft names the proposal it came from');
     const document = this.validate(kind, key, body);
     return this.writeDraft(tx, ctx, kind, key, document, expectedVersion, generationId);
   }

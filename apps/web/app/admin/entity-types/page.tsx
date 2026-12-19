@@ -15,6 +15,10 @@ export default async function EntityTypesPage() {
       <h1>Entity types</h1>
       <p>
         <Link href="/admin/entity-types/new">Create an entity type</Link>
+        {' · '}
+        <Link href="/admin/import?kind=entityTypes" data-testid="entity-types-import">
+          Import JSON
+        </Link>
       </p>
       <table className={styles.table} data-testid="entity-type-list">
         <thead>

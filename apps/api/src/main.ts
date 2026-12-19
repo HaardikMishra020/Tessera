@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 
 /**
@@ -8,7 +9,9 @@ import { AppModule } from './app.module';
  * name fails here, loudly.
  */
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // A configuration import carries up to 500 documents (Spec 09, R9.17); the default is 100 kB.
+  app.useBodyParser('json', { limit: '5mb' });
   app.setGlobalPrefix('api/v1');
   const port = Number(process.env['API_PORT'] ?? 4000);
   await app.listen(port);

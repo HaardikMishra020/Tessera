@@ -23,6 +23,7 @@ concrete-cube-tests.xlsx
 | `config/4-metrics.json`     | Seven metrics: the numbers you measure.                                              |
 | `config/5-page.json`        | The dashboard page.                                                                  |
 | `config/6-menu.json`        | The demo tenant's main menu with the new page added.                                 |
+| `config/bundle.json`        | Files 1, 3, 4 and 5 plus a small menu in one file, for the Import screen.            |
 
 You can type everything in by hand from the explanations below, or paste these files into the console's JSON editors. Both end in the same place.
 
@@ -226,6 +227,22 @@ Upload next month's file to the same entity type. The saved mapping parses it st
 - New Cube Refs are new records.
 
 The dashboard needs no change: it queries whatever records exist.
+
+## Shortcut: import everything at once
+
+`config/bundle.json` holds the entity type, the seven dimensions, the seven metrics, the page and a small menu in one file. Instead of steps 2, 6, 7 and 8 one by one:
+
+1. Open **Import** in the console.
+2. Choose **Bundle (several kinds)**, paste the contents of `config/bundle.json` and press **Check**. Nothing is saved yet; you should see 17 objects, each marked "To create".
+3. Press **Create**. All 17 are saved in one step, in order: the entity type first, then the dimensions and metrics that name it, then the page and the menu. If any of them has a problem, none is saved and the problem is listed by item.
+
+Three things to know:
+
+- The page and the menu are saved as **drafts**. Open each from the list of created objects and press **Publish draft**, as in steps 7 and 8.
+- The bundle's menu has its own key, `civil`, with one item for the new page, so it does not touch the demo tenant's `main` menu. To add the page to `main` instead, follow step 8.
+- The mapping is not in the bundle, because it belongs to the upload. Do steps 3 to 5 as before, after the import.
+
+If you import the bundle a second time, every object is listed as already existing and nothing is saved. Tick **Replace existing** to update them instead.
 
 ## Shortcut: let the assistant draft it
 

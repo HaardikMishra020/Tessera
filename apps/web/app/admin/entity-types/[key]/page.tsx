@@ -2,10 +2,11 @@ import { jsonSchemaOf } from '@tessera/schemas';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActionButton } from '@/components/admin/action-button';
-import { JsonEditorForm } from '@/components/admin/json-editor-form';
+import { EntityTypeEditor } from '@/components/admin/forms/entity-type-form';
 import { SchemaOutline } from '@/components/admin/schema-outline';
 import { tenantGate } from '@/components/admin/tenant-gate';
-import { adminGetOptional } from '@/lib/admin/api';
+import { adminGet, adminGetOptional } from '@/lib/admin/api';
+import type { EntityTypeDoc } from '@/lib/admin/entity-type-form';
 import { adminSession } from '@/lib/admin/session';
 import type { EntityTypeView } from '@/lib/admin/types';
 
@@ -14,7 +15,10 @@ export default async function EntityTypePage({ params }: { params: Promise<{ key
   const session = await adminSession();
   const gate = tenantGate(session, ['entity_types.manage']);
   if (gate) return gate;
-  const type = await adminGetOptional<EntityTypeView>(`/entity-types/${encodeURIComponent(key)}`);
+  const [type, entityTypes] = await Promise.all([
+    adminGetOptional<EntityTypeView>(`/entity-types/${encodeURIComponent(key)}`),
+    adminGet<EntityTypeView[]>('/entity-types'),
+  ]);
   if (!type) notFound();
   return (
     <>
@@ -26,15 +30,16 @@ export default async function EntityTypePage({ params }: { params: Promise<{ key
         {' · '}
         <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
       </p>
-      <JsonEditorForm
+      <EntityTypeEditor
         key={type.version}
-        initialValue={type.definition}
+        mode="edit"
+        entityTypes={entityTypes.map((t) => ({ key: t.key, name: t.definition.name }))}
+        initialValue={type.definition as EntityTypeDoc}
         method="PUT"
         path={`/entity-types/${encodeURIComponent(type.key)}?version=${type.version}`}
         testId="entity-type-editor"
-      >
-        <SchemaOutline schema={jsonSchemaOf('entityType')} title="Entity type schema" />
-      </JsonEditorForm>
+        jsonHelp={<SchemaOutline schema={jsonSchemaOf('entityType')} title="Entity type schema" />}
+      />
       <h2>Archive</h2>
       <ActionButton
         label="Archive entity type"

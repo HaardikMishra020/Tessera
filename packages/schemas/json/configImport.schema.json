@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "entityTypes": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    },
+    "dimensions": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    },
+    "metrics": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    },
+    "pages": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    },
+    "menus": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    },
+    "filterSets": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    },
+    "fxRates": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {}
+    }
+  },
+  "additionalProperties": false
+}

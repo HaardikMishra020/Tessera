@@ -483,12 +483,14 @@ test.describe('Spec 05 gate', () => {
 
   test('2. an entity type from the party archetype', async () => {
     await open(admin, `${ADMIN_ORIGIN}/admin/entity-types/new`);
-    await admin.getByRole('combobox', { name: 'Archetype' }).selectOption(ENTITY_TYPE);
-    await admin.getByRole('button', { name: 'Create from archetype' }).click();
+    await admin.getByTestId('entity-type-archetype').selectOption(ENTITY_TYPE);
+    await expect(admin.getByTestId('entity-type-key')).toHaveValue(ENTITY_TYPE);
+    await admin.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(admin).toHaveURL(new RegExp(`/admin/entity-types/${ENTITY_TYPE}$`));
+    await admin.getByTestId('entity-type-editor-tab-json').click();
     await expect(admin.getByTestId('entity-type-editor-text')).toHaveValue(/"identifier"/);
     await recordStep(admin, '03-entity-type.png', 'Entity type `party` from its archetype', [
-      'Entity types → Create → archetype `party`: name, type, identifier (natural key), email, phone, address.',
+      'Entity types → New → start from archetype `party` → Create: name, type, identifier (natural key), email, phone, address.',
     ]);
     await checkpoint('Entity type created', { tenant: 'done', sources: 'todo' }, null);
   });
@@ -632,6 +634,7 @@ test.describe('Spec 05 gate', () => {
   test('7. a page built in the builder, published and added to the menu: dashboards and access done', async () => {
     // A metric for the page to show, from the Semantic screen.
     await open(admin, `${ADMIN_ORIGIN}/admin/semantic/metrics/new`);
+    await admin.getByTestId('definition-editor-tab-json').click();
     await admin.getByTestId('definition-editor-text').fill(JSON.stringify(METRIC, null, 2));
     await admin.getByRole('button', { name: 'Create' }).click();
     await expect(admin).toHaveURL(new RegExp(`/admin/semantic/metrics/${METRIC_KEY}$`));

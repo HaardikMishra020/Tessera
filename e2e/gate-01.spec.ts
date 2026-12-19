@@ -307,8 +307,10 @@ async function ensureEntityType(page: Page, archetype: string): Promise<boolean>
   await expect(page.getByTestId('entity-type-list')).toBeVisible();
   if ((await page.getByTestId(`entity-type-${archetype}`).count()) > 0) return false;
   await open(page, '/admin/entity-types/new');
-  await page.getByRole('combobox', { name: 'Archetype' }).selectOption(archetype);
-  await page.getByRole('button', { name: 'Create from archetype' }).click();
+  // Choosing an archetype fills the empty key, name and fields from it (Spec 09, R9.7).
+  await page.getByTestId('entity-type-archetype').selectOption(archetype);
+  await expect(page.getByTestId('entity-type-key')).toHaveValue(archetype);
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/entity-types/${archetype}$`));
   return true;
 }
@@ -413,6 +415,7 @@ async function ensureDefinition(
     page,
     exists ? `/admin/semantic/${kind}/${definition.key}` : `/admin/semantic/${kind}/new`,
   );
+  await page.getByTestId('definition-editor-tab-json').click();
   await fillJson(page, 'definition-editor-text', definition);
   await page.getByRole('button', { name: exists ? 'Save' : 'Create' }).click();
   if (exists) await expect(page.getByTestId('definition-editor-saved')).toHaveText('Saved');
@@ -428,6 +431,8 @@ async function saveAndPublish(
   await open(page, `/admin/${kind}`);
   const exists = (await page.getByTestId(`${kind}-${document.key}`).count()) > 0;
   await open(page, exists ? `/admin/${kind}/${document.key}` : `/admin/${kind}/new`);
+  // Menus open on the Form tab (Spec 09); pages keep the plain JSON editor.
+  if (kind === 'menus') await page.getByTestId('config-editor-tab-json').click();
   await fillJson(page, 'config-editor-text', document);
   await page.getByRole('button', { name: 'Save draft' }).click();
   if (exists) await expect(page.getByTestId('config-editor-saved')).toHaveText('Saved');
@@ -524,6 +529,7 @@ test.describe('Spec 01 gate', () => {
     const createdItem = await ensureEntityType(admin, 'item');
     const createdTransaction = await ensureEntityType(admin, TYPE);
     await open(admin, `/admin/entity-types/${TYPE}`);
+    await admin.getByTestId('entity-type-editor-tab-json').click();
     const editor = admin.getByTestId('entity-type-editor-text');
     for (const field of [
       '"reference"',

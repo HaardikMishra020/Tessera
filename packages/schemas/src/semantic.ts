@@ -1,8 +1,31 @@
 import { z } from 'zod';
 import { dimensionKeySchema, displayNameSchema, isoCurrencySchema, keySchema } from './common';
+import type { SemanticFieldType } from './field';
 
 export const AGGREGATIONS = ['sum', 'count', 'count_distinct', 'avg', 'min', 'max'] as const;
 export const aggregationSchema = z.enum(AGGREGATIONS);
+export type AggregationKind = (typeof AGGREGATIONS)[number];
+
+/**
+ * Which aggregations a field type supports, for the admin console and the semantic validator.
+ * `count` needs no field; it is listed for every type so a count over a field stays valid.
+ */
+export const SUPPORTED_AGGREGATIONS: Readonly<
+  Record<SemanticFieldType, readonly AggregationKind[]>
+> = {
+  timestamp: ['count', 'count_distinct', 'min', 'max'],
+  date: ['count', 'count_distinct', 'min', 'max'],
+  money: ['sum', 'avg', 'min', 'max', 'count'],
+  quantity: ['sum', 'avg', 'min', 'max', 'count'],
+  integer: ['sum', 'avg', 'min', 'max', 'count', 'count_distinct'],
+  decimal: ['sum', 'avg', 'min', 'max', 'count', 'count_distinct'],
+  text: ['count', 'count_distinct'],
+  category: ['count', 'count_distinct'],
+  boolean: ['count'],
+  reference: ['count', 'count_distinct'],
+  location: ['count'],
+  attachment: ['count'],
+};
 
 export const FILTER_OPS = [
   'eq',

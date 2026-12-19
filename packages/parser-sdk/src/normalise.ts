@@ -1,6 +1,6 @@
 import { TZDate, tz } from '@date-fns/tz';
 import { isValid, parse as parseDate } from 'date-fns';
-import type { Field, SemanticFieldType } from '@tessera/schemas';
+import type { Field } from '@tessera/schemas';
 import { isCanonicalDecimal, isInteger, parseDecimal, type NumberLocale } from './decimal';
 
 /**
@@ -213,18 +213,8 @@ export function normaliseValue(
   }
 }
 
-/** Which aggregations a type supports, for the admin console and the semantic validator. */
-export const SUPPORTED_AGGREGATIONS: Readonly<Record<SemanticFieldType, readonly string[]>> = {
-  timestamp: ['count', 'count_distinct', 'min', 'max'],
-  date: ['count', 'count_distinct', 'min', 'max'],
-  money: ['sum', 'avg', 'min', 'max', 'count'],
-  quantity: ['sum', 'avg', 'min', 'max', 'count'],
-  integer: ['sum', 'avg', 'min', 'max', 'count', 'count_distinct'],
-  decimal: ['sum', 'avg', 'min', 'max', 'count', 'count_distinct'],
-  text: ['count', 'count_distinct'],
-  category: ['count', 'count_distinct'],
-  boolean: ['count'],
-  reference: ['count', 'count_distinct'],
-  location: ['count'],
-  attachment: ['count'],
-};
+/**
+ * Which aggregations a type supports, for the admin console and the semantic validator. The table
+ * lives in @tessera/schemas so the browser can read it; re-exported here for existing imports.
+ */
+export { SUPPORTED_AGGREGATIONS } from '@tessera/schemas';
