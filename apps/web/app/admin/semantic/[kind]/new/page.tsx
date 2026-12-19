@@ -8,6 +8,7 @@ import { adminGet } from '@/lib/admin/api';
 import { semanticPickers } from '@/lib/admin/semantic-pickers';
 import { adminSession } from '@/lib/admin/session';
 import type { SemanticModelView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /** `PUT /semantic/definitions/:kind/:key` under the document's own key (R1.25, Spec 09 R9.10). */
 export default async function NewDefinitionPage({ params }: { params: Promise<{ kind: string }> }) {
@@ -26,8 +27,15 @@ export default async function NewDefinitionPage({ params }: { params: Promise<{ 
   } as const;
   return kind === 'dimensions' ? (
     <>
-      <h1>Create a dimension</h1>
-      <p>A dimension groups and filters by one field of an entity type.</p>
+      <TitleBar
+        title="Create a dimension"
+        breadcrumb={[
+          { label: 'Model' },
+          { label: 'Semantic', href: '/admin/semantic' },
+          { label: 'New dimension' },
+        ]}
+        description="A dimension groups and filters by one field of an entity type."
+      />
       <DimensionEditor
         {...editor}
         mode="create"
@@ -38,10 +46,15 @@ export default async function NewDefinitionPage({ params }: { params: Promise<{ 
     </>
   ) : (
     <>
-      <h1>Create a metric</h1>
-      <p>
-        A metric is an aggregation over a field of one entity type, or a formula over other metrics.
-      </p>
+      <TitleBar
+        title="Create a metric"
+        breadcrumb={[
+          { label: 'Model' },
+          { label: 'Semantic', href: '/admin/semantic' },
+          { label: 'New metric' },
+        ]}
+        description="A metric is an aggregation over a field of one entity type, or a formula over other metrics."
+      />
       <MetricEditor
         {...editor}
         mode="create"

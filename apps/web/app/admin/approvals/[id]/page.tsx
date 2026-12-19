@@ -24,6 +24,7 @@ import {
 } from '@/lib/admin/assistant';
 import { adminSession, hasPermission } from '@/lib/admin/session';
 import { loadUserNames } from '@/lib/admin/user-names';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 function IssueList({ issues, testId }: { issues: readonly ProposalIssueView[]; testId: string }) {
   if (issues.length === 0) return null;
@@ -64,21 +65,30 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <p>
-        <Link href="/admin/approvals">Approvals</Link>
-        {hasPermission(session, 'ai.generate') ? (
+      <TitleBar
+        title={
           <>
-            {' · '}
-            <Link href="/admin/assistant">Assistant</Link>
+            Proposal: {requestKindLabel(proposal.kind).toLowerCase()}{' '}
+            <span
+              className={styles.badge}
+              data-status={proposal.status}
+              data-testid="proposal-status"
+            >
+              {statusLabel(proposal.status)}
+            </span>
           </>
-        ) : null}
-      </p>
-      <h1>
-        Proposal: {requestKindLabel(proposal.kind).toLowerCase()}{' '}
-        <span className={styles.badge} data-status={proposal.status} data-testid="proposal-status">
-          {statusLabel(proposal.status)}
-        </span>
-      </h1>
+        }
+        breadcrumb={[
+          { label: 'AI' },
+          { label: 'Approvals', href: '/admin/approvals' },
+          { label: 'Proposal' },
+        ]}
+        actions={
+          hasPermission(session, 'ai.generate') ? (
+            <Link href="/admin/assistant">Assistant</Link>
+          ) : undefined
+        }
+      />
       <dl>
         <div>
           <dt>Instruction</dt>

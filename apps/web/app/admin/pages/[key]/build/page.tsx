@@ -9,6 +9,7 @@ import { adminGetOptional } from '@/lib/admin/api';
 import { loadBuilderContext } from '@/lib/admin/builder-context';
 import { adminSession } from '@/lib/admin/session';
 import type { ConfigObjectView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /**
  * `/admin/pages/<key>/build` (Spec 04, R4.1): the page's draft in the visual builder. The portal
@@ -28,7 +29,15 @@ export default async function BuildPagePage({ params }: { params: Promise<{ key:
   if (!parsed.success) {
     return (
       <>
-        <h1>Build page {draft.key}</h1>
+        <TitleBar
+          title={`Build page ${draft.key}`}
+          breadcrumb={[
+            { label: 'Dashboards' },
+            { label: 'Pages', href: '/admin/pages' },
+            { label: draft.key, href: `/admin/pages/${encodeURIComponent(draft.key)}` },
+            { label: 'Build' },
+          ]}
+        />
         <div className={styles.alert} role="alert" data-testid="builder-invalid">
           The draft does not pass the page schema, so it cannot open in the builder:
           <ul>

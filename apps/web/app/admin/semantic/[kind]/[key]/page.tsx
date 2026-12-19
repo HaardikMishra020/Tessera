@@ -10,6 +10,7 @@ import type { DimensionDoc, MetricDoc } from '@/lib/admin/metric-form';
 import { semanticPickers } from '@/lib/admin/semantic-pickers';
 import { adminSession } from '@/lib/admin/session';
 import type { DefinitionView, SemanticModelView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 export default async function DefinitionPage({
   params,
@@ -40,9 +41,18 @@ export default async function DefinitionPage({
   } as const;
   return (
     <>
-      <h1>
-        {schema} {definition.key} <small>(version {definition.version})</small>
-      </h1>
+      <TitleBar
+        title={
+          <>
+            {schema} {definition.key} <small>(version {definition.version})</small>
+          </>
+        }
+        breadcrumb={[
+          { label: 'Model' },
+          { label: 'Semantic', href: '/admin/semantic' },
+          { label: definition.key },
+        ]}
+      />
       {kind === 'dimensions' ? (
         <DimensionEditor
           key={definition.version}

@@ -1,100 +1,162 @@
-/* Generated form fields (R2.16, R4.7); copied from the sources screens so both look the same. */
+/*
+ * Generated form fields (R2.16, R4.7). Follows the building blocks in ../admin.module.css
+ * (R10.16), so generated forms and hand-written forms look the same.
+ */
 
 .field {
   display: grid;
-  gap: 0.25rem;
-  font-size: 0.875rem;
+  gap: var(--tessera-space-1);
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
   color: var(--tessera-text-muted);
-}
-
-.field input,
-.field select,
-.field textarea {
-  padding: 0.4rem 0.55rem;
-  border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
-  color: var(--tessera-text);
-  font: inherit;
   min-width: 0;
 }
 
+.field input:not([type='checkbox']):not([type='radio']),
+.field select,
+.field textarea,
+.pair input {
+  min-height: var(--tessera-control-height);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 var(--tessera-space-3);
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-background);
+  color: var(--tessera-text);
+  font-family: inherit;
+  font-size: var(--tessera-text-base);
+  font-weight: 400;
+  transition:
+    border-color var(--tessera-transition),
+    box-shadow var(--tessera-transition);
+}
+
 .field textarea {
-  font-family: var(--tessera-font-mono);
-  font-size: 0.8125rem;
   min-height: 6rem;
+  padding: var(--tessera-space-2) var(--tessera-space-3);
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
+  line-height: 1.45;
+}
+
+.field input:hover:not(:disabled),
+.field select:hover:not(:disabled),
+.field textarea:hover:not(:disabled),
+.pair input:hover:not(:disabled) {
+  border-color: var(--tessera-text-muted);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.pair input:focus {
+  outline: none;
+  border-color: var(--tessera-focus);
+  box-shadow: 0 0 0 1px var(--tessera-focus);
+}
+
+.field [aria-invalid='true'],
+.pair [aria-invalid='true'],
+.field textarea.jsonInvalid,
+.jsonInvalid {
+  border-color: var(--tessera-danger);
+}
+
+.field [aria-invalid='true']:focus,
+.field textarea.jsonInvalid:focus {
+  box-shadow: 0 0 0 1px var(--tessera-danger);
 }
 
 .checkbox {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
+  gap: var(--tessera-space-2);
+  min-height: var(--tessera-control-height);
+  font-size: var(--tessera-text-base);
   color: var(--tessera-text);
 }
 
+.checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--tessera-accent);
+}
+
 .hint {
-  font-size: 0.75rem;
+  font-size: var(--tessera-text-xs);
+  font-weight: 400;
   color: var(--tessera-text-subtle);
 }
 
 .fieldset {
   display: grid;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem 1rem;
+  gap: var(--tessera-space-3);
+  margin: 0;
+  padding: var(--tessera-space-3) var(--tessera-space-4) var(--tessera-space-4);
   border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
-  background: var(--tessera-surface-raised);
+  background: var(--tessera-surface);
   min-width: 0;
 }
 
+.fieldset .fieldset {
+  background: var(--tessera-surface-raised);
+}
+
 .fieldset legend {
-  font-size: 0.8125rem;
+  padding: 0 var(--tessera-space-1);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-xs);
   font-weight: 600;
-  color: var(--tessera-text-muted);
-  padding: 0 0.25rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .pairs {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--tessera-space-2);
 }
 
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
-  gap: 0.35rem;
+  gap: var(--tessera-space-2);
   align-items: center;
 }
 
-.pair input {
-  padding: 0.3rem 0.45rem;
-  border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
-  color: var(--tessera-text);
-  font-size: 0.8125rem;
-  min-width: 0;
+.pair input:first-child {
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
 }
 
 .linkButton {
-  padding: 0.25rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--tessera-control-height);
+  padding: 0 var(--tessera-space-2);
   border: 1px solid transparent;
-  border-radius: var(--tessera-radius-small);
+  border-radius: var(--tessera-radius);
   background: none;
   color: var(--tessera-accent);
-  font-size: 0.8125rem;
+  font: inherit;
+  font-size: var(--tessera-text-sm);
   cursor: pointer;
+  transition: background-color var(--tessera-transition);
 }
 
-.linkButton:hover {
+.linkButton:hover:not(:disabled) {
   background: var(--tessera-accent-soft);
 }
 
-.jsonInvalid {
-  border-color: var(--tessera-danger);
+.linkButton:disabled {
+  color: var(--tessera-text-subtle);
+  cursor: default;
 }
 
 .error {
   color: var(--tessera-danger);
+  font-weight: 500;
 }

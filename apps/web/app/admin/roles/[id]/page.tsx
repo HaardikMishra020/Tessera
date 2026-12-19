@@ -7,6 +7,7 @@ import { tenantGate } from '@/components/admin/tenant-gate';
 import { adminGet } from '@/lib/admin/api';
 import type { PermissionGroup, RoleDetail } from '@/lib/admin/roles';
 import { adminSession } from '@/lib/admin/session';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /** Edit, rename or delete a custom role; a system role is shown read-only (R5.7). */
 export default async function RolePage({ params }: { params: Promise<{ id: string }> }) {
@@ -24,16 +25,27 @@ export default async function RolePage({ params }: { params: Promise<{ id: strin
     session.kind === 'platform' || session.kind === 'tenant' ? [...session.permissions] : [];
   return (
     <>
-      <h1>
-        Role {role.name}
-        {role.isSystem ? <span className={roleStyles.badge}>System</span> : null}
-      </h1>
-      <p>
-        <Link href="/admin/roles">Back to roles</Link>
-        {' · '}
-        Held by {role.userCount} {role.userCount === 1 ? 'user' : 'users'};{' '}
-        <Link href="/admin/users">assign it on the Users screen</Link>.
-      </p>
+      <TitleBar
+        title={
+          <>
+            Role {role.name}
+            {role.isSystem ? <span className={roleStyles.badge}>System</span> : null}
+          </>
+        }
+        breadcrumb={[
+          { label: 'Access' },
+          { label: 'Roles', href: '/admin/roles' },
+          { label: role.name },
+        ]}
+        description={
+          <>
+            <Link href="/admin/roles">Back to roles</Link>
+            {' · '}
+            Held by {role.userCount} {role.userCount === 1 ? 'user' : 'users'};{' '}
+            <Link href="/admin/users">assign it on the Users screen</Link>.
+          </>
+        }
+      />
       <RoleEditor
         key={`${role.name}|${role.permissions.join(',')}`}
         groups={groups}

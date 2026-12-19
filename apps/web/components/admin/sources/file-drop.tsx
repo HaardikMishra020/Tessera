@@ -135,7 +135,7 @@ export function FileDrop({ sourceId, limits }: FileDropProps) {
             <thead>
               <tr>
                 <th>File</th>
-                <th>Size</th>
+                <th className={admin.numeric}>Size</th>
                 <th>Outcome</th>
                 <th>Reason</th>
               </tr>
@@ -148,7 +148,7 @@ export function FileDrop({ sourceId, limits }: FileDropProps) {
                   data-status={f.status}
                 >
                   <td>{f.fileName}</td>
-                  <td>{formatBytes(f.size)}</td>
+                  <td className={admin.numeric}>{formatBytes(f.size)}</td>
                   <td>
                     <span className={`${styles.badge} ${STATUS_CLASS[f.status]}`}>
                       {STATUS_LABEL[f.status]}

@@ -9,6 +9,7 @@ import { adminGet, adminGetOptional } from '@/lib/admin/api';
 import type { EntityTypeDoc } from '@/lib/admin/entity-type-form';
 import { adminSession } from '@/lib/admin/session';
 import type { EntityTypeView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 export default async function EntityTypePage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
@@ -22,14 +23,24 @@ export default async function EntityTypePage({ params }: { params: Promise<{ key
   if (!type) notFound();
   return (
     <>
-      <h1>
-        Entity type {type.key} <small>(version {type.version})</small>
-      </h1>
-      <p>
-        <Link href={`/admin/uploads/${encodeURIComponent(type.key)}`}>Uploads and mapping</Link>
-        {' · '}
-        <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
-      </p>
+      <TitleBar
+        title={
+          <>
+            Entity type {type.key} <small>(version {type.version})</small>
+          </>
+        }
+        breadcrumb={[
+          { label: 'Model' },
+          { label: 'Entity types', href: '/admin/entity-types' },
+          { label: type.key },
+        ]}
+        actions={
+          <>
+            <Link href={`/admin/uploads/${encodeURIComponent(type.key)}`}>Uploads and mapping</Link>
+            <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
+          </>
+        }
+      />
       <EntityTypeEditor
         key={type.version}
         mode="edit"

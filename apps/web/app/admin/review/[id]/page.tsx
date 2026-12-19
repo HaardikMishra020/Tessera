@@ -10,6 +10,7 @@ import {
   type ReviewItemPage,
 } from '@/lib/admin/review';
 import { adminSession } from '@/lib/admin/session';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /** Pending ids fetched to find the next item after a decision. */
 const NEXT_WINDOW = 200;
@@ -43,7 +44,15 @@ export default async function ReviewItemPage({
 
   return (
     <>
-      <h1 data-testid="review-item-title">Review: {item.entityType.name}</h1>
+      <TitleBar
+        title={`Review: ${item.entityType.name}`}
+        titleTestId="review-item-title"
+        breadcrumb={[
+          { label: 'Data' },
+          { label: 'Review queue', href: '/admin/review' },
+          { label: item.entityType.name },
+        ]}
+      />
       {decided ? (
         <p role="status" className={review.notice} data-testid="review-decided">
           {decided}

@@ -53,9 +53,9 @@ export function KpiCard({ options, data, loading, error, query }: WidgetProps<Kp
           style={{
             display: 'flex',
             flexDirection: 'column',
-            fontSize: several ? 24 : 32,
-            fontWeight: 700,
-            lineHeight: several ? '30px' : '40px',
+            fontSize: several ? 24 : 'var(--tessera-text-2xl, 34px)',
+            fontWeight: 600,
+            lineHeight: several ? '30px' : '42px',
             fontVariantNumeric: 'tabular-nums',
           }}
         >
@@ -73,7 +73,7 @@ export function KpiCard({ options, data, loading, error, query }: WidgetProps<Kp
         </div>
         <div
           className="tessera-kpi__caption"
-          style={{ fontSize: 12, color: 'var(--tessera-text-muted, #5b6472)' }}
+          style={{ fontSize: 12, color: 'var(--tessera-text-muted, #a6a6a6)' }}
         >
           {options.caption ?? (column ? columnLabel(column) : '')}
         </div>

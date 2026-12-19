@@ -16,6 +16,7 @@ import {
 } from '@/lib/admin/review';
 import { adminSession } from '@/lib/admin/session';
 import { formatTime } from '@/lib/admin/sources';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 const PAGE_SIZE = 50;
 /** Values shown per item in the list. */
@@ -60,12 +61,11 @@ export default async function ReviewQueuePage({
 
   return (
     <>
-      <h1>Review queue</h1>
-      <p>
-        Records an AI parser was not sure about, or that did not pass validation, wait here instead
-        of reaching dashboards. Open one to compare it with its document, correct it if needed, and
-        approve or reject it.
-      </p>
+      <TitleBar
+        title="Review queue"
+        breadcrumb={[{ label: 'Data' }, { label: 'Review queue' }]}
+        description="Records an AI parser was not sure about, or that did not pass validation, wait here instead of reaching dashboards. Open one to compare it with its document, correct it if needed, and approve or reject it."
+      />
       {typeof params['decided'] === 'string' ? (
         <p role="status" className={review.notice} data-testid="review-decided">
           {params['decided'] === 'rejected' ? 'Item rejected.' : 'Item approved.'} No more items are
@@ -74,44 +74,46 @@ export default async function ReviewQueuePage({
       ) : null}
 
       <h2>Pending by source</h2>
-      <table className={styles.table} data-testid="review-counts">
-        <thead>
-          <tr>
-            <th>Source</th>
-            <th>Entity type</th>
-            <th className={review.numeric}>Pending</th>
-          </tr>
-        </thead>
-        <tbody>
-          {counts.counts.map((c) => (
-            <tr key={`${c.sourceId}-${c.entityTypeId}`}>
-              <td>
-                <Link
-                  href={`/admin/review${reviewQuery({ status: 'pending', sourceId: c.sourceId, entityType: c.entityTypeKey })}`}
-                >
-                  {c.sourceName}
-                </Link>
-              </td>
-              <td>{c.entityTypeKey}</td>
-              <td className={review.numeric}>{c.pending}</td>
-            </tr>
-          ))}
-          {counts.counts.length === 0 ? (
+      <div className={styles.tableWrap}>
+        <table className={styles.table} data-testid="review-counts">
+          <thead>
             <tr>
-              <td colSpan={3}>Nothing is waiting for review.</td>
+              <th>Source</th>
+              <th>Entity type</th>
+              <th className={review.numeric}>Pending</th>
             </tr>
-          ) : (
-            <tr>
-              <th scope="row" colSpan={2}>
-                Total
-              </th>
-              <td className={review.numeric} data-testid="review-total">
-                {counts.total}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {counts.counts.map((c) => (
+              <tr key={`${c.sourceId}-${c.entityTypeId}`}>
+                <td>
+                  <Link
+                    href={`/admin/review${reviewQuery({ status: 'pending', sourceId: c.sourceId, entityType: c.entityTypeKey })}`}
+                  >
+                    {c.sourceName}
+                  </Link>
+                </td>
+                <td>{c.entityTypeKey}</td>
+                <td className={review.numeric}>{c.pending}</td>
+              </tr>
+            ))}
+            {counts.counts.length === 0 ? (
+              <tr>
+                <td colSpan={3}>Nothing is waiting for review.</td>
+              </tr>
+            ) : (
+              <tr>
+                <th scope="row" colSpan={2}>
+                  Total
+                </th>
+                <td className={review.numeric} data-testid="review-total">
+                  {counts.total}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <h2>Items</h2>
       <form method="get" action="/admin/review" className={review.filters} aria-label="Filters">
@@ -160,59 +162,61 @@ export default async function ReviewQueuePage({
       </form>
 
       <div className={sources.wrap}>
-        <table className={styles.table} data-testid="review-items">
-          <thead>
-            <tr>
-              <th>Queued</th>
-              <th>Source</th>
-              <th>Entity type</th>
-              <th>Values</th>
-              <th>Confidence</th>
-              <th>Reason</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.items.map((item) => (
-              <tr key={item.id} data-testid={`review-item-${item.id}`} data-status={item.status}>
-                <td>{formatTime(item.createdAt)}</td>
-                <td>{item.source.name}</td>
-                <td>{item.entityType.name}</td>
-                <td>
-                  <dl className={review.values}>
-                    {Object.entries(item.values)
-                      .slice(0, PREVIEW_VALUES)
-                      .map(([k, v]) => (
-                        <div key={k} style={{ display: 'contents' }}>
-                          <dt>{k}</dt>
-                          <dd>{displayValue(v)}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                </td>
-                <td>
-                  <ConfidencePill confidence={item.confidence} />
-                </td>
-                <td title={item.reasonText}>{REASON_LABELS[item.reason]}</td>
-                <td>{STATUS_LABELS[item.status]}</td>
-                <td>
-                  <Link
-                    href={`/admin/review/${encodeURIComponent(item.id)}${itemQuery}`}
-                    data-testid="review-open"
-                  >
-                    {item.status === 'pending' ? 'Review' : 'Open'}
-                  </Link>
-                </td>
-              </tr>
-            ))}
-            {page.items.length === 0 ? (
+        <div className={styles.tableWrap}>
+          <table className={styles.table} data-testid="review-items">
+            <thead>
               <tr>
-                <td colSpan={8}>No items match these filters.</td>
+                <th>Queued</th>
+                <th>Source</th>
+                <th>Entity type</th>
+                <th>Values</th>
+                <th>Confidence</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th></th>
               </tr>
-            ) : null}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.items.map((item) => (
+                <tr key={item.id} data-testid={`review-item-${item.id}`} data-status={item.status}>
+                  <td>{formatTime(item.createdAt)}</td>
+                  <td>{item.source.name}</td>
+                  <td>{item.entityType.name}</td>
+                  <td>
+                    <dl className={review.values}>
+                      {Object.entries(item.values)
+                        .slice(0, PREVIEW_VALUES)
+                        .map(([k, v]) => (
+                          <div key={k} style={{ display: 'contents' }}>
+                            <dt>{k}</dt>
+                            <dd>{displayValue(v)}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                  </td>
+                  <td>
+                    <ConfidencePill confidence={item.confidence} />
+                  </td>
+                  <td title={item.reasonText}>{REASON_LABELS[item.reason]}</td>
+                  <td>{STATUS_LABELS[item.status]}</td>
+                  <td>
+                    <Link
+                      href={`/admin/review/${encodeURIComponent(item.id)}${itemQuery}`}
+                      data-testid="review-open"
+                    >
+                      {item.status === 'pending' ? 'Review' : 'Open'}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+              {page.items.length === 0 ? (
+                <tr>
+                  <td colSpan={8}>No items match these filters.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </div>
       <nav className={review.pager} aria-label="Review pages">
         <span>{page.total === 0 ? 'No items' : `${offset + 1} to ${last} of ${page.total}`}</span>

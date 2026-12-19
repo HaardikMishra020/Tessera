@@ -42,7 +42,7 @@ export function Table({ options, data, loading, error, query }: WidgetProps<Tabl
 
   const cell: CSSProperties = {
     padding: options.dense ? '4px 8px' : '8px 12px',
-    borderBottom: '1px solid var(--tessera-border, #e2e5ea)',
+    borderBottom: '1px solid var(--tessera-border, #2e2e2e)',
     fontSize: 13,
     whiteSpace: 'nowrap',
   };
@@ -61,6 +61,7 @@ export function Table({ options, data, loading, error, query }: WidgetProps<Tabl
                     ...cell,
                     textAlign: c.align,
                     fontWeight: 600,
+                    background: 'var(--tessera-surface, #1a1a1a)',
                     position: 'sticky',
                     top: 0,
                   }}

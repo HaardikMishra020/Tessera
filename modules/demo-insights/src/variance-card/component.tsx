@@ -17,7 +17,7 @@ const COMPARISON_NAMES: Readonly<Record<Comparison, string>> = {
 
 const ARROWS = { up: '▲', down: '▼', unchanged: '■', unknown: '' } as const;
 
-const mutedStyle: CSSProperties = { fontSize: 12, color: 'var(--tessera-text-muted, #5b6472)' };
+const mutedStyle: CSSProperties = { fontSize: 12, color: 'var(--tessera-text-muted, #a6a6a6)' };
 
 function percentText(ratio: number, locale: string): string {
   return new Intl.NumberFormat(locale, {

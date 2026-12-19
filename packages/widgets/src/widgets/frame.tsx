@@ -24,11 +24,11 @@ const frameStyle: CSSProperties = {
   minHeight: 0,
   boxSizing: 'border-box',
   padding: '12px 16px',
-  border: '1px solid var(--tessera-border, #e2e5ea)',
-  borderRadius: 8,
-  background: 'var(--tessera-surface, #fff)',
+  border: '1px solid var(--tessera-border, #2e2e2e)',
+  borderRadius: 'var(--tessera-radius, 4px)',
+  background: 'var(--tessera-surface, #1a1a1a)',
   fontFamily: 'var(--tessera-font, system-ui, sans-serif)',
-  color: 'var(--tessera-text, #1d2430)',
+  color: 'var(--tessera-text, #ededed)',
 };
 
 const titleStyle: CSSProperties = {
@@ -44,14 +44,14 @@ const stateStyle: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   fontSize: 13,
-  color: 'var(--tessera-text-muted, #5b6472)',
+  color: 'var(--tessera-text-muted, #a6a6a6)',
 };
 
 const warningStyle: CSSProperties = {
   margin: '8px 0 0',
   fontSize: 12,
   lineHeight: '16px',
-  color: 'var(--tessera-warning, #8a5300)',
+  color: 'var(--tessera-warning-text, #f5b544)',
 };
 
 export function WidgetFrame({
@@ -68,7 +68,7 @@ export function WidgetFrame({
       <div
         className="tessera-widget__error"
         role="alert"
-        style={{ ...stateStyle, color: '#b42318' }}
+        style={{ ...stateStyle, color: 'var(--tessera-danger, #ff8a7a)' }}
       >
         {error}
       </div>
@@ -106,18 +106,53 @@ export function WidgetFrame({
   );
 }
 
-/** Categorical colours for chart series, in order. Brand-neutral; the portal theme can override. */
+/**
+ * Categorical colours for chart series, in order (Spec 10, R10.20): the `--tessera-series-*` tokens,
+ * so a chart follows the theme, with the dark theme's values as fallbacks for a page without the
+ * stylesheet. Recharts passes them to SVG `fill` and `stroke`, which accept `var(...)`.
+ */
 export const CHART_COLOURS = [
-  '#3056d3',
-  '#e07b39',
-  '#2a9d8f',
-  '#8e44ad',
-  '#c0392b',
-  '#7f8c8d',
-  '#f1c40f',
-  '#16a085',
+  'var(--tessera-series-1, #f5b544)',
+  'var(--tessera-series-2, #6cb6ff)',
+  'var(--tessera-series-3, #6ee7a0)',
+  'var(--tessera-series-4, #ff8a7a)',
+  'var(--tessera-series-5, #c4a1ff)',
+  'var(--tessera-series-6, #5eead4)',
+  'var(--tessera-series-7, #f0abfc)',
+  'var(--tessera-series-8, #bfbfbf)',
 ] as const;
 
 export function seriesColour(index: number): string {
   return CHART_COLOURS[index % CHART_COLOURS.length] ?? CHART_COLOURS[0];
 }
+
+/** Grid lines behind a chart's plot area. */
+export const CHART_GRID_COLOUR = 'var(--tessera-border, #2e2e2e)';
+
+/** Axis lines, tick marks and tick labels, from the tokens in both themes (R10.20). */
+export const CHART_AXIS_PROPS = {
+  stroke: 'var(--tessera-border-strong, #707070)',
+  tick: { fill: 'var(--tessera-text-muted, #a6a6a6)' },
+  fontSize: 12,
+} as const;
+
+/** The hover tooltip: a raised surface with the theme's text and border. */
+export const CHART_TOOLTIP_PROPS = {
+  contentStyle: {
+    background: 'var(--tessera-surface-raised, #222222)',
+    border: '1px solid var(--tessera-border, #2e2e2e)',
+    borderRadius: 'var(--tessera-radius-small, 3px)',
+    color: 'var(--tessera-text, #ededed)',
+  },
+  labelStyle: { color: 'var(--tessera-text, #ededed)' },
+} as const;
+
+/** The hover highlight: a soft band behind a bar, a line across a line chart. */
+export const CHART_CURSOR_FILL = 'var(--tessera-accent-soft, rgba(245, 181, 68, 0.13))';
+export const CHART_CURSOR_STROKE = 'var(--tessera-border-strong, #707070)';
+
+/** The legend's labels; each swatch keeps its series colour. */
+export const CHART_LEGEND_STYLE: CSSProperties = {
+  color: 'var(--tessera-text-muted, #a6a6a6)',
+  fontSize: 12,
+};

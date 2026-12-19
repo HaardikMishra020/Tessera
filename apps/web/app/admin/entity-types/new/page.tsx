@@ -6,6 +6,7 @@ import { adminGet } from '@/lib/admin/api';
 import { EMPTY_ENTITY_TYPE, type ArchetypeTemplate } from '@/lib/admin/entity-type-form';
 import { adminSession } from '@/lib/admin/session';
 import type { EntityTypeView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /** `POST /entity-types` with a document built in the form or written as JSON (Spec 09, R9.7). */
 export default async function NewEntityTypePage() {
@@ -18,11 +19,15 @@ export default async function NewEntityTypePage() {
   ]);
   return (
     <>
-      <h1>Create an entity type</h1>
-      <p>
-        Start from an archetype or from scratch. The transaction archetype references the party and
-        item types; create those first or change the references.
-      </p>
+      <TitleBar
+        title="Create an entity type"
+        breadcrumb={[
+          { label: 'Model' },
+          { label: 'Entity types', href: '/admin/entity-types' },
+          { label: 'New' },
+        ]}
+        description="Start from an archetype or from scratch. The transaction archetype references the party and item types; create those first or change the references."
+      />
       <EntityTypeEditor
         mode="create"
         archetypes={archetypes}

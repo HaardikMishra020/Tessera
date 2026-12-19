@@ -30,7 +30,15 @@ export function WidgetGallery({
         <section key={type.key} className="tessera-gallery__type" aria-label={type.name}>
           <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>{type.name}</h2>
           {type.description ? (
-            <p style={{ margin: '0 0 12px', fontSize: 13, color: '#5b6472' }}>{type.description}</p>
+            <p
+              style={{
+                margin: '0 0 12px',
+                fontSize: 13,
+                color: 'var(--tessera-text-muted, #a6a6a6)',
+              }}
+            >
+              {type.description}
+            </p>
           ) : null}
           <div style={gridStyle}>
             {type.examples.map((example) => (

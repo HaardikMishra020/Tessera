@@ -6,6 +6,7 @@ import { CreateTenantForm } from '@/components/admin/create-tenant-form';
 import { adminGet } from '@/lib/admin/api';
 import { actingTenant, adminSession, hasPermission } from '@/lib/admin/session';
 import type { OnboardingView, TenantOnboardingProgress, TenantView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 const SECTIONS = [
   [
@@ -35,36 +36,40 @@ export default async function AdminHome() {
     const progressOf = new Map(progress.map((p) => [p.tenantId, p]));
     return (
       <>
-        <h1>Tenants</h1>
-        <table className={styles.table} data-testid="tenant-list">
-          <thead>
-            <tr>
-              <th>Slug</th>
-              <th>Name</th>
-              <th>Status</th>
-              <th>Created</th>
-              <th>Onboarding</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tenants.map((t) => (
-              <tr key={t.id} data-testid={`tenant-${t.slug}`}>
-                <td>{t.slug}</td>
-                <td>{t.name}</td>
-                <td>{t.status}</td>
-                <td>{t.createdAt.slice(0, 10)}</td>
-                <td>
-                  <OnboardingLink slug={t.slug} progress={progressOf.get(t.id)} />
-                </td>
+        <TitleBar
+          title="Tenants"
+          actions={
+            <Link href="/admin/ai-usage" data-testid="platform-ai-usage">
+              AI usage of every tenant
+            </Link>
+          }
+        />
+        <div className={styles.tableWrap}>
+          <table className={styles.table} data-testid="tenant-list">
+            <thead>
+              <tr>
+                <th>Slug</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Onboarding</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>
-          <Link href="/admin/ai-usage" data-testid="platform-ai-usage">
-            AI usage of every tenant
-          </Link>
-        </p>
+            </thead>
+            <tbody>
+              {tenants.map((t) => (
+                <tr key={t.id} data-testid={`tenant-${t.slug}`}>
+                  <td>{t.slug}</td>
+                  <td>{t.name}</td>
+                  <td>{t.status}</td>
+                  <td>{t.createdAt.slice(0, 10)}</td>
+                  <td>
+                    <OnboardingLink slug={t.slug} progress={progressOf.get(t.id)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <h2>Act on a tenant</h2>
         <ActAsSelect
           tenants={tenants.map((t) => ({ slug: t.slug, name: t.name }))}
@@ -82,7 +87,7 @@ export default async function AdminHome() {
     : null;
   return (
     <>
-      <h1>{tenant?.name ?? 'Administration'}</h1>
+      <TitleBar title={tenant?.name ?? 'Administration'} />
       {onboarding && onboarding.completed < onboarding.total ? (
         <p className={styles.alert} data-testid="onboarding-callout">
           Onboarding: {onboarding.completed} of {onboarding.total} steps complete.{' '}

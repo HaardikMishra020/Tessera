@@ -1,48 +1,84 @@
-/* Assistant and approval queue (Spec 06, R6.9 to R6.18). */
+/*
+ * Assistant and approval queue (Spec 06, R6.9 to R6.18). Follows the building blocks in
+ * ../admin.module.css (R10.16).
+ */
 
 .muted {
   color: var(--tessera-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-sm);
 }
 
+/* Proposal status badge: the status word is the text; colour repeats it (R10.2). */
 .badge {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  border: 1px solid var(--tessera-border-strong);
-  background: var(--tessera-surface);
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--tessera-space-2);
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-surface-raised);
+  color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .badge[data-status='proposed'] {
-  background: var(--tessera-accent-soft);
+  background: var(--tessera-info-bg);
+  color: var(--tessera-info);
+  border-color: transparent;
+}
+
+.badge[data-status='approved'] {
+  background: var(--tessera-success-bg);
+  color: var(--tessera-success);
+  border-color: transparent;
+}
+
+.badge[data-status='rejected'] {
+  background: var(--tessera-danger-bg);
+  color: var(--tessera-danger);
+  border-color: transparent;
 }
 
 .badge[data-status='invalid'],
 .badge[data-status='failed'] {
   color: var(--tessera-warning-text);
   background: var(--tessera-warning-bg);
+  border-color: transparent;
 }
 
 .object {
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid var(--tessera-border-strong);
+  margin: var(--tessera-space-4) 0;
+  padding: var(--tessera-space-4) var(--tessera-space-5);
+  border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
-  background: var(--tessera-surface-raised);
+  background: var(--tessera-surface);
 }
 
 .object h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--tessera-space-2);
+  font-size: var(--tessera-text-md);
+  font-weight: 600;
+}
+
+.object code {
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
 }
 
 .object[data-has-issues='true'] {
-  border-color: var(--tessera-warning-text);
+  border-color: var(--tessera-warning);
+  border-left-width: 3px;
 }
 
 .issues {
-  margin: 0.5rem 0;
-  padding-left: 1.25rem;
+  margin: var(--tessera-space-2) 0;
+  padding: var(--tessera-space-3) var(--tessera-space-4) var(--tessera-space-3)
+    var(--tessera-space-7);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-warning-bg);
   color: var(--tessera-warning-text);
 }
 
@@ -51,16 +87,20 @@
 }
 
 .preview {
-  margin: 1rem 0 0;
+  margin: var(--tessera-space-4) 0 0;
 }
 
 .preview figcaption {
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
+  margin-bottom: var(--tessera-space-2);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .cellTitle {
-  font-size: 0.75rem;
+  font-size: var(--tessera-text-xs);
   color: var(--tessera-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -70,20 +110,49 @@
 .json {
   max-height: 24rem;
   overflow: auto;
-  font-size: 0.8125rem;
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
 }
 
 .actionsPanel {
-  margin: 1.5rem 0;
+  margin: var(--tessera-space-6) 0;
 }
 
 .links {
-  padding-left: 1.25rem;
+  padding-left: var(--tessera-space-5);
+  line-height: 1.8;
 }
 
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 0.5rem 0 1rem;
+  gap: var(--tessera-space-1);
+  margin: var(--tessera-space-2) 0 var(--tessera-space-4);
+  border-bottom: 1px solid var(--tessera-border);
+}
+
+.filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tessera-control-height);
+  padding: 0 var(--tessera-space-3);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-base);
+  text-decoration: none;
+  transition:
+    color var(--tessera-transition),
+    border-color var(--tessera-transition);
+}
+
+.filters a:hover {
+  color: var(--tessera-text);
+  border-bottom-color: var(--tessera-border-strong);
+}
+
+.filters a[aria-current='page'] {
+  color: var(--tessera-text);
+  border-bottom-color: var(--tessera-accent);
+  font-weight: 600;
 }

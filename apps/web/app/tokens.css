@@ -1,35 +1,119 @@
 /*
- * Design tokens shared by the portal and the admin console (R2.17). The widget package reads the
- * `--tessera-*` variables inline, so a tenant theme later only has to override this block. A light
- * neutral palette with one accent; the tokens move to @tessera/ui when that package arrives.
+ * Design tokens shared by the portal and the admin console (R2.17, Spec 10). The widget package
+ * reads the `--tessera-*` variables inline, so every dashboard follows the theme. "Carbon and
+ * amber": dark under :root (the default, R10.8), light under [data-theme='light'] (R10.1). The
+ * root layout sets data-theme from the `tessera-theme` cookie (R10.7). tokens.test.ts checks the
+ * contrast of every text pair (R10.4) and that every variable used is defined in both themes.
+ *
+ * --tessera-accent is the accent for text, links, borders and small marks; primary buttons use
+ * --tessera-accent-fill, which stays bright amber in both themes with dark text on it.
  */
 :root {
-  --tessera-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --tessera-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --tessera-text: #1d2430;
-  --tessera-text-muted: #5b6472;
-  --tessera-text-subtle: #8a93a2;
-  --tessera-border: #e2e5ea;
-  --tessera-border-strong: #c9ced6;
+  color-scheme: dark;
+  --tessera-font: var(--font-plex-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tessera-font-heading: var(--tessera-font);
+  --tessera-font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --tessera-background: #121212;
+  --tessera-surface: #1a1a1a;
+  --tessera-surface-raised: #222222;
+  --tessera-border: #2e2e2e;
+  --tessera-border-strong: #707070;
+  --tessera-text: #ededed;
+  --tessera-text-muted: #a6a6a6;
+  --tessera-text-subtle: #929292;
+  --tessera-accent: #f5b544;
+  --tessera-accent-soft: rgba(245, 181, 68, 0.13);
+  --tessera-accent-text: #1a1206;
+  --tessera-accent-fill: #f5b544;
+  --tessera-accent-fill-text: #1a1206;
+  --tessera-danger: #ff8a7a;
+  --tessera-danger-bg: rgba(255, 138, 122, 0.12);
+  --tessera-success: #6ee7a0;
+  --tessera-success-bg: rgba(110, 231, 160, 0.11);
+  --tessera-warning: #f5b544;
+  --tessera-warning-text: #f5b544;
+  --tessera-warning-bg: rgba(245, 181, 68, 0.12);
+  --tessera-info: #9ecbff;
+  --tessera-info-bg: rgba(158, 203, 255, 0.11);
+  --tessera-focus: #f5b544;
+  --tessera-overlay: rgba(0, 0, 0, 0.6);
+  --tessera-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --tessera-shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  --tessera-series-1: #f5b544;
+  --tessera-series-2: #6cb6ff;
+  --tessera-series-3: #6ee7a0;
+  --tessera-series-4: #ff8a7a;
+  --tessera-series-5: #c4a1ff;
+  --tessera-series-6: #5eead4;
+  --tessera-series-7: #f0abfc;
+  --tessera-series-8: #bfbfbf;
+
+  --tessera-focus-ring: 0 0 0 2px var(--tessera-focus);
+  --tessera-radius: 4px;
+  --tessera-radius-small: 3px;
+  --tessera-radius-card: 14px;
+  --tessera-row-height: 40px;
+  --tessera-control-height: 40px;
+  --tessera-text-xs: 12px;
+  --tessera-text-sm: 13px;
+  --tessera-text-base: 14px;
+  --tessera-text-md: 16px;
+  --tessera-text-lg: 20px;
+  --tessera-text-xl: 28px;
+  --tessera-text-2xl: 34px;
+  --tessera-space-1: 4px;
+  --tessera-space-2: 8px;
+  --tessera-space-3: 12px;
+  --tessera-space-4: 16px;
+  --tessera-space-5: 20px;
+  --tessera-space-6: 24px;
+  --tessera-space-7: 32px;
+  --tessera-space-8: 40px;
+  --tessera-transition: 160ms ease;
+  /* Height of one layout grid row; a widget with h: 3 is three of these plus the gaps between. */
+  --tessera-row: 72px;
+  --tessera-gap: 16px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --tessera-background: #f5f5f2;
   --tessera-surface: #ffffff;
-  --tessera-surface-raised: #f7f8fa;
-  --tessera-background: #f2f4f7;
-  --tessera-accent: #3056d3;
-  --tessera-accent-soft: #e8edfb;
+  --tessera-surface-raised: #fafaf8;
+  --tessera-border: #e4e2dd;
+  --tessera-border-strong: #8a877f;
+  --tessera-text: #1c1b19;
+  --tessera-text-muted: #57544e;
+  --tessera-text-subtle: #6b6760;
+  --tessera-accent: #9a5b00;
+  --tessera-accent-soft: rgba(154, 91, 0, 0.1);
   --tessera-accent-text: #ffffff;
+  --tessera-accent-fill: #f5b544;
+  --tessera-accent-fill-text: #1a1206;
   --tessera-danger: #b42318;
   --tessera-danger-bg: #fdecea;
   --tessera-success: #1f7a4d;
   --tessera-success-bg: #e6f4ec;
-  --tessera-warning-bg: #fff4d6;
+  --tessera-warning: #7a4b00;
   --tessera-warning-text: #7a4b00;
-  --tessera-focus: #9db1f0;
-  --tessera-radius: 8px;
-  --tessera-radius-small: 5px;
-  --tessera-shadow: 0 1px 2px rgba(29, 36, 48, 0.06);
-  /* Height of one layout grid row; a widget with h: 3 is three of these plus the gaps between. */
-  --tessera-row: 72px;
-  --tessera-gap: 16px;
+  --tessera-warning-bg: #fff4d6;
+  --tessera-info: #1d5fa8;
+  --tessera-info-bg: #e7f0fb;
+  --tessera-focus: #9a5b00;
+  --tessera-overlay: rgba(28, 27, 25, 0.4);
+  --tessera-shadow: 0 1px 2px rgba(28, 27, 25, 0.08);
+  --tessera-shadow-raised: 0 8px 24px rgba(28, 27, 25, 0.12);
+
+  --tessera-series-1: #b26b00;
+  --tessera-series-2: #1d6fd1;
+  --tessera-series-3: #1f8a55;
+  --tessera-series-4: #c2410c;
+  --tessera-series-5: #7c4dcc;
+  --tessera-series-6: #0f8b8d;
+  --tessera-series-7: #b8338a;
+  --tessera-series-8: #6b6b6b;
 }
 
 html,
@@ -38,11 +122,29 @@ body {
   background: var(--tessera-background);
   color: var(--tessera-text);
   font-family: var(--tessera-font);
+  font-size: var(--tessera-text-base);
   -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: var(--tessera-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* Links in a table row read as names, not as prose links: underlined on hover and focus only. */
+table a:not([class]) {
+  text-decoration: none;
+}
+
+table a:not([class]):hover,
+table a:not([class]):focus-visible {
+  text-decoration: underline;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tessera-border-strong) transparent;
 }
 
 button,
@@ -55,61 +157,105 @@ textarea {
 
 :focus-visible {
   outline: 2px solid var(--tessera-focus);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
-/* Sign-in card, shared by the portal and the platform console. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* Sign-in card, shared by the portal and the platform console (console building blocks). */
 
 .tessera-sign-in {
-  width: 100%;
+  width: calc(100% - 2 * var(--tessera-space-4));
   max-width: 24rem;
-  margin: 10vh auto 0;
-  padding: 28px;
+  margin: 12vh auto 0;
+  padding: var(--tessera-space-7);
   box-sizing: border-box;
   border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
-  box-shadow: var(--tessera-shadow);
+  box-shadow: var(--tessera-shadow-raised);
 }
 
 .tessera-sign-in h1 {
-  margin: 0 0 4px;
-  font-size: 20px;
+  margin: 0 0 var(--tessera-space-1);
+  font-size: var(--tessera-text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .tessera-sign-in > p {
-  margin: 0 0 20px;
+  margin: 0 0 var(--tessera-space-6);
   color: var(--tessera-text-muted);
-  font-size: 14px;
+  font-size: var(--tessera-text-base);
+  line-height: 1.5;
 }
 
 .tessera-sign-in__form {
   display: grid;
-  gap: 14px;
+  gap: var(--tessera-space-4);
 }
 
 .tessera-sign-in__form label {
   display: grid;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--tessera-space-1);
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
   color: var(--tessera-text-muted);
 }
 
 .tessera-sign-in__form input {
-  padding: 8px 10px;
+  height: var(--tessera-control-height);
+  box-sizing: border-box;
+  padding: 0 var(--tessera-space-3);
+  background: var(--tessera-background);
+  color: var(--tessera-text);
   border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  font-size: 14px;
+  border-radius: var(--tessera-radius);
+  font-size: var(--tessera-text-base);
+  transition:
+    border-color var(--tessera-transition),
+    box-shadow var(--tessera-transition);
+}
+
+.tessera-sign-in__form input:hover {
+  border-color: var(--tessera-text-muted);
+}
+
+.tessera-sign-in__form input:focus {
+  outline: none;
+  border-color: var(--tessera-focus);
+  box-shadow: 0 0 0 1px var(--tessera-focus);
+}
+
+.tessera-sign-in__form input[aria-invalid='true'] {
+  border-color: var(--tessera-danger);
 }
 
 .tessera-sign-in__form button {
-  padding: 9px 14px;
-  border: 1px solid var(--tessera-accent);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-accent);
-  color: var(--tessera-accent-text);
+  height: var(--tessera-control-height);
+  margin-top: var(--tessera-space-1);
+  padding: 0 var(--tessera-space-4);
+  border: 1px solid var(--tessera-accent-fill);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-accent-fill);
+  color: var(--tessera-accent-fill-text);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition);
+}
+
+.tessera-sign-in__form button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tessera-accent-fill) 86%, var(--tessera-text));
+  border-color: color-mix(in srgb, var(--tessera-accent-fill) 86%, var(--tessera-text));
 }
 
 .tessera-sign-in__form button:disabled {
@@ -119,9 +265,11 @@ textarea {
 
 .tessera-sign-in__form [role='alert'] {
   margin: 0;
-  padding: 8px 10px;
-  border-radius: var(--tessera-radius-small);
+  padding: var(--tessera-space-2) var(--tessera-space-3);
+  border: 1px solid var(--tessera-danger);
+  border-left-width: 3px;
+  border-radius: var(--tessera-radius);
   background: var(--tessera-danger-bg);
-  color: var(--tessera-danger);
-  font-size: 13px;
+  color: var(--tessera-text);
+  font-size: var(--tessera-text-sm);
 }

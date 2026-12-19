@@ -18,7 +18,7 @@ export function TextBlock({ options, loading, error }: WidgetProps<TextBlockOpti
           textAlign: options.align,
           fontSize: muted ? 12 : 14,
           lineHeight: 1.5,
-          color: muted ? 'var(--tessera-text-muted, #5b6472)' : undefined,
+          color: muted ? 'var(--tessera-text-muted, #a6a6a6)' : undefined,
         }}
       >
         {options.heading ? (

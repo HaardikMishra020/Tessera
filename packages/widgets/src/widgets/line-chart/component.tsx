@@ -21,7 +21,15 @@ import {
   toSeries,
 } from '../chart-data';
 import { metricColumns, timeColumn } from '../columns';
-import { WidgetFrame, seriesColour } from '../frame';
+import {
+  CHART_AXIS_PROPS,
+  CHART_CURSOR_STROKE,
+  CHART_GRID_COLOUR,
+  CHART_LEGEND_STYLE,
+  CHART_TOOLTIP_PROPS,
+  WidgetFrame,
+  seriesColour,
+} from '../frame';
 
 export function LineChartWidget({
   options,
@@ -51,11 +59,17 @@ export function LineChartWidget({
       <div className="tessera-chart" style={{ flex: 1, minHeight: 160 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--tessera-border, #e2e5ea)" />
-            <XAxis dataKey={CHART_LABEL_KEY} fontSize={12} />
-            <YAxis tickFormatter={valueTick} fontSize={12} />
-            <Tooltip formatter={(value, name) => [formatter(value, name), name]} />
-            {options.showLegend && series.length > 1 ? <Legend /> : null}
+            <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOUR} />
+            <XAxis {...CHART_AXIS_PROPS} dataKey={CHART_LABEL_KEY} />
+            <YAxis {...CHART_AXIS_PROPS} tickFormatter={valueTick} />
+            <Tooltip
+              {...CHART_TOOLTIP_PROPS}
+              cursor={{ stroke: CHART_CURSOR_STROKE }}
+              formatter={(value, name) => [formatter(value, name), name]}
+            />
+            {options.showLegend && series.length > 1 ? (
+              <Legend wrapperStyle={CHART_LEGEND_STYLE} />
+            ) : null}
             {series.map((s, i) => (
               <Line
                 key={s.key}

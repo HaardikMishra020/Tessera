@@ -1,10 +1,13 @@
-/* Records list and lineage drawer (R2.24). Colours and radii come from app/tokens.css. */
+/*
+ * Records list and lineage drawer (R2.24). Follows the building blocks in ../admin.module.css
+ * (R10.16); colours and sizes come from app/tokens.css.
+ */
 
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(29, 36, 48, 0.28);
+  background: var(--tessera-overlay);
 }
 
 .drawer {
@@ -15,9 +18,10 @@
   z-index: 50;
   width: min(44rem, 100vw);
   overflow-y: auto;
+  box-sizing: border-box;
   background: var(--tessera-background);
   border-left: 1px solid var(--tessera-border);
-  box-shadow: -8px 0 24px rgba(29, 36, 48, 0.12);
+  box-shadow: var(--tessera-shadow-raised);
   display: flex;
   flex-direction: column;
 }
@@ -29,28 +33,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
+  gap: var(--tessera-space-4);
+  min-height: 56px;
+  padding: var(--tessera-space-2) var(--tessera-space-6);
   background: var(--tessera-surface);
   border-bottom: 1px solid var(--tessera-border);
 }
 
 .drawerHeader h2 {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--tessera-text-md);
+  font-weight: 600;
 }
 
 .drawerBody {
   display: grid;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem 2rem;
+  gap: var(--tessera-space-5);
+  padding: var(--tessera-space-5) var(--tessera-space-6) var(--tessera-space-7);
 }
 
 .headline {
   margin: 0;
-  padding: 0.75rem 1rem;
+  padding: var(--tessera-space-3) var(--tessera-space-4);
+  border: 1px solid var(--tessera-border);
+  border-left: 3px solid var(--tessera-accent);
   border-radius: var(--tessera-radius);
-  background: var(--tessera-accent-soft);
+  background: var(--tessera-surface);
   color: var(--tessera-text);
   line-height: 1.5;
 }
@@ -59,37 +67,45 @@
   background: var(--tessera-surface);
   border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
-  padding: 1rem 1.25rem;
+  padding: var(--tessera-space-4) var(--tessera-space-5);
 }
 
 .panel h3 {
-  margin: 0 0 0.75rem;
-  font-size: 0.9375rem;
+  margin: 0 0 var(--tessera-space-3);
+  font-size: var(--tessera-text-base);
+  font-weight: 600;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--tessera-space-2);
 }
 
 .facts {
   display: grid;
   grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
-  gap: 0.35rem 1rem;
+  gap: var(--tessera-space-2) var(--tessera-space-4);
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-base);
 }
 
 .facts dt {
-  color: var(--tessera-text-muted);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-sm);
 }
 
 .facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts code {
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
 }
 
 .divider {
-  margin: 0.75rem 0;
+  margin: var(--tessera-space-3) 0;
   border: 0;
   border-top: 1px solid var(--tessera-border);
 }
@@ -97,53 +113,68 @@
 .step {
   display: inline-grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--tessera-radius-small);
   background: var(--tessera-accent);
   color: var(--tessera-accent-text);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
 }
 
 .connector {
   display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 1px var(--tessera-space-2);
+  border-radius: var(--tessera-radius-small);
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xs);
+  font-weight: 500;
+  line-height: 1.5;
   background: var(--tessera-surface-raised);
   color: var(--tessera-text-muted);
   border: 1px solid var(--tessera-border);
 }
 
 .payload {
-  margin: 0.75rem 0 0;
+  margin: var(--tessera-space-3) 0 0;
 }
 
 .payload summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tessera-control-height);
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-muted);
+  transition: color var(--tessera-transition);
+}
+
+.payload summary:hover {
+  color: var(--tessera-text);
 }
 
 .payload pre {
-  margin: 0.5rem 0 0;
-  padding: 0.75rem;
+  margin: var(--tessera-space-2) 0 0;
+  padding: var(--tessera-space-3);
   max-height: 18rem;
   overflow: auto;
-  border-radius: var(--tessera-radius-small);
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
   background: var(--tessera-surface-raised);
+  color: var(--tessera-text);
   font-family: var(--tessera-font-mono);
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
   line-height: 1.45;
 }
 
 .pager {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+  flex-wrap: wrap;
+  gap: var(--tessera-space-4);
+  margin: var(--tessera-space-3) 0 0;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-muted);
+  font-variant-numeric: tabular-nums;
 }

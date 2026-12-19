@@ -10,6 +10,7 @@ import {
   type ProposalSummaryView,
 } from '@/lib/admin/assistant';
 import { adminSession, hasPermission } from '@/lib/admin/session';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /**
  * `/admin/approvals` (Spec 06, R6.14): the assistant's proposals by status, newest first. Approved
@@ -30,17 +31,22 @@ export default async function ApprovalsPage({
   );
   return (
     <>
-      <h1>Approvals</h1>
-      <p>
-        Proposals from the assistant. Open one to see its objects, validation and preview, then
-        edit, approve or reject it. Approval creates drafts; publishing stays a separate step.
-        {hasPermission(session, 'ai.generate') ? (
+      <TitleBar
+        title="Approvals"
+        breadcrumb={[{ label: 'AI' }, { label: 'Approvals' }]}
+        description={
           <>
-            {' '}
-            <Link href="/admin/assistant">Ask the assistant</Link>.
+            Proposals from the assistant. Open one to see its objects, validation and preview, then
+            edit, approve or reject it. Approval creates drafts; publishing stays a separate step.
+            {hasPermission(session, 'ai.generate') ? (
+              <>
+                {' '}
+                <Link href="/admin/assistant">Ask the assistant</Link>.
+              </>
+            ) : null}
           </>
-        ) : null}
-      </p>
+        }
+      />
       <nav className={styles.filters} aria-label="Filter by status">
         <Link href="/admin/approvals" aria-current={status ? undefined : 'page'}>
           All

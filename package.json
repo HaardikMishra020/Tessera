@@ -20,6 +20,7 @@
     "gate:05": "tsx e2e/gate-05.run.ts",
     "gate:06": "tsx e2e/gate-06.run.ts",
     "gate:09": "tsx e2e/gate-09.run.ts",
+    "gate:10": "tsx e2e/gate-10.run.ts",
     "lint": "pnpm modules:gen && eslint . --ignore-pattern tooling/lint/fixtures && depcruise apps packages modules --config .dependency-cruiser.cjs && pnpm --filter @tessera/schemas json:check",
     "typecheck": "turbo run typecheck && tsc -p scripts/tsconfig.json",
     "format": "prettier --write .",

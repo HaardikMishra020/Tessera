@@ -13,6 +13,8 @@ export interface GridCell {
 export interface GridPlacement {
   gridColumn: string;
   gridRow: string;
+  /** The height in rows, for the phone layout that stacks widgets in one column (Spec 10). */
+  '--tessera-cell-rows': string;
 }
 
 /** CSS grid lines are 1-based and `span` counts cells, so `{x: 4, w: 8}` is `5 / span 8`. */
@@ -20,6 +22,7 @@ export function gridPlacement(cell: GridCell): GridPlacement {
   return {
     gridColumn: `${cell.x + 1} / span ${cell.w}`,
     gridRow: `${cell.y + 1} / span ${cell.h}`,
+    '--tessera-cell-rows': String(cell.h),
   };
 }
 

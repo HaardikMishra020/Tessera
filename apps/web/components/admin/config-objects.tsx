@@ -23,6 +23,7 @@ import styles from './admin.module.css';
 import { ConfigObjectEditor } from './forms/config-object-editor';
 import { JsonEditorForm } from './json-editor-form';
 import { SchemaOutline } from './schema-outline';
+import { TitleBar } from './shell/title-bar';
 
 /**
  * Server components for pages, menus, filter sets and FX rate tables (R1.30, R1.32, R1.36): list
@@ -146,26 +147,35 @@ export async function ConfigObjectList({
   const objects = await adminGet<ConfigObjectSummary[]>(`/config/${kind}`);
   return (
     <>
-      <h1>{meta.title}</h1>
-      <p>
-        <Link href={`/admin/${kind}/new`}>Create a {meta.singular}</Link>
-        {kind !== 'pages' ? (
+      <TitleBar
+        title={meta.title}
+        breadcrumb={[{ label: 'Dashboards' }, { label: meta.title }]}
+        actions={
           <>
-            {' · '}
-            <Link href={`/admin/import?kind=${meta.importMember}`} data-testid={`${kind}-import`}>
-              Import JSON
+            {kind !== 'pages' ? (
+              <Link
+                href={`/admin/import?kind=${meta.importMember}`}
+                className={`${styles.button} ${styles.secondary}`}
+                data-testid={`${kind}-import`}
+              >
+                Import JSON
+              </Link>
+            ) : null}
+            {kind === 'pages' ? (
+              <Link
+                href="/admin/pages/new/build"
+                className={`${styles.button} ${styles.secondary}`}
+                data-testid="pages-new-build"
+              >
+                New page from blank
+              </Link>
+            ) : null}
+            <Link href={`/admin/${kind}/new`} className={styles.button}>
+              Create a {meta.singular}
             </Link>
           </>
-        ) : null}
-        {kind === 'pages' ? (
-          <>
-            {' · '}
-            <Link href="/admin/pages/new/build" data-testid="pages-new-build">
-              New page from blank
-            </Link>
-          </>
-        ) : null}
-      </p>
+        }
+      />
       <table className={styles.table} data-testid={`${kind}-list`}>
         <thead>
           <tr>
@@ -229,8 +239,15 @@ export async function ConfigObjectNew({ kind }: { kind: ConfigKindSegment }) {
   };
   return (
     <>
-      <h1>Create a {meta.singular}</h1>
-      <p>Saving creates the draft under the document&apos;s key; publish it from its page.</p>
+      <TitleBar
+        title={`Create a ${meta.singular}`}
+        breadcrumb={[
+          { label: 'Dashboards' },
+          { label: meta.title, href: `/admin/${kind}` },
+          { label: 'New' },
+        ]}
+        description="Saving creates the draft under the document's key; publish it from its page."
+      />
       {kind === 'pages' ? (
         <JsonEditorForm initialValue={meta.starter()} {...editor}>
           {schemaOutline(meta)}
@@ -268,9 +285,14 @@ export async function ConfigObjectEdit({
   const unpublishedChanges = draft.publishedVersion !== draft.draftVersion;
   return (
     <>
-      <h1>
-        {meta.singular} {draft.key}
-      </h1>
+      <TitleBar
+        title={`${meta.singular} ${draft.key}`}
+        breadcrumb={[
+          { label: 'Dashboards' },
+          { label: meta.title, href: `/admin/${kind}` },
+          { label: draft.key },
+        ]}
+      />
       <p className={styles.status} data-testid="config-versions">
         Draft version {draft.draftVersion}; published version {draft.publishedVersion ?? 'none'}
         {unpublishedChanges ? ' (the draft has unpublished changes)' : ''}.

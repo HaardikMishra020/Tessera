@@ -1,9 +1,12 @@
-/* Review queue, PDF file drop, AI parser section and AI usage (Spec 03, T3.5). Tokens: app/tokens.css. */
+/*
+ * Review queue, PDF file drop, AI parser section and AI usage (Spec 03, T3.5). Follows the
+ * building blocks in ../admin.module.css (R10.16); colours and sizes come from app/tokens.css.
+ */
 
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: var(--tessera-space-5);
   align-items: start;
 }
 
@@ -15,9 +18,15 @@
 
 .viewer {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--tessera-space-2);
   position: sticky;
-  top: 1rem;
+  top: var(--tessera-space-4);
+}
+
+@media (max-width: 1100px) {
+  .viewer {
+    position: static;
+  }
 }
 
 .viewer object,
@@ -32,19 +41,32 @@
 .pages {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--tessera-space-1);
   align-items: center;
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
+  color: var(--tessera-text-muted);
 }
 
 .pageButton {
-  padding: 0.2rem 0.55rem;
+  min-width: var(--tessera-control-height);
+  min-height: var(--tessera-control-height);
+  padding: 0 var(--tessera-space-2);
   border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
+  border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
   color: var(--tessera-text);
-  font-size: 0.8125rem;
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition);
+}
+
+.pageButton:hover {
+  background: var(--tessera-surface-raised);
+  border-color: var(--tessera-text-muted);
 }
 
 .pageButton[aria-pressed='true'] {
@@ -56,23 +78,27 @@
 
 .form {
   display: grid;
-  gap: 0.9rem;
+  gap: var(--tessera-space-3);
 }
 
+/* Why the item needs review: a warning notice. */
 .reason {
-  border-left: 4px solid var(--tessera-warning-text);
+  padding: var(--tessera-space-3) var(--tessera-space-4);
+  border: 1px solid var(--tessera-warning);
+  border-left-width: 3px;
+  border-radius: var(--tessera-radius);
   background: var(--tessera-warning-bg);
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--tessera-radius-small);
-  font-size: 0.875rem;
+  color: var(--tessera-text);
+  font-size: var(--tessera-text-base);
+  line-height: 1.5;
 }
 
 .fieldRow {
   display: grid;
-  gap: 0.3rem;
-  padding: 0.6rem 0.75rem;
+  gap: var(--tessera-space-2);
+  padding: var(--tessera-space-3) var(--tessera-space-4);
   border: 1px solid var(--tessera-border);
-  border-radius: var(--tessera-radius-small);
+  border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
 }
 
@@ -82,11 +108,11 @@
 }
 
 .fieldRow[data-changed='true'] {
-  border-left: 4px solid var(--tessera-accent);
+  border-left: 3px solid var(--tessera-accent);
 }
 
 .fieldLabel {
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-sm);
   font-weight: 600;
   color: var(--tessera-text);
 }
@@ -94,19 +120,46 @@
 .inputs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--tessera-space-2);
 }
 
 .inputs input,
 .inputs select,
-.textarea {
-  padding: 0.35rem 0.5rem;
+.textarea,
+.filters select {
+  min-height: var(--tessera-control-height);
+  box-sizing: border-box;
+  padding: 0 var(--tessera-space-3);
   border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-background);
   color: var(--tessera-text);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-base);
+  transition:
+    border-color var(--tessera-transition),
+    box-shadow var(--tessera-transition);
+}
+
+.inputs input:hover:not(:disabled),
+.inputs select:hover:not(:disabled),
+.textarea:hover:not(:disabled),
+.filters select:hover:not(:disabled) {
+  border-color: var(--tessera-text-muted);
+}
+
+.inputs input:focus,
+.inputs select:focus,
+.textarea:focus,
+.filters select:focus {
+  outline: none;
+  border-color: var(--tessera-focus);
+  box-shadow: 0 0 0 1px var(--tessera-focus);
+}
+
+.inputs [aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--tessera-danger);
 }
 
 .inputs input {
@@ -121,44 +174,52 @@
 .textarea {
   width: 100%;
   min-height: 4rem;
-  box-sizing: border-box;
+  padding: var(--tessera-space-2) var(--tessera-space-3);
+  line-height: 1.45;
 }
 
 .evidence {
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--tessera-space-1);
   align-items: baseline;
 }
 
 .quote {
   background: var(--tessera-warning-bg);
   color: var(--tessera-text);
-  padding: 0 0.25rem;
-  border-radius: 3px;
+  padding: 0 var(--tessera-space-1);
+  border-radius: var(--tessera-radius-small);
   font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
 }
 
 .noEvidence {
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-subtle);
   font-style: italic;
 }
 
 .fieldError {
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-xs);
+  font-weight: 500;
   color: var(--tessera-danger);
   margin: 0;
 }
 
+/* Confidence: the figure is the text; the colour repeats its level (title gives the word). */
 .pill {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--tessera-space-2);
+  border-radius: var(--tessera-radius-small);
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xs);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
   white-space: nowrap;
   border: 1px solid var(--tessera-border);
   background: var(--tessera-surface-raised);
@@ -186,57 +247,61 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--tessera-space-3);
   align-items: end;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--tessera-space-4);
 }
 
 .filters label {
   display: grid;
-  gap: 0.25rem;
-  font-size: 0.8125rem;
+  gap: var(--tessera-space-1);
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
   color: var(--tessera-text-muted);
-}
-
-.filters select {
-  padding: 0.35rem 0.5rem;
-  border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
-  color: var(--tessera-text);
-  font: inherit;
-  font-size: 0.875rem;
 }
 
 .pager {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: var(--tessera-space-4);
   align-items: center;
-  margin: 0.75rem 0;
-  font-size: 0.875rem;
+  margin: var(--tessera-space-3) 0;
+  font-size: var(--tessera-text-sm);
+  color: var(--tessera-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
+/* A success notice. */
 .notice {
+  margin: 0 0 var(--tessera-space-4);
+  padding: var(--tessera-space-3) var(--tessera-space-4);
   border: 1px solid var(--tessera-success);
-  border-left-width: 4px;
-  border-radius: var(--tessera-radius-small);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+  border-left-width: 3px;
+  border-radius: var(--tessera-radius);
   background: var(--tessera-success-bg);
-  margin: 0 0 1rem;
+  color: var(--tessera-text);
+  font-size: var(--tessera-text-base);
+  line-height: 1.5;
 }
 
 .drop {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--tessera-space-2);
   place-items: center;
-  padding: 1.5rem;
-  border: 2px dashed var(--tessera-border-strong);
+  padding: var(--tessera-space-7) var(--tessera-space-6);
+  border: 1px dashed var(--tessera-border-strong);
   border-radius: var(--tessera-radius);
-  background: var(--tessera-surface-raised);
+  background: var(--tessera-surface);
   text-align: center;
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-base);
   color: var(--tessera-text-muted);
+  transition:
+    border-color var(--tessera-transition),
+    background-color var(--tessera-transition);
+}
+
+.drop:hover {
+  border-color: var(--tessera-text-muted);
 }
 
 .drop[data-active='true'] {
@@ -253,63 +318,84 @@
   margin: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.1rem 0.6rem;
-  font-size: 0.8125rem;
+  gap: var(--tessera-space-1) var(--tessera-space-3);
+  font-size: var(--tessera-text-sm);
 }
 
 .values dt {
-  color: var(--tessera-text-muted);
+  color: var(--tessera-text-subtle);
+  font-family: var(--tessera-font-mono);
 }
 
 .values dd {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .meter {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--tessera-space-2);
   max-width: 36rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .meter meter {
   width: 100%;
-  height: 1.25rem;
+  height: 12px;
+  accent-color: var(--tessera-accent);
 }
 
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin: 0 0 1.5rem;
+  gap: var(--tessera-space-4);
+  margin: 0 0 var(--tessera-space-6);
 }
 
+/* A key figure card. */
 .stat {
   display: grid;
-  gap: 0.15rem;
+  gap: var(--tessera-space-1);
   min-width: 10rem;
-  padding: 0.75rem 1rem;
+  padding: var(--tessera-space-4);
   border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
 }
 
 .stat strong {
-  font-size: 1.25rem;
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--tessera-text);
 }
 
 .stat span {
-  font-size: 0.8125rem;
-  color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tessera-text-subtle);
 }
 
 .breakdowns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 1rem;
-  margin: 0 0 1.5rem;
+  gap: var(--tessera-space-4);
+  margin: 0 0 var(--tessera-space-6);
 }
 
 .numeric {
   text-align: right;
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-sm);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+th.numeric {
+  font-family: inherit;
+  font-size: var(--tessera-text-xs);
 }

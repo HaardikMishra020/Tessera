@@ -21,7 +21,15 @@ import {
   toSeries,
 } from '../chart-data';
 import { dimensionColumns, findColumn, metricColumns } from '../columns';
-import { WidgetFrame, seriesColour } from '../frame';
+import {
+  CHART_AXIS_PROPS,
+  CHART_CURSOR_FILL,
+  CHART_GRID_COLOUR,
+  CHART_LEGEND_STYLE,
+  CHART_TOOLTIP_PROPS,
+  WidgetFrame,
+  seriesColour,
+} from '../frame';
 
 export function BarChartWidget({
   options,
@@ -56,20 +64,31 @@ export function BarChartWidget({
             layout={horizontal ? 'vertical' : 'horizontal'}
             margin={{ top: 8, right: 16, bottom: 8, left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--tessera-border, #e2e5ea)" />
+            <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOUR} />
             {horizontal ? (
               <>
-                <XAxis type="number" tickFormatter={valueTick} fontSize={12} />
-                <YAxis type="category" dataKey={CHART_LABEL_KEY} width={120} fontSize={12} />
+                <XAxis {...CHART_AXIS_PROPS} type="number" tickFormatter={valueTick} />
+                <YAxis
+                  {...CHART_AXIS_PROPS}
+                  type="category"
+                  dataKey={CHART_LABEL_KEY}
+                  width={120}
+                />
               </>
             ) : (
               <>
-                <XAxis dataKey={CHART_LABEL_KEY} fontSize={12} />
-                <YAxis tickFormatter={valueTick} fontSize={12} />
+                <XAxis {...CHART_AXIS_PROPS} dataKey={CHART_LABEL_KEY} />
+                <YAxis {...CHART_AXIS_PROPS} tickFormatter={valueTick} />
               </>
             )}
-            <Tooltip formatter={(value, name) => [formatter(value, name), name]} />
-            {options.showLegend && series.length > 1 ? <Legend /> : null}
+            <Tooltip
+              {...CHART_TOOLTIP_PROPS}
+              cursor={{ fill: CHART_CURSOR_FILL }}
+              formatter={(value, name) => [formatter(value, name), name]}
+            />
+            {options.showLegend && series.length > 1 ? (
+              <Legend wrapperStyle={CHART_LEGEND_STYLE} />
+            ) : null}
             {series.map((s, i) => (
               <Bar
                 key={s.key}

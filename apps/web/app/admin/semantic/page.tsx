@@ -4,6 +4,7 @@ import { tenantGate } from '@/components/admin/tenant-gate';
 import { adminGet } from '@/lib/admin/api';
 import { adminSession } from '@/lib/admin/session';
 import type { DefinitionView, SemanticModelView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 function DefinitionTable({
   kind,
@@ -13,33 +14,35 @@ function DefinitionTable({
   rows: DefinitionView[];
 }) {
   return (
-    <table className={styles.table} data-testid={`${kind}-list`}>
-      <thead>
-        <tr>
-          <th>Key</th>
-          <th>Definition</th>
-          <th>Version</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((d) => (
-          <tr key={d.key} data-testid={`${kind}-${d.key}`}>
-            <td>
-              <Link href={`/admin/semantic/${kind}/${encodeURIComponent(d.key)}`}>{d.key}</Link>
-            </td>
-            <td className={styles.cell}>
-              <code>{JSON.stringify(d.definition)}</code>
-            </td>
-            <td>{d.version}</td>
-          </tr>
-        ))}
-        {rows.length === 0 ? (
+    <div className={styles.tableWrap}>
+      <table className={styles.table} data-testid={`${kind}-list`}>
+        <thead>
           <tr>
-            <td colSpan={3}>None yet.</td>
+            <th>Key</th>
+            <th>Definition</th>
+            <th>Version</th>
           </tr>
-        ) : null}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((d) => (
+            <tr key={d.key} data-testid={`${kind}-${d.key}`}>
+              <td>
+                <Link href={`/admin/semantic/${kind}/${encodeURIComponent(d.key)}`}>{d.key}</Link>
+              </td>
+              <td className={styles.cell}>
+                <code>{JSON.stringify(d.definition)}</code>
+              </td>
+              <td>{d.version}</td>
+            </tr>
+          ))}
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={3}>None yet.</td>
+            </tr>
+          ) : null}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -54,7 +57,7 @@ export default async function SemanticPage() {
   ]);
   return (
     <>
-      <h1>Semantic model</h1>
+      <TitleBar title="Semantic model" breadcrumb={[{ label: 'Model' }, { label: 'Semantic' }]} />
       <h2>Dimensions</h2>
       <p>
         <Link href="/admin/semantic/dimensions/new">Create a dimension</Link>
@@ -74,35 +77,37 @@ export default async function SemanticPage() {
       </p>
       <DefinitionTable kind="metrics" rows={definitions.filter((d) => d.kind === 'metric')} />
       <h2>Available fields</h2>
-      <table className={styles.table} data-testid="model-fields">
-        <thead>
-          <tr>
-            <th>Entity type</th>
-            <th>Field</th>
-            <th>Type</th>
-            <th>Dimension key</th>
-          </tr>
-        </thead>
-        <tbody>
-          {model.entityTypes.flatMap((t) =>
-            t.fields.map((f) => (
-              <tr key={`${t.key}.${f.key}`}>
-                <td>{t.key}</td>
-                <td>{f.key}</td>
-                <td>
-                  {f.type}
-                  {f.referenceTo ? ` → ${f.referenceTo}` : ''}
-                </td>
-                <td>
-                  <code>
-                    {t.key}.{f.key}
-                  </code>
-                </td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
+      <div className={styles.tableWrap}>
+        <table className={styles.table} data-testid="model-fields">
+          <thead>
+            <tr>
+              <th>Entity type</th>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Dimension key</th>
+            </tr>
+          </thead>
+          <tbody>
+            {model.entityTypes.flatMap((t) =>
+              t.fields.map((f) => (
+                <tr key={`${t.key}.${f.key}`}>
+                  <td>{t.key}</td>
+                  <td>{f.key}</td>
+                  <td>
+                    {f.type}
+                    {f.referenceTo ? ` → ${f.referenceTo}` : ''}
+                  </td>
+                  <td>
+                    <code>
+                      {t.key}.{f.key}
+                    </code>
+                  </td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
       {model.relations.length > 0 ? (
         <p className={styles.status}>
           Relations:{' '}

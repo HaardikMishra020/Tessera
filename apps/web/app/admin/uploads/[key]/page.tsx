@@ -11,6 +11,7 @@ import { adminGet, adminGetOptional } from '@/lib/admin/api';
 import { starterDocument, type MappingTargetField } from '@/lib/admin/mapping-table';
 import { adminSession, hasPermission } from '@/lib/admin/session';
 import type { EntityTypeView, ParserView, UploadRunView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 export default async function UploadPage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
@@ -36,66 +37,76 @@ export default async function UploadPage({ params }: { params: Promise<{ key: st
 
   return (
     <>
-      <h1>Uploads: {type.definition.name}</h1>
-      <p>
-        <Link href={`/admin/entity-types/${encodeURIComponent(type.key)}`}>
-          Edit the entity type
-        </Link>
-        {' · '}
-        <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
-      </p>
+      <TitleBar
+        title={`Uploads: ${type.definition.name}`}
+        breadcrumb={[
+          { label: 'Data' },
+          { label: 'Uploads', href: '/admin/uploads' },
+          { label: type.definition.name },
+        ]}
+        actions={
+          <>
+            <Link href={`/admin/entity-types/${encodeURIComponent(type.key)}`}>
+              Edit the entity type
+            </Link>
+            <Link href={`/admin/records/${encodeURIComponent(type.key)}`}>Records and lineage</Link>
+          </>
+        }
+      />
       {hasPermission(session, 'records.upload') ? <UploadForm entityTypeKey={type.key} /> : null}
 
       <h2>Runs</h2>
-      <table className={styles.table} data-testid="upload-runs">
-        <thead>
-          <tr>
-            <th>Started</th>
-            <th>Trigger</th>
-            <th>Status</th>
-            <th>File</th>
-            <th>Rows</th>
-            <th>Written</th>
-            <th>Merged</th>
-            <th>Rejected</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {runs.map((r) => (
-            <tr key={r.id} data-testid="upload-run">
-              <td>{r.startedAt.slice(0, 19).replace('T', ' ')}</td>
-              <td>{r.trigger}</td>
-              <td data-testid="upload-run-status">
-                {r.status}
-                {r.error ? ` (${r.error})` : ''}
-              </td>
-              <td className={styles.cell}>{String(r.metadata['filename'] ?? '')}</td>
-              <td>{r.fetched}</td>
-              <td>{r.written}</td>
-              <td>{r.merged}</td>
-              <td>{r.rejected}</td>
-              <td>
-                {canManageSources && r.trigger === 'upload' ? (
-                  <ActionButton
-                    label="Replay"
-                    method="POST"
-                    path={`/uploads/${r.id}/replay`}
-                    secondary
-                    testId="replay-run"
-                    successText="Replay queued; the worker parses the rows with the current mapping."
-                  />
-                ) : null}
-              </td>
-            </tr>
-          ))}
-          {runs.length === 0 ? (
+      <div className={styles.tableWrap}>
+        <table className={styles.table} data-testid="upload-runs">
+          <thead>
             <tr>
-              <td colSpan={9}>No uploads yet.</td>
+              <th>Started</th>
+              <th>Trigger</th>
+              <th>Status</th>
+              <th>File</th>
+              <th>Rows</th>
+              <th>Written</th>
+              <th>Merged</th>
+              <th>Rejected</th>
+              <th></th>
             </tr>
-          ) : null}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {runs.map((r) => (
+              <tr key={r.id} data-testid="upload-run">
+                <td>{r.startedAt.slice(0, 19).replace('T', ' ')}</td>
+                <td>{r.trigger}</td>
+                <td data-testid="upload-run-status">
+                  {r.status}
+                  {r.error ? ` (${r.error})` : ''}
+                </td>
+                <td className={styles.cell}>{String(r.metadata['filename'] ?? '')}</td>
+                <td>{r.fetched}</td>
+                <td>{r.written}</td>
+                <td>{r.merged}</td>
+                <td>{r.rejected}</td>
+                <td>
+                  {canManageSources && r.trigger === 'upload' ? (
+                    <ActionButton
+                      label="Replay"
+                      method="POST"
+                      path={`/uploads/${r.id}/replay`}
+                      secondary
+                      testId="replay-run"
+                      successText="Replay queued; the worker parses the rows with the current mapping."
+                    />
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+            {runs.length === 0 ? (
+              <tr>
+                <td colSpan={9}>No uploads yet.</td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
 
       {canManageSources ? (
         <>

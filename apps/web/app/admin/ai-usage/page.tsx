@@ -20,6 +20,7 @@ import {
 } from '@/lib/admin/ai-usage';
 import { actingTenant, adminSession } from '@/lib/admin/session';
 import { formatTime } from '@/lib/admin/sources';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 /**
  * AI usage (Spec 03, R3.25): the acting tenant's month (tokens against its monthly limit, cost,
@@ -50,7 +51,17 @@ export default async function AiUsagePage({
 
   return (
     <>
-      <h1>AI usage</h1>
+      <TitleBar
+        title="AI usage"
+        breadcrumb={[{ label: 'AI' }, { label: 'AI usage' }]}
+        description={
+          <>
+            Every call to an AI model goes through the platform&apos;s gateway and is recorded here
+            with its tokens and cost. Cost is in US dollars from the configured price table; a model
+            without a price shows as unknown. Months are calendar months in UTC.
+          </>
+        }
+      />
       <nav className={review.pager} aria-label="Months">
         <Link href={`/admin/ai-usage?month=${shiftMonth(shown, -1)}`}>Previous month</Link>
         <strong data-testid="ai-usage-month">{monthLabel(shown)}</strong>
@@ -59,11 +70,6 @@ export default async function AiUsagePage({
         )}
         {current ? null : <Link href="/admin/ai-usage">This month</Link>}
       </nav>
-      <p>
-        Every call to an AI model goes through the platform&apos;s gateway and is recorded here with
-        its tokens and cost. Cost is in US dollars from the configured price table; a model without
-        a price shows as unknown. Months are calendar months in UTC.
-      </p>
       {tenantUsage ? <TenantUsage usage={tenantUsage} /> : null}
       {tenantGateNode && platform ? tenantGateNode : null}
       {platformUsage ? <PlatformUsage usage={platformUsage} /> : null}
@@ -139,50 +145,52 @@ function TenantUsage({ usage }: { usage: TenantAiUsageView }) {
       </div>
       <h3>Recent calls</h3>
       <div className={sources.wrap}>
-        <table className={styles.table} data-testid="ai-usage-calls-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Purpose</th>
-              <th>Model</th>
-              <th>Outcome</th>
-              <th className={review.numeric}>Input</th>
-              <th className={review.numeric}>Output</th>
-              <th className={review.numeric}>Cache</th>
-              <th className={review.numeric}>Cost</th>
-              <th className={review.numeric}>Duration</th>
-              <th>Detail</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usage.recent.map((c) => (
-              <tr key={c.id} data-testid="ai-usage-call" data-purpose={c.purpose}>
-                <td>{formatTime(c.createdAt)}</td>
-                <td>{purposeLabel(c.purpose)}</td>
-                <td>
-                  {c.provider} / {c.model}
-                </td>
-                <td>
-                  {outcomeLabel(c.outcome)}
-                  {c.attempts > 1 ? ` (${c.attempts} attempts)` : ''}
-                </td>
-                <td className={review.numeric}>{formatTokens(c.inputTokens)}</td>
-                <td className={review.numeric}>{formatTokens(c.outputTokens)}</td>
-                <td className={review.numeric}>
-                  {formatTokens(c.cacheReadTokens + c.cacheWriteTokens)}
-                </td>
-                <td className={review.numeric}>{formatCost(c.costUsd)}</td>
-                <td className={review.numeric}>{formatDuration(c.durationMs)}</td>
-                <td className={sources.cell}>{c.detail ?? ''}</td>
-              </tr>
-            ))}
-            {usage.recent.length === 0 ? (
+        <div className={styles.tableWrap}>
+          <table className={styles.table} data-testid="ai-usage-calls-table">
+            <thead>
               <tr>
-                <td colSpan={10}>No AI calls in this month.</td>
+                <th>Time</th>
+                <th>Purpose</th>
+                <th>Model</th>
+                <th>Outcome</th>
+                <th className={review.numeric}>Input</th>
+                <th className={review.numeric}>Output</th>
+                <th className={review.numeric}>Cache</th>
+                <th className={review.numeric}>Cost</th>
+                <th className={review.numeric}>Duration</th>
+                <th>Detail</th>
               </tr>
-            ) : null}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {usage.recent.map((c) => (
+                <tr key={c.id} data-testid="ai-usage-call" data-purpose={c.purpose}>
+                  <td>{formatTime(c.createdAt)}</td>
+                  <td>{purposeLabel(c.purpose)}</td>
+                  <td>
+                    {c.provider} / {c.model}
+                  </td>
+                  <td>
+                    {outcomeLabel(c.outcome)}
+                    {c.attempts > 1 ? ` (${c.attempts} attempts)` : ''}
+                  </td>
+                  <td className={review.numeric}>{formatTokens(c.inputTokens)}</td>
+                  <td className={review.numeric}>{formatTokens(c.outputTokens)}</td>
+                  <td className={review.numeric}>
+                    {formatTokens(c.cacheReadTokens + c.cacheWriteTokens)}
+                  </td>
+                  <td className={review.numeric}>{formatCost(c.costUsd)}</td>
+                  <td className={review.numeric}>{formatDuration(c.durationMs)}</td>
+                  <td className={sources.cell}>{c.detail ?? ''}</td>
+                </tr>
+              ))}
+              {usage.recent.length === 0 ? (
+                <tr>
+                  <td colSpan={10}>No AI calls in this month.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );
@@ -193,48 +201,51 @@ function PlatformUsage({ usage }: { usage: PlatformAiUsageView }) {
     <section aria-labelledby="ai-usage-platform" data-testid="ai-usage-platform">
       <h2 id="ai-usage-platform">All tenants</h2>
       <div className={sources.wrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Tenant</th>
-              <th className={review.numeric}>Calls</th>
-              <th className={review.numeric}>Tokens</th>
-              <th className={review.numeric}>Limit used</th>
-              <th className={review.numeric}>Cost</th>
-              <th>By purpose</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usage.tenants.map((t) => (
-              <tr key={t.tenantId} data-testid={`ai-usage-tenant-${t.slug}`}>
-                <td>
-                  {t.name} ({t.slug})
-                </td>
-                <td className={review.numeric}>{formatTokens(t.calls)}</td>
-                <td className={review.numeric}>{formatTokens(t.tokens)}</td>
-                <td className={review.numeric}>
-                  {usageMeter(t.tokens, t.limit.tokens).percent}% of {formatTokens(t.limit.tokens)}
-                </td>
-                <td className={review.numeric}>{formatCost(t.costUsd, t.unpricedCalls)}</td>
-                <td>
-                  {t.byPurpose
-                    .map((g) => `${purposeLabel(g.key)}: ${formatTokens(g.tokens)}`)
-                    .join('; ')}
-                </td>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Tenant</th>
+                <th className={review.numeric}>Calls</th>
+                <th className={review.numeric}>Tokens</th>
+                <th className={review.numeric}>Limit used</th>
+                <th className={review.numeric}>Cost</th>
+                <th>By purpose</th>
               </tr>
-            ))}
-            <tr>
-              <th scope="row">Total</th>
-              <td className={review.numeric}>{formatTokens(usage.totals.calls)}</td>
-              <td className={review.numeric}>{formatTokens(usage.totals.tokens)}</td>
-              <td></td>
-              <td className={review.numeric}>
-                {formatCost(usage.totals.costUsd, usage.totals.unpricedCalls)}
-              </td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {usage.tenants.map((t) => (
+                <tr key={t.tenantId} data-testid={`ai-usage-tenant-${t.slug}`}>
+                  <td>
+                    {t.name} ({t.slug})
+                  </td>
+                  <td className={review.numeric}>{formatTokens(t.calls)}</td>
+                  <td className={review.numeric}>{formatTokens(t.tokens)}</td>
+                  <td className={review.numeric}>
+                    {usageMeter(t.tokens, t.limit.tokens).percent}% of{' '}
+                    {formatTokens(t.limit.tokens)}
+                  </td>
+                  <td className={review.numeric}>{formatCost(t.costUsd, t.unpricedCalls)}</td>
+                  <td>
+                    {t.byPurpose
+                      .map((g) => `${purposeLabel(g.key)}: ${formatTokens(g.tokens)}`)
+                      .join('; ')}
+                  </td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Total</th>
+                <td className={review.numeric}>{formatTokens(usage.totals.calls)}</td>
+                <td className={review.numeric}>{formatTokens(usage.totals.tokens)}</td>
+                <td></td>
+                <td className={review.numeric}>
+                  {formatCost(usage.totals.costUsd, usage.totals.unpricedCalls)}
+                </td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );
@@ -261,37 +272,39 @@ function Breakdown({
   testId: string;
 }) {
   return (
-    <table className={styles.table} data-testid={testId}>
-      <caption style={{ textAlign: 'left', fontWeight: 600 }}>{title}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{title.replace(/^By /, '').replace(/^./, (c) => c.toUpperCase())}</th>
-          <th scope="col" className={review.numeric}>
-            Calls
-          </th>
-          <th scope="col" className={review.numeric}>
-            Tokens
-          </th>
-          <th scope="col" className={review.numeric}>
-            Cost
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {groups.map((g) => (
-          <tr key={g.key}>
-            <td>{label(g.key)}</td>
-            <td className={review.numeric}>{formatTokens(g.calls)}</td>
-            <td className={review.numeric}>{formatTokens(g.tokens)}</td>
-            <td className={review.numeric}>{formatCost(g.costUsd, g.unpricedCalls)}</td>
-          </tr>
-        ))}
-        {groups.length === 0 ? (
+    <div className={styles.tableWrap}>
+      <table className={styles.table} data-testid={testId}>
+        <caption style={{ textAlign: 'left', fontWeight: 600 }}>{title}</caption>
+        <thead>
           <tr>
-            <td colSpan={4}>None.</td>
+            <th scope="col">{title.replace(/^By /, '').replace(/^./, (c) => c.toUpperCase())}</th>
+            <th scope="col" className={review.numeric}>
+              Calls
+            </th>
+            <th scope="col" className={review.numeric}>
+              Tokens
+            </th>
+            <th scope="col" className={review.numeric}>
+              Cost
+            </th>
           </tr>
-        ) : null}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {groups.map((g) => (
+            <tr key={g.key}>
+              <td>{label(g.key)}</td>
+              <td className={review.numeric}>{formatTokens(g.calls)}</td>
+              <td className={review.numeric}>{formatTokens(g.tokens)}</td>
+              <td className={review.numeric}>{formatCost(g.costUsd, g.unpricedCalls)}</td>
+            </tr>
+          ))}
+          {groups.length === 0 ? (
+            <tr>
+              <td colSpan={4}>None.</td>
+            </tr>
+          ) : null}
+        </tbody>
+      </table>
+    </div>
   );
 }

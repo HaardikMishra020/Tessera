@@ -1,9 +1,12 @@
-/* Page builder (Spec 04, R4.1 to R4.5): palette, 12-column canvas and the inspector column. */
+/*
+ * Page builder (Spec 04, R4.1 to R4.5): palette, 12-column canvas and the inspector column.
+ * Follows the building blocks in ../admin.module.css (R10.16).
+ */
 
 .builder {
   display: grid;
   grid-template-columns: 13rem minmax(0, 1fr) 16rem;
-  gap: 1rem;
+  gap: var(--tessera-space-4);
   align-items: start;
 }
 
@@ -12,7 +15,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--tessera-space-2);
 }
 
 .toolbar h1 {
@@ -20,29 +23,34 @@
 }
 
 .dirty {
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-muted);
 }
 
 .dirty[data-dirty='true'] {
   color: var(--tessera-warning-text);
   background: var(--tessera-warning-bg);
-  padding: 0.15rem 0.5rem;
+  padding: 1px var(--tessera-space-2);
   border-radius: var(--tessera-radius-small);
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
 }
 
 .panel {
   border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
-  padding: 0.75rem;
-  font-size: 0.875rem;
+  padding: var(--tessera-space-3);
+  font-size: var(--tessera-text-base);
 }
 
 .panel h2 {
-  font-size: 0.875rem;
+  margin: 0 0 var(--tessera-space-3);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-xs);
   font-weight: 600;
-  margin: 0 0 0.5rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .paletteList {
@@ -50,21 +58,28 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: var(--tessera-space-2);
 }
 
 .paletteItem {
   display: grid;
-  gap: 0.15rem;
+  gap: 2px;
   width: 100%;
+  min-height: var(--tessera-control-height);
+  box-sizing: border-box;
   text-align: start;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
+  padding: var(--tessera-space-2) var(--tessera-space-3);
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-surface-raised);
   color: var(--tessera-text);
   font: inherit;
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    border-color var(--tessera-transition),
+    background-color var(--tessera-transition);
 }
 
 .paletteItem:hover {
@@ -73,14 +88,15 @@
 }
 
 .paletteDescription {
-  font-size: 0.75rem;
+  font-size: var(--tessera-text-xs);
+  font-weight: 400;
   color: var(--tessera-text-muted);
 }
 
 .hint {
-  font-size: 0.75rem;
-  color: var(--tessera-text-muted);
-  margin: 0.5rem 0 0;
+  font-size: var(--tessera-text-xs);
+  color: var(--tessera-text-subtle);
+  margin: var(--tessera-space-2) 0 0;
 }
 
 .canvas {
@@ -90,7 +106,7 @@
   padding: var(--tessera-gap);
   border: 1px dashed var(--tessera-border-strong);
   border-radius: var(--tessera-radius);
-  background: var(--tessera-surface-raised);
+  background: var(--tessera-background);
   user-select: none;
   min-width: 0;
 }
@@ -109,11 +125,16 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--tessera-radius);
   touch-action: none;
   cursor: grab;
   z-index: 1;
+  transition: border-color var(--tessera-transition);
+}
+
+.cell:hover {
+  border-color: var(--tessera-border-strong);
 }
 
 .cell[data-selected='true'] {
@@ -129,31 +150,36 @@
 .cellBar {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--tessera-space-1);
   min-width: 0;
 }
 
 .handle {
   flex: 1;
   min-width: 0;
+  min-height: 28px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: start;
-  padding: 0.15rem 0.4rem;
+  padding: 0 var(--tessera-space-2);
   border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius-small);
   background: var(--tessera-surface);
   color: var(--tessera-text-muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xs);
   cursor: grab;
+  transition:
+    background-color var(--tessera-transition),
+    color var(--tessera-transition);
 }
 
 .handle:focus-visible,
 .paletteItem:focus-visible,
 .toolButton:focus-visible {
-  outline: 3px solid var(--tessera-focus);
+  outline: 2px solid var(--tessera-focus);
   outline-offset: 2px;
 }
 
@@ -166,7 +192,7 @@
 .cellBody {
   flex: 1;
   min-height: 0;
-  margin-top: 0.25rem;
+  margin-top: var(--tessera-space-1);
   pointer-events: none;
 }
 
@@ -180,8 +206,8 @@
   bottom: -2px;
   width: 16px;
   height: 16px;
-  border-right: 4px solid var(--tessera-accent);
-  border-bottom: 4px solid var(--tessera-accent);
+  border-right: 3px solid var(--tessera-accent);
+  border-bottom: 3px solid var(--tessera-accent);
   border-bottom-right-radius: var(--tessera-radius-small);
   cursor: nwse-resize;
   touch-action: none;
@@ -190,14 +216,15 @@
 .placeholder {
   display: grid;
   align-content: center;
-  gap: 0.25rem;
+  gap: var(--tessera-space-1);
   height: 100%;
-  padding: 0.75rem;
+  box-sizing: border-box;
+  padding: var(--tessera-space-3);
   border: 1px dashed var(--tessera-border-strong);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
   text-align: center;
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-muted);
 }
 
@@ -211,18 +238,34 @@
   align-self: center;
   justify-self: center;
   color: var(--tessera-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--tessera-text-base);
 }
 
+/* A secondary button. */
 .toolButton {
-  padding: 0.3rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tessera-control-height);
+  box-sizing: border-box;
+  padding: 0 var(--tessera-space-3);
   border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
+  border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
   color: var(--tessera-text);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition);
+}
+
+.toolButton:hover:not(:disabled) {
+  background: var(--tessera-surface-raised);
+  border-color: var(--tessera-text-muted);
 }
 
 .toolButton:disabled {
@@ -236,47 +279,70 @@
 
 .json pre {
   background: var(--tessera-surface-raised);
-  padding: 0.75rem;
+  color: var(--tessera-text);
+  padding: var(--tessera-space-3);
   overflow: auto;
   max-height: 24rem;
   border: 1px solid var(--tessera-border);
-  border-radius: var(--tessera-radius-small);
-  font-size: 0.75rem;
+  border-radius: var(--tessera-radius);
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xs);
 }
 
 .dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.75rem;
-  margin: 0 0 0.75rem;
+  gap: var(--tessera-space-1) var(--tessera-space-3);
+  margin: 0 0 var(--tessera-space-3);
+  font-size: var(--tessera-text-sm);
 }
 
 .dl dt {
-  color: var(--tessera-text-muted);
+  color: var(--tessera-text-subtle);
 }
 
 .dl dd {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dl code {
+  font-family: var(--tessera-font-mono);
 }
 
 /* T4.3: live preview stage, inspector, page settings, notices and dialogs. */
 
 .stage {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--tessera-space-3);
   min-width: 0;
 }
 
+/* A primary button. */
 .primaryButton {
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--tessera-accent);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-accent);
-  color: var(--tessera-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tessera-control-height);
+  box-sizing: border-box;
+  padding: 0 var(--tessera-space-4);
+  border: 1px solid var(--tessera-accent-fill);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-accent-fill);
+  color: var(--tessera-accent-fill-text);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--tessera-text-sm);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tessera-accent-fill) 86%, var(--tessera-text));
+  border-color: color-mix(in srgb, var(--tessera-accent-fill) 86%, var(--tessera-text));
 }
 
 .primaryButton:disabled {
@@ -286,18 +352,20 @@
 
 .primaryButton:focus-visible,
 .linkButton:focus-visible {
-  outline: 3px solid var(--tessera-focus);
+  outline: 2px solid var(--tessera-focus);
   outline-offset: 2px;
 }
 
 .notice {
   grid-column: 1 / -1;
-  padding: 0.5rem 0.75rem;
+  padding: var(--tessera-space-3) var(--tessera-space-4);
   border: 1px solid var(--tessera-success);
-  border-left-width: 4px;
-  border-radius: var(--tessera-radius-small);
+  border-left-width: 3px;
+  border-radius: var(--tessera-radius);
   background: var(--tessera-success-bg);
-  font-size: 0.875rem;
+  color: var(--tessera-text);
+  font-size: var(--tessera-text-base);
+  line-height: 1.5;
 }
 
 .noticeError {
@@ -306,85 +374,131 @@
 }
 
 .notice ul {
-  margin: 0.25rem 0 0;
-  padding-left: 1.25rem;
+  margin: var(--tessera-space-1) 0 0;
+  padding-left: var(--tessera-space-5);
 }
 
 .inspector,
 .queryBuilder,
 .form {
   display: grid;
-  gap: 0.6rem;
+  gap: var(--tessera-space-3);
   min-width: 0;
 }
 
 .subheading {
-  font-size: 0.8125rem;
+  margin: var(--tessera-space-2) 0 var(--tessera-space-1);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-xs);
   font-weight: 600;
-  margin: 0.5rem 0 0.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .field {
   display: grid;
-  gap: 0.2rem;
-  font-size: 0.8125rem;
+  gap: var(--tessera-space-1);
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
   color: var(--tessera-text-muted);
   min-width: 0;
 }
 
-.field input,
+.field input:not([type='checkbox']):not([type='radio']),
 .field select,
 .field textarea {
-  padding: 0.3rem 0.45rem;
+  min-height: var(--tessera-control-height);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 var(--tessera-space-3);
   border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
+  border-radius: var(--tessera-radius);
+  background: var(--tessera-background);
   color: var(--tessera-text);
   font: inherit;
-  min-width: 0;
+  font-size: var(--tessera-text-sm);
+  font-weight: 400;
+  transition:
+    border-color var(--tessera-transition),
+    box-shadow var(--tessera-transition);
+}
+
+.field textarea {
+  padding: var(--tessera-space-2) var(--tessera-space-3);
+  line-height: 1.45;
+}
+
+.field input:hover:not(:disabled),
+.field select:hover:not(:disabled),
+.field textarea:hover:not(:disabled) {
+  border-color: var(--tessera-text-muted);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--tessera-focus);
+  box-shadow: 0 0 0 1px var(--tessera-focus);
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--tessera-danger);
 }
 
 .checkbox {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
+  gap: var(--tessera-space-2);
+  min-height: 32px;
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text);
+}
+
+.checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--tessera-accent);
 }
 
 .fieldset {
   display: grid;
-  gap: 0.45rem;
+  gap: var(--tessera-space-2);
   margin: 0;
-  padding: 0.5rem 0.6rem;
+  padding: var(--tessera-space-2) var(--tessera-space-3) var(--tessera-space-3);
   border: 1px solid var(--tessera-border);
-  border-radius: var(--tessera-radius-small);
+  border-radius: var(--tessera-radius);
   min-width: 0;
 }
 
 .fieldset legend {
-  font-size: 0.75rem;
+  padding: 0 var(--tessera-space-1);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-xs);
   font-weight: 600;
-  padding: 0 0.25rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .row {
   display: grid;
-  gap: 0.35rem;
-  padding-bottom: 0.45rem;
+  gap: var(--tessera-space-2);
+  padding-bottom: var(--tessera-space-2);
   border-bottom: 1px solid var(--tessera-border);
 }
 
 .fieldError {
-  font-size: 0.75rem;
+  font-size: var(--tessera-text-xs);
+  font-weight: 500;
   color: var(--tessera-danger);
   margin: 0;
 }
 
 .notes {
   margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.75rem;
+  padding-left: var(--tessera-space-4);
+  font-size: var(--tessera-text-xs);
   color: var(--tessera-warning-text);
 }
 
@@ -395,9 +509,15 @@
   background: none;
   color: var(--tessera-accent);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--tessera-text-xs);
   text-decoration: underline;
+  text-underline-offset: 2px;
   cursor: pointer;
+  transition: color var(--tessera-transition);
+}
+
+.linkButton:hover:not(:disabled) {
+  color: var(--tessera-text);
 }
 
 .backdrop {
@@ -406,32 +526,35 @@
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  background: color-mix(in srgb, var(--tessera-text) 35%, transparent);
+  padding: var(--tessera-space-4);
+  background: var(--tessera-overlay);
 }
 
 .dialog {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--tessera-space-3);
   width: min(48rem, 100%);
   max-height: calc(100vh - 2rem);
+  box-sizing: border-box;
   overflow: auto;
-  padding: 1rem;
-  border: 1px solid var(--tessera-border-strong);
+  padding: var(--tessera-space-5);
+  border: 1px solid var(--tessera-border);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
-  box-shadow: var(--tessera-shadow);
+  box-shadow: var(--tessera-shadow-raised);
 }
 
 .dialog h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--tessera-text-md);
+  font-weight: 600;
 }
 
-.jsonText {
+.jsonText,
+.field .jsonText {
   min-height: 24rem;
   font-family: var(--tessera-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--tessera-text-xs);
 }
 
 @media (max-width: 1100px) {

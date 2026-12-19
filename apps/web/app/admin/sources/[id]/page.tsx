@@ -26,6 +26,7 @@ import {
   type DataSourceView,
 } from '@/lib/admin/sources';
 import type { EntityTypeView, ParserView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -61,11 +62,20 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
   if (source.connector === UPLOAD_CONNECTOR) {
     return (
       <>
-        <h1>{source.name}</h1>
-        <p>
-          This is a file upload source; its files, runs and mapping are managed from{' '}
-          <Link href="/admin/uploads">Uploads</Link>.
-        </p>
+        <TitleBar
+          title={source.name}
+          breadcrumb={[
+            { label: 'Data' },
+            { label: 'Sources', href: '/admin/sources' },
+            { label: source.name },
+          ]}
+          description={
+            <>
+              This is a file upload source; its files, runs and mapping are managed from{' '}
+              <Link href="/admin/uploads">Uploads</Link>.
+            </>
+          }
+        />
       </>
     );
   }
@@ -118,7 +128,15 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <h1 data-testid="source-title">{source.name}</h1>
+      <TitleBar
+        title={source.name}
+        titleTestId="source-title"
+        breadcrumb={[
+          { label: 'Data' },
+          { label: 'Sources', href: '/admin/sources' },
+          { label: source.name },
+        ]}
+      />
       <div className={sources.headerMeta} data-testid="source-header">
         <span>{connector?.name ?? source.connector}</span>
         <span>Stream {source.stream}</span>

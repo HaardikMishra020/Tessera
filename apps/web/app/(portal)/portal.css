@@ -1,108 +1,210 @@
 /*
- * Portal stylesheet (R1.32, R2.17). The `--tessera-*` tokens live in app/tokens.css, shared with
- * the admin console; the widget package styles itself inline from them and exposes `tessera-*`
- * class names. This file lays out the shell, the page grid and the widget frames, and nothing more.
+ * Portal stylesheet (R1.32, R2.17, Spec 10 R10.17 to R10.20). The `--tessera-*` tokens live in
+ * app/tokens.css, shared with the admin console; the widget package styles itself inline from them
+ * and exposes `tessera-*` class names. This file lays out the shell, the page grid and the widget
+ * frames, and nothing more.
+ *
+ * The console's page builder and approval preview import this file too, to render pages the way
+ * the portal does. Rules for the page and the widgets are therefore the compact base, and the
+ * portal's spacious mood (wider gaps, 14 px card corners, more padding) is scoped to
+ * `.tessera-portal`, which only the portal shell renders.
  */
 
 .tessera-portal {
+  --tessera-gap: var(--tessera-space-6);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* Header: tenant name, horizontal menu, who is signed in. */
+/* Top bar: logo slot and tenant name, the menu as tabs, who is signed in, theme, sign out. */
 
 .tessera-portal__header {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 8px 28px;
-  padding: 0 28px;
-  min-height: 56px;
   background: var(--tessera-surface);
   border-bottom: 1px solid var(--tessera-border);
-  box-shadow: var(--tessera-shadow);
+}
+
+.tessera-portal__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--tessera-space-2) var(--tessera-space-7);
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--tessera-space-8));
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--tessera-space-8);
+  box-sizing: border-box;
 }
 
 .tessera-portal__tenant {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.01em;
+  gap: var(--tessera-space-3);
+  min-width: 0;
+  min-height: 44px;
+  border-radius: var(--tessera-radius);
   color: var(--tessera-text);
+  font-family: var(--tessera-font-heading);
+  font-size: var(--tessera-text-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.tessera-portal__tenant::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--tessera-accent);
+.tessera-portal__logo {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--tessera-accent-fill);
+  color: var(--tessera-accent-fill-text);
+  font-family: var(--tessera-font-mono);
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tessera-portal__tenant-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The menu wrapper takes no box of its own on wide screens: the button is hidden, the nav is a tab row. */
+.tessera-portal__nav {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+}
+
+.tessera-portal__nav-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.tessera-portal__menu-button {
+  display: none;
+  align-items: center;
+  gap: var(--tessera-space-2);
+  min-height: 44px;
+  padding: 0 var(--tessera-space-4);
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius);
+  background: transparent;
+  color: var(--tessera-text);
+  font-size: var(--tessera-text-base);
+  cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition);
+}
+
+.tessera-portal__menu-button:hover,
+.tessera-portal__menu-button[aria-expanded='true'] {
+  background: var(--tessera-surface-raised);
 }
 
 .tessera-portal__user {
-  margin-left: auto;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 13px;
+  gap: var(--tessera-space-3);
+  font-size: var(--tessera-text-sm);
   color: var(--tessera-text-muted);
   white-space: nowrap;
 }
 
-.tessera-portal__user strong {
-  color: var(--tessera-text);
-  font-weight: 600;
+.tessera-portal__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.tessera-portal__sign-out {
-  padding: 5px 12px;
-  border: 1px solid var(--tessera-border-strong);
-  border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
+.tessera-portal__who strong {
   color: var(--tessera-text);
-  font-size: 13px;
+  font-weight: 500;
+}
+
+.tessera-portal__theme,
+.tessera-portal__sign-out {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tessera-space-2);
+  min-height: 44px;
+  padding: 0 var(--tessera-space-4);
+  border: 1px solid var(--tessera-border-strong);
+  border-radius: var(--tessera-radius);
+  background: transparent;
+  color: var(--tessera-text);
+  font-size: var(--tessera-text-sm);
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition),
+    color var(--tessera-transition);
+}
+
+.tessera-portal__theme {
+  border-color: transparent;
+  color: var(--tessera-text-muted);
+}
+
+.tessera-portal__theme:hover {
+  background: var(--tessera-surface-raised);
+  color: var(--tessera-text);
 }
 
 .tessera-portal__sign-out:hover {
   background: var(--tessera-surface-raised);
+  border-color: var(--tessera-text-subtle);
+}
+
+.tessera-portal__sign-out[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .tessera-portal__sign-out-error {
+  padding: var(--tessera-space-1) var(--tessera-space-2);
+  border-radius: var(--tessera-radius-small);
+  background: var(--tessera-danger-bg);
   color: var(--tessera-danger);
-  font-size: 13px;
+  font-size: var(--tessera-text-xs);
+  white-space: normal;
 }
 
 .tessera-portal__main {
   flex: 1;
   width: 100%;
-  max-width: 1440px;
+  max-width: calc(1200px + 2 * var(--tessera-space-8));
   margin: 0 auto;
-  padding: 28px;
+  padding: var(--tessera-space-8);
   box-sizing: border-box;
 }
 
-/* Menu */
+/* Menu: tabs on wide screens, the current page on the accent's soft fill. */
 
 .tessera-menu {
-  align-self: stretch;
+  flex: 1;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   min-width: 0;
   overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .tessera-menu__list {
   display: flex;
-  align-items: stretch;
-  gap: 4px;
+  align-items: center;
+  gap: var(--tessera-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -110,35 +212,39 @@
 
 .tessera-menu__item {
   display: flex;
-  align-items: stretch;
+  align-items: center;
 }
 
 .tessera-menu__list .tessera-menu__list {
-  gap: 4px;
-  padding-left: 4px;
+  padding-left: var(--tessera-space-1);
+  margin-left: var(--tessera-space-1);
   border-left: 1px solid var(--tessera-border);
-  margin-left: 4px;
 }
 
 .tessera-menu__link {
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
-  min-height: 56px;
-  font-size: 14px;
+  min-height: 44px;
+  padding: 0 var(--tessera-space-4);
+  border-radius: var(--tessera-radius);
   color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-base);
+  font-weight: 500;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
   white-space: nowrap;
+  transition:
+    background-color var(--tessera-transition),
+    color var(--tessera-transition);
 }
 
 .tessera-menu__link:hover {
+  background: var(--tessera-surface-raised);
   color: var(--tessera-text);
 }
 
 .tessera-menu__link[aria-current='page'] {
+  background: var(--tessera-accent-soft);
   color: var(--tessera-accent);
-  border-bottom-color: var(--tessera-accent);
   font-weight: 600;
 }
 
@@ -146,45 +252,50 @@
 .tessera-menu__empty {
   display: inline-flex;
   align-items: center;
-  padding: 0 12px 0 4px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--tessera-text-subtle);
   margin: 0;
+  padding: 0 var(--tessera-space-2) 0 var(--tessera-space-1);
+  color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 /* Notices */
 
 .tessera-banner {
-  margin: 0 0 16px;
-  padding: 8px 12px;
-  border-radius: var(--tessera-radius-small);
+  margin: 0 0 var(--tessera-space-6);
+  padding: var(--tessera-space-3) var(--tessera-space-4);
+  border: 1px solid var(--tessera-warning);
+  border-radius: var(--tessera-radius);
   background: var(--tessera-warning-bg);
   color: var(--tessera-warning-text);
-  font-size: 13px;
+  font-size: var(--tessera-text-sm);
 }
 
 .tessera-notice {
   max-width: 40rem;
-  padding: 20px 24px;
+  padding: var(--tessera-space-6) var(--tessera-space-7);
   border: 1px solid var(--tessera-border);
-  border-radius: var(--tessera-radius);
+  border-radius: var(--tessera-radius-card);
   background: var(--tessera-surface);
-  box-shadow: var(--tessera-shadow);
 }
 
 .tessera-notice h1 {
-  margin: 0 0 8px;
-  font-size: 18px;
+  margin: 0 0 var(--tessera-space-3);
+  font-family: var(--tessera-font-heading);
+  font-size: var(--tessera-text-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .tessera-notice p {
-  margin: 0 0 6px;
+  margin: 0 0 var(--tessera-space-2);
   color: var(--tessera-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--tessera-text-base);
+  line-height: 1.55;
 }
 
 .tessera-notice p:last-child {
@@ -202,24 +313,46 @@
 /* Page */
 
 .tessera-page__head {
-  margin: 0 0 20px;
+  margin: 0 0 var(--tessera-space-5);
 }
 
 .tessera-page__title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
+  font-family: var(--tessera-font-heading);
+  font-size: var(--tessera-text-lg);
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
 .tessera-page__description {
-  margin: 6px 0 0;
+  margin: var(--tessera-space-2) 0 0;
   max-width: 64rem;
-  font-size: 14px;
-  line-height: 1.5;
   color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-base);
+  line-height: 1.55;
 }
+
+.tessera-portal .tessera-page__head {
+  margin-bottom: var(--tessera-space-7);
+}
+
+.tessera-portal .tessera-page__title {
+  font-size: var(--tessera-text-2xl);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.tessera-portal .tessera-page__description {
+  margin-top: var(--tessera-space-3);
+  font-size: var(--tessera-text-md);
+}
+
+.tessera-portal > .tessera-portal__main > .tessera-page__title {
+  margin-bottom: var(--tessera-space-7);
+}
+
+/* Filters */
 
 .tessera-page__filters {
   margin-bottom: var(--tessera-gap);
@@ -228,44 +361,96 @@
 /* The filter bar sits in a widget frame with no title: flatter than the data widgets. */
 .tessera-page__filters .tessera-widget {
   padding: 12px 16px;
-  box-shadow: none;
 }
 
-.tessera-page__filters .tessera-filter-bar {
-  row-gap: 12px;
+.tessera-filter-bar {
+  row-gap: var(--tessera-space-3);
 }
 
-.tessera-page__filters select,
-.tessera-page__filters input {
+/* The period group and its quick ranges wrap on a narrow screen instead of running off the edge. */
+.tessera-filter-bar fieldset,
+.tessera-filter-bar fieldset > div {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tessera-filter-bar label,
+.tessera-filter-bar legend {
+  color: var(--tessera-text-muted);
+}
+
+.tessera-filter-bar select,
+.tessera-filter-bar input {
+  box-sizing: border-box;
+  min-height: var(--tessera-control-height);
   border: 1px solid var(--tessera-border-strong);
   border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
+  background: var(--tessera-background);
+  color: var(--tessera-text);
+  transition: border-color var(--tessera-transition);
 }
 
-.tessera-page__filters button {
-  padding: 4px 10px;
+.tessera-filter-bar select:hover,
+.tessera-filter-bar input:hover {
+  border-color: var(--tessera-text-subtle);
+}
+
+.tessera-filter-bar select:focus-visible,
+.tessera-filter-bar input:focus-visible {
+  outline: none;
+  border-color: var(--tessera-focus);
+  box-shadow: var(--tessera-focus-ring);
+}
+
+.tessera-filter-bar button {
+  min-height: 32px;
+  padding: 0 var(--tessera-space-3);
   border: 1px solid var(--tessera-border-strong);
   border-radius: 999px;
-  background: var(--tessera-surface);
+  background: transparent;
   color: var(--tessera-text-muted);
   cursor: pointer;
+  transition:
+    background-color var(--tessera-transition),
+    border-color var(--tessera-transition),
+    color var(--tessera-transition);
 }
 
-.tessera-page__filters button:hover:not(:disabled) {
+.tessera-filter-bar button:hover:not(:disabled) {
   color: var(--tessera-text);
   border-color: var(--tessera-text-subtle);
 }
 
-.tessera-page__filters button[aria-pressed='true'] {
+.tessera-filter-bar button[aria-pressed='true'] {
   background: var(--tessera-accent-soft);
   border-color: var(--tessera-accent);
   color: var(--tessera-accent);
 }
 
-.tessera-page__filters button:disabled {
+.tessera-filter-bar button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+/* A filter bar is styled the same in the page filter strip and as a widget in the grid. In the portal, filter controls are 44 px targets (R10.17); a multiple select keeps its rows. */
+.tessera-portal .tessera-filter-bar select:not([multiple]),
+.tessera-portal .tessera-filter-bar input,
+.tessera-portal .tessera-filter-bar button {
+  min-height: 44px;
+}
+
+.tessera-portal .tessera-page__filters select,
+.tessera-portal .tessera-page__filters input {
+  padding-inline: var(--tessera-space-3) !important;
+  font-size: var(--tessera-text-base) !important;
+}
+
+.tessera-portal .tessera-page__filters button {
+  padding-inline: var(--tessera-space-4);
+  font-size: var(--tessera-text-sm) !important;
+}
+
+/* Grid */
 
 .tessera-page__grid {
   display: grid;
@@ -281,48 +466,80 @@
   height: 100%;
 }
 
-/* Widget frames (the package sets the border, radius and padding inline; this adds the rest). */
+/*
+ * Widget frames. The package sets the border, corners and padding inline so a widget reads well
+ * with no stylesheet; the portal's cards override them, which takes `!important` over an inline
+ * style.
+ */
 
 .tessera-widget {
-  box-shadow: var(--tessera-shadow);
   overflow: hidden;
+  transition: border-color var(--tessera-transition);
+}
+
+.tessera-portal .tessera-widget {
+  padding: var(--tessera-space-6) !important;
+  border-radius: var(--tessera-radius-card) !important;
+}
+
+.tessera-portal .tessera-page__filters .tessera-widget {
+  padding: var(--tessera-space-4) var(--tessera-space-6) !important;
 }
 
 .tessera-widget__title {
   color: var(--tessera-text-muted);
-  font-size: 13px;
+  font-size: var(--tessera-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+}
+
+.tessera-portal .tessera-widget__title {
+  margin-bottom: var(--tessera-space-3) !important;
 }
 
 .tessera-widget__empty,
 .tessera-widget__loading {
-  font-size: 13px;
   color: var(--tessera-text-subtle);
+  font-size: var(--tessera-text-sm);
 }
 
 .tessera-widget__error {
-  padding: 8px 12px;
+  padding: var(--tessera-space-2) var(--tessera-space-3);
   border-radius: var(--tessera-radius-small);
   background: var(--tessera-danger-bg);
   text-align: center;
+}
+
+.tessera-widget__warning {
+  color: var(--tessera-warning-text);
 }
 
 .tessera-page__cell[data-widget-state='loading'] > .tessera-widget {
   opacity: 0.85;
 }
 
+/* Key figures: tabular numerals so a column of them lines up (R10.10). */
+
 .tessera-kpi__value {
+  font-family: var(--tessera-font-heading);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
 
+.tessera-kpi__caption {
+  margin-top: var(--tessera-space-1);
+}
+
+/* Charts: series colours come from the widget package (--tessera-series-*); these are the rest. */
+
 .tessera-chart {
-  font-size: 12px;
+  font-size: var(--tessera-text-xs);
 }
 
 .tessera-chart .recharts-cartesian-axis-tick text {
   fill: var(--tessera-text-muted);
+  font-family: var(--tessera-font-mono);
 }
 
 .tessera-chart .recharts-cartesian-grid line {
@@ -330,23 +547,32 @@
 }
 
 .tessera-chart .recharts-default-tooltip {
-  border-radius: var(--tessera-radius-small) !important;
-  border-color: var(--tessera-border) !important;
-  box-shadow: var(--tessera-shadow);
-  font-size: 12px;
+  border-radius: var(--tessera-radius) !important;
+  box-shadow: var(--tessera-shadow-raised);
+  font-size: var(--tessera-text-xs);
 }
 
+.tessera-chart .recharts-legend-item-text {
+  color: var(--tessera-text-muted) !important;
+}
+
+/* Tables */
+
 .tessera-table {
-  font-size: 13px;
+  font-size: var(--tessera-text-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .tessera-table th {
   color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-xs);
   font-weight: 600;
-  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+}
+
+.tessera-table td {
+  transition: background-color var(--tessera-transition);
 }
 
 .tessera-table tbody tr:hover {
@@ -354,16 +580,23 @@
 }
 
 .tessera-table__pager {
-  font-size: 12px;
   color: var(--tessera-text-muted);
+  font-size: var(--tessera-text-xs);
 }
 
 .tessera-table__pager button {
-  padding: 3px 10px;
+  min-height: 32px;
+  padding: 0 var(--tessera-space-3);
   border: 1px solid var(--tessera-border-strong);
   border-radius: var(--tessera-radius-small);
-  background: var(--tessera-surface);
+  background: transparent;
+  color: var(--tessera-text);
   cursor: pointer;
+  transition: background-color var(--tessera-transition);
+}
+
+.tessera-table__pager button:hover:not(:disabled) {
+  background: var(--tessera-surface-raised);
 }
 
 .tessera-table__pager button:disabled {
@@ -371,22 +604,29 @@
   cursor: default;
 }
 
+.tessera-portal .tessera-table__pager button {
+  min-height: 44px;
+  padding: 0 var(--tessera-space-4);
+}
+
+/* Widgets that cannot render */
+
 .tessera-widget--invalid {
   box-sizing: border-box;
-  padding: 12px 16px;
+  padding: var(--tessera-space-3) var(--tessera-space-4);
   border: 1px dashed var(--tessera-danger);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
   color: var(--tessera-danger);
-  font-size: 13px;
+  font-size: var(--tessera-text-sm);
 }
 
 .tessera-widget--invalid .tessera-widget__title {
-  margin: 0 0 4px;
-  font-size: 14px;
-  text-transform: none;
-  letter-spacing: 0;
+  margin: 0 0 var(--tessera-space-1);
   color: var(--tessera-danger);
+  font-size: var(--tessera-text-base);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .tessera-widget--invalid .tessera-widget__message {
@@ -398,58 +638,178 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 16px;
-  border: 1px dashed var(--tessera-border);
+  padding: var(--tessera-space-3) var(--tessera-space-4);
+  border: 1px dashed var(--tessera-border-strong);
   border-radius: var(--tessera-radius);
   background: var(--tessera-surface);
   color: var(--tessera-text-muted);
-  font-size: 13px;
+  font-size: var(--tessera-text-sm);
 }
 
 .tessera-widget--unavailable .tessera-widget__message {
   margin: 0;
 }
 
+.tessera-portal .tessera-widget--invalid,
+.tessera-portal .tessera-widget--unavailable {
+  padding: var(--tessera-space-6);
+  border-radius: var(--tessera-radius-card);
+}
+
 /* Gallery */
 
 .tessera-gallery {
   display: grid;
-  gap: 24px;
+  gap: var(--tessera-space-6);
 }
 
-/* Down to 1024px the header wraps the menu under the tenant name and the page keeps its grid. */
+/* Medium widths: tighter padding, and the page grid keeps its columns. */
 
 @media (max-width: 1180px) {
+  .tessera-portal__bar {
+    gap: var(--tessera-space-2) var(--tessera-space-5);
+    padding: 0 var(--tessera-space-6);
+  }
+
+  .tessera-portal__main {
+    padding: var(--tessera-space-7) var(--tessera-space-6);
+  }
+
+  .tessera-portal {
+    --tessera-row: 64px;
+    --tessera-gap: var(--tessera-space-4);
+  }
+}
+
+/* Below 900 px the signed-in line gives up its room to the menu. */
+
+@media (max-width: 900px) {
+  .tessera-portal__who {
+    max-width: 14rem;
+  }
+
+  .tessera-portal__theme span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Below 700 px the menu folds behind the menu button and opens as a panel under the bar (R10.18). */
+
+@media (max-width: 699px) {
   .tessera-portal__header {
+    position: static;
+  }
+
+  .tessera-portal__bar {
     flex-wrap: wrap;
-    padding: 8px 20px 0;
     min-height: 0;
+    padding: var(--tessera-space-2) var(--tessera-space-4);
+    gap: var(--tessera-space-2);
   }
 
   .tessera-portal__tenant {
     order: 1;
-    min-height: 40px;
+    flex: 1;
   }
 
-  .tessera-portal__user {
+  .tessera-portal__nav {
+    display: contents;
+  }
+
+  .tessera-portal__menu-button {
     order: 2;
+    display: inline-flex;
+  }
+
+  .tessera-portal__nav-panel {
+    order: 3;
+    flex-basis: 100%;
+    display: none;
+    padding: var(--tessera-space-2) 0;
+    border-top: 1px solid var(--tessera-border);
+  }
+
+  .tessera-portal__nav[data-open='true'] .tessera-portal__nav-panel {
+    display: block;
   }
 
   .tessera-menu {
-    order: 3;
-    flex-basis: 100%;
+    overflow: visible;
+  }
+
+  .tessera-menu__list {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .tessera-menu__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tessera-menu__list .tessera-menu__list {
+    margin: 0 0 0 var(--tessera-space-3);
+    padding-left: var(--tessera-space-2);
   }
 
   .tessera-menu__link {
-    min-height: 40px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tessera-menu__group {
+    min-height: 36px;
+  }
+
+  .tessera-portal__user {
+    order: 4;
+    flex-basis: 100%;
+    padding-top: var(--tessera-space-2);
+    border-top: 1px solid var(--tessera-border);
+  }
+
+  .tessera-portal__who {
+    flex: 1;
+    max-width: none;
   }
 
   .tessera-portal__main {
-    padding: 20px;
+    padding: var(--tessera-space-6) var(--tessera-space-4);
   }
 
-  :root {
-    --tessera-row: 64px;
-    --tessera-gap: 12px;
+  .tessera-portal .tessera-page__title {
+    font-size: var(--tessera-text-xl);
+  }
+}
+
+/*
+ * Phone width: the page grid stacks its widgets in one column, in document order, each keeping
+ * its height in rows (--tessera-cell-rows from lib/portal/grid.ts), so nothing scrolls sideways.
+ */
+@media (max-width: 699px) {
+  .tessera-page__grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+    grid-auto-rows: auto;
+  }
+
+  .tessera-page__grid > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    height: calc(
+      var(--tessera-cell-rows, 4) * var(--tessera-row) + (var(--tessera-cell-rows, 4) - 1) *
+        var(--tessera-gap)
+    );
+  }
+
+  /* A filter bar wraps onto more lines on a phone, so it takes the height its controls need. */
+  .tessera-page__grid > :has(.tessera-filter-bar) {
+    height: auto;
   }
 }

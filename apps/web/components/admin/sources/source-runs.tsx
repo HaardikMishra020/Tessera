@@ -103,11 +103,11 @@ export function SourceRuns({ sourceId, initialRuns, hasParser, canRun = true }: 
               <th>Finished</th>
               <th>Trigger</th>
               <th>Status</th>
-              <th>Fetched</th>
-              <th>Written</th>
-              <th>Merged</th>
-              <th>Queued</th>
-              <th>Rejected</th>
+              <th className={admin.numeric}>Fetched</th>
+              <th className={admin.numeric}>Written</th>
+              <th className={admin.numeric}>Merged</th>
+              <th className={admin.numeric}>Queued</th>
+              <th className={admin.numeric}>Rejected</th>
               <th>Error</th>
               <th></th>
             </tr>
@@ -124,11 +124,17 @@ export function SourceRuns({ sourceId, initialRuns, hasParser, canRun = true }: 
                     <span className={styles.hint}> awaiting a mapping</span>
                   ) : null}
                 </td>
-                <td data-testid="run-fetched">{run.fetched}</td>
-                <td data-testid="run-written">{run.written}</td>
-                <td>{run.merged}</td>
-                <td data-testid="run-queued">{queuedOf(run) ?? ''}</td>
-                <td>{run.rejected}</td>
+                <td className={admin.numeric} data-testid="run-fetched">
+                  {run.fetched}
+                </td>
+                <td className={admin.numeric} data-testid="run-written">
+                  {run.written}
+                </td>
+                <td className={admin.numeric}>{run.merged}</td>
+                <td className={admin.numeric} data-testid="run-queued">
+                  {queuedOf(run) ?? ''}
+                </td>
+                <td className={admin.numeric}>{run.rejected}</td>
                 <td className={styles.cell}>{run.error ?? ''}</td>
                 <td>
                   {run.status === 'succeeded' && run.trigger !== 'replay' ? (

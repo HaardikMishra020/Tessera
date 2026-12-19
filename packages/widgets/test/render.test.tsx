@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  CHART_COLOURS,
   CORE_WIDGET_TYPES,
   FilterBar,
   KpiCard,
@@ -9,6 +10,7 @@ import {
   WidgetGallery,
   filterBarOptionsSchema,
   presetRange,
+  seriesColour,
   type FilterValue,
 } from '../src/index';
 
@@ -288,5 +290,16 @@ describe('WidgetGallery', () => {
         expect(within(section).getByText(example.name, { selector: 'figcaption' })).toBeTruthy();
       }
     }
+  });
+});
+
+describe('chart series colours', () => {
+  it('reads the --tessera-series-* tokens with the dark values as fallbacks, in order', () => {
+    expect(CHART_COLOURS).toHaveLength(8);
+    CHART_COLOURS.forEach((colour, i) => {
+      expect(colour).toMatch(new RegExp(`^var\\(--tessera-series-${i + 1}, #[0-9a-f]{6}\\)$`));
+    });
+    expect(seriesColour(0)).toBe('var(--tessera-series-1, #f5b544)');
+    expect(seriesColour(9)).toBe(seriesColour(1));
   });
 });

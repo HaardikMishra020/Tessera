@@ -7,6 +7,7 @@ import { adminGet, adminGetOptional } from '@/lib/admin/api';
 import { recordColumns, type RecordPageView } from '@/lib/admin/lineage';
 import { adminSession, hasPermission } from '@/lib/admin/session';
 import type { EntityTypeView } from '@/lib/admin/types';
+import { TitleBar } from '@/components/admin/shell/title-bar';
 
 const PAGE_SIZE = 50;
 
@@ -37,17 +38,26 @@ export default async function RecordsPage({
 
   return (
     <>
-      <h1>Records: {type.definition.name}</h1>
-      <p>
-        Every typed record of {type.key}, newest first. Lineage shows the raw records each one came
-        from: the source and run that fetched them, the parser that wrote them and the payload
-        exactly as it arrived.
-      </p>
-      {hasPermission(session, 'records.upload') || hasPermission(session, 'sources.manage') ? (
-        <p>
-          <Link href={`/admin/uploads/${encodeURIComponent(type.key)}`}>Uploads and mapping</Link>
-        </p>
-      ) : null}
+      <TitleBar
+        title={`Records: ${type.definition.name}`}
+        breadcrumb={[
+          { label: 'Data' },
+          { label: 'Records', href: '/admin/records' },
+          { label: type.definition.name },
+        ]}
+        description={
+          <>
+            Every typed record of {type.key}, newest first. Lineage shows the raw records each one
+            came from: the source and run that fetched them, the parser that wrote them and the
+            payload exactly as it arrived.
+          </>
+        }
+        actions={
+          hasPermission(session, 'records.upload') || hasPermission(session, 'sources.manage') ? (
+            <Link href={`/admin/uploads/${encodeURIComponent(type.key)}`}>Uploads and mapping</Link>
+          ) : undefined
+        }
+      />
       <RecordsTable entityTypeKey={type.key} columns={columns} rows={page.items} />
       <nav className={styles.pager} aria-label="Record pages" data-testid="records-pager">
         <span>{page.total === 0 ? 'No records' : `${offset + 1} to ${last} of ${page.total}`}</span>
